@@ -63,7 +63,7 @@ const frameOk = (name, F, s) => F.forEach((f, i) => {
   if (/undefined|NaN/.test(svg)) bad(name, 'gambar berisi undefined/NaN', i, f.title);
   // Setiap kotak/node (posisi tujuan + lebar) harus di dalam viewBox, termasuk untuk data terpanjang yang diterima
   { const vb = /viewBox="(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)"/.exec(svg), x0 = +vb[1], W = +vb[3], y0 = +vb[2], H = +vb[4];
-    for (const m of svg.matchAll(/(?:data-tx="(-?[\d.]+)" data-ty="(-?[\d.]+)"|transform="translate\((-?[\d.]+),(-?[\d.]+)\)")>\s*<(rect|circle) (?:width="([\d.]+)" height="([\d.]+)"|r="([\d.]+)")/g)) {
+    for (const m of svg.matchAll(/(?:data-tx="(-?[\d.]+)" data-ty="(-?[\d.]+)"(?: data-go="1")?|transform="translate\((-?[\d.]+),(-?[\d.]+)\)")>\s*<(rect|circle) (?:width="([\d.]+)" height="([\d.]+)"|r="([\d.]+)")/g)) {
       const x = +(m[1] ?? m[3]), y = +(m[2] ?? m[4]), r = m[8] ? +m[8] : 0, w = m[6] ? +m[6] : r, h = m[7] ? +m[7] : r;
       const [l, rr, t, b] = r ? [x - r, x + r, y - r, y + r] : [x, x + w, y, y + h];
       if (l < x0 - 1 || rr > x0 + W + 1 || t < y0 - 1 || b > y0 + H + 1) { bad(name, 'kotak keluar gambar', i, f.title, JSON.stringify(s.data).slice(0, 80), [l, rr, t, b].map(Math.round).join(',')); break; } } }

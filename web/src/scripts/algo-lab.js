@@ -28,10 +28,13 @@ function alRec2() {
   return r;
 }
 // Benda yang bisa bergerak di gambar: digambar di posisi langkah sebelumnya lalu digeser (lihat alSettle).
+// Benda yang bergeser ke kanan diberi data-go: melompat melengkung (CSS), supaya pertukaran terlihat jelas.
+// s.moved dicatat untuk lama langkah di Putar otomatis (langkah dengan gerakan diberi waktu lebih).
 function alMover(s) {
-  const prev = s.anim ? s.pos : null, pos = {}; s.anim = false; s.pos = pos;
+  const prev = s.anim ? s.pos : null, pos = {}; s.anim = false; s.pos = pos; s.moved = false;
   return (id, x, y) => { pos[id] = [x, y]; const f = prev && prev[id] ? prev[id] : [x, y];
-    return `style="transform:translate(${f[0]}px,${f[1]}px)" data-tx="${x}" data-ty="${y}"`; };
+    if (f[0] !== x || f[1] !== y) s.moved = true;
+    return `style="transform:translate(${f[0]}px,${f[1]}px)" data-k="${esc(id)}" data-tx="${x}" data-ty="${y}"${x > f[0] + 1 ? ' data-go="1"' : ''}`; };
 }
 const alNum = v => typeof v === 'number';
 
@@ -367,20 +370,21 @@ function alSvg(A, s, f) {
   const G = two ? { base: [150, 344], hmax: 90, H: 374 } : { base: [200], hmax: 120, H: 268 };
   const max = Math.max(...s.data, 1), hOf = v => Math.round(22 + (v / max) * (G.hmax - 22));
   const X = x => x0 + x * (bw + gap);
-  const prev = s.anim ? s.pos : null; s.anim = false;
-  const pos = {};
+  const mv = alMover(s);
+  // Batang yang pindah ke kanan melompat melengkung (al-go), yang ke kiri lewat di bawahnya.
   const bars = f.bars.map(b => {
     const tx = X(b.x), ty = G.base[b.row || 0] + (b.lift ? -46 : 0), h = hOf(b.v);
-    pos[b.id] = [tx, ty];
-    const from = prev && prev[b.id] ? prev[b.id] : [tx, ty];
-    return `<g class="al-bar ${b.c ? 'al-' + b.c : ''}" style="transform:translate(${from[0]}px,${from[1]}px)" data-tx="${tx}" data-ty="${ty}"><rect x="0" y="${-h}" width="${bw}" height="${h}" rx="5"/><text x="${bw / 2}" y="${-h - 8}">${b.v}</text></g>`;
+    const at = mv('b' + b.id, tx, ty), go = at.includes('data-go');
+    return `<g class="al-bar${b.c ? ' al-' + b.c : ''}${go ? ' al-go' : ''}" ${at}><g class="al-bob"><rect x="0" y="${-h}" width="${bw}" height="${h}" rx="5"/><text x="${bw / 2}" y="${-h - 8}">${b.v}</text></g></g>`;
   }).join('');
-  s.pos = pos;
   const idx = Array.from({ length: n }, (_, k) => `<text class="al-idx" x="${X(k) + bw / 2}" y="${G.base[0] + 18}">[${k}]</text>`).join('');
+  // Penunjuk (i, j, low, mid, ...) bergeser ke posisi barunya. Nama yang berbagi posisi tetap ditulis satu label "a,b".
   const groups = {};
   (f.ptrs || []).forEach(p => { (groups[p.x] = groups[p.x] || []).push(p.t); });
-  const ptrs = Object.entries(groups).map(([x, ts]) => { const cx = X(+x) + bw / 2, y = G.base[0] + 26;
-    return `<g class="al-ptr"><path d="M${cx} ${y + 12} V${y} M${cx - 5} ${y + 6} L${cx} ${y} L${cx + 5} ${y + 6}"/><text x="${cx}" y="${y + 28}">${esc(ts.join(','))}</text></g>`; }).join('');
+  const y = G.base[0] + 26;
+  const ptrs = Object.entries(groups).map(([x, ts]) => { const cx = X(+x) + bw / 2;
+    return ts.map(t => `<g class="al-ptr al-slide" ${mv('pa' + t, cx, y)}><path d="M0 12 V0 M-5 6 L0 0 L5 6"/></g>`).join('') +
+      `<g class="al-ptr al-slide" ${mv('pl' + ts[0], cx, y)}><text x="0" y="28">${esc(ts.join(','))}</text></g>`; }).join('');
   const row2 = two ? `<line class="al-floor" x1="${x0 - 6}" x2="${X(n - 1) + bw + 6}" y1="${G.base[1] + 0.5}" y2="${G.base[1] + 0.5}"/><text class="al-tmp" x="${x0 - 6}" y="${G.base[1] + 18}">tmp</text>` : '';
   return `<svg class="al-svg" viewBox="0 0 ${W} ${G.H}" role="img" aria-label="Isi array: ${esc(f.bars.filter(b => !b.row && !b.lift).sort((p, q) => p.x - q.x).map(b => b.v).join(', '))}"><line class="al-floor" x1="${x0 - 6}" x2="${X(n - 1) + bw + 6}" y1="${G.base[0] + 0.5}" y2="${G.base[0] + 0.5}"/>${row2}${bars}${idx}${ptrs}</svg>`;
 }
@@ -497,11 +501,12 @@ const ALGO_LAB = {
         ${got != null ? `<p class="text-sm font-bold ${got === f.q.a ? 'text-emerald-800' : 'text-rose-700'}">${got === f.q.a ? '✓ Tepat.' : '✗ Belum tepat. Lihat penjelasan di atas.'}</p>` : ''}</div>`;
     }
     const last = s.k >= F.length - 1, IN = A.input || {};
+    const stepping = !!s.anim; // digambar karena pindah langkah: animasi sorot (lompat, pantul) diputar
     return `<div class="al" data-al="${n}">
       <div class="al-top">${seg('lang', [['cpp', 'C++'], ['ps', 'Pseudocode']], s.lang, 'Bahasa kode')}${seg('mode', [['lihat', 'Lihat'], ['tebak', 'Tebak dulu']], s.tebak ? 'tebak' : 'lihat', 'Mode belajar')}</div>
       <div class="al-grid">
         <div class="al-col">
-          <div class="al-stage">${(A.view || alSvg)(A, s, f)}</div>
+          <div class="al-stage${stepping ? ' al-step' : ''}">${(A.view || alSvg)(A, s, f)}</div>
           <div class="al-text" aria-live="polite">
             <div class="flex items-center justify-between gap-2"><span class="al-kind ${AL_KIND[f.kind] || ''}">${esc(f.kind)}</span><span class="text-xs text-slate-500 tabular-nums">Langkah ${s.k + 1} dari ${F.length}</span></div>
             <h4 class="font-display font-extrabold text-ink text-lg leading-snug">${locked ? 'Tebak dulu sebelum lanjut' : rich(f.title)}</h4>
@@ -543,9 +548,9 @@ const ALGO_LAB = {
     </div>`;
   },
   on: {
-    next(d, s) { const F = alFrames(d, s), f = F[s.k]; if (s.k >= F.length - 1 || (s.tebak && f.q && s.ans[s.k] == null)) return false; s.k++; s.anim = true; alSettle(); alKick(s, F); },
-    prev(d, s) { if (s.k <= 0) return false; s.k--; s.anim = true; alSettle(); alKick(s); },
-    go(d, s, a) { const F = alFrames(d, s), k = Math.max(0, Math.min(F.length - 1, +a || 0)); if (k > alReach(F, s)) return false; s.k = k; s.anim = true; alSettle(); alKick(s, F); },
+    next(d, s, a, n) { const F = alFrames(d, s), f = F[s.k]; if (s.k >= F.length - 1 || (s.tebak && f.q && s.ans[s.k] == null)) return false; s.k++; s.anim = true; alSettle(n); alKick(s, F); },
+    prev(d, s, a, n) { if (s.k <= 0) return false; s.k--; s.anim = true; alSettle(n); alKick(s); },
+    go(d, s, a, n) { const F = alFrames(d, s), k = Math.max(0, Math.min(F.length - 1, +a || 0)); if (k > alReach(F, s)) return false; s.k = k; s.anim = true; alSettle(n); alKick(s, F); },
     // Putar otomatis: maju sendiri satu langkah tiap beberapa detik. Lanjut/Kembali/rel tetap bisa dipakai saat berjalan.
     auto(d, s, a, n) {
       if (s.play) { alStop(s); return; }
@@ -591,20 +596,17 @@ function alUse(d, s, data, target) {
   s.values = { data: alFmt(AL_ALGO[d.algo] || {}, data), target: target != null ? String(target) : '' };
 }
 // ---------- Putar otomatis ----------
-// Lama tiap langkah mengikuti panjang penjelasannya, supaya sempat dibaca.
+// Cepat seperti visualisasi pengurutan: 0,55 detik per langkah, 0,8 detik kalau ada yang bergeser (gerakan 0,45 detik).
 const AL_TIMERS = new WeakMap();
-function alDwell(f) {
-  const len = String((f && f.title) || '').length + String((f && f.body) || '').replace(/<[^>]+>/g, '').length;
-  return Math.max(1600, Math.min(5000, 1100 + len * 22));
-}
+const AL_DWELL = { diam: 550, gerak: 800 };
+function alDwell(s) { return s.moved ? AL_DWELL.gerak : AL_DWELL.diam; }
 function alStop(s) { const t = AL_TIMERS.get(s); if (t) clearTimeout(t.id); AL_TIMERS.delete(s); s.play = false; }
 // Tombol manual saat sedang berputar: hitung ulang jeda dari langkah yang baru
 function alKick(s, F) { if (F && s.k >= F.length - 1) { alStop(s); return; } const t = AL_TIMERS.get(s); if (s.play && t) alSchedule(t.n, s); }
 function alSchedule(n, s) {
   const old = AL_TIMERS.get(s); if (old) clearTimeout(old.id);
   const b0 = BLOCKS[n]; if (!b0 || b0.state !== s) { alStop(s); return; }
-  const F = alFrames(b0.def, s);
-  const id = setTimeout(() => alTick(n, s), alDwell(F[s.k]));
+  const id = setTimeout(() => alTick(n, s), alDwell(s));
   AL_TIMERS.set(s, { id, n });
 }
 function alTick(n, s) {
@@ -618,16 +620,97 @@ function alTick(n, s) {
   if (s.k >= F.length - 1) s.play = false;
   // Gambar ulang tanpa menghilangkan fokus keyboard
   const a = document.activeElement, keep = a && el.contains(a) && a.dataset && a.dataset.act ? [a.dataset.act, a.dataset.arg || ''] : null;
-  refreshBlock(n); alSettle();
+  alSettle(n); refreshBlock(n);
   if (keep) {
     const same = el.querySelector(`[data-act="${keep[0]}"][data-arg="${CSS.escape(keep[1])}"]:not([disabled])`) || el.querySelector('[data-act="auto"]');
     if (same) same.focus({ preventScroll: true });
   }
   if (s.play) alSchedule(n, s);
 }
+// ---------- Gerak antar langkah untuk semua gambar lab ----------
+// Gambar lab digambar ulang utuh di setiap langkah. Supaya perubahannya terlihat (bukan meloncat), bagian gambar lama dan baru
+// dicocokkan: yang baru muncul tumbuh dan memudar masuk, yang hilang memudar keluar di tempatnya, yang berubah warna/isi
+// berdenyut, garis/sisi yang baru menyala tergambar dari ujung ke ujung. Benda yang berpindah sudah digeser oleh alMover.
+// Batang (alSvg) diurus CSS-nya sendiri (lompat dan pantul). Dimatikan bila pengguna memilih kurangi gerakan.
+const AL_GEO = ['x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'd', 'width', 'height', 'points', 'transform'];
+const alReduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function alItems(svg) {
+  // Bagian gambar: anak langsung svg, dan anak dari kelompok polos (g tanpa kelas, tanpa transform, tanpa kunci)
+  const out = new Map(), seen = {};
+  const geo = el => AL_GEO.map(a => el.getAttribute(a) || '').join(',');
+  const walk = parent => [...parent.children].forEach(el => {
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'defs' || tag === 'title' || tag === 'style' || el.classList.contains('al-ghost')) return;
+    if (tag === 'g' && !el.getAttribute('class') && !el.getAttribute('transform') && !el.dataset.k) return walk(el);
+    let key = el.dataset.k ? 'k:' + el.dataset.k : tag + '|' + geo(el);
+    if (tag === 'g' && !el.dataset.k) key += '|' + [...el.children].slice(0, 2).map(geo).join(';');
+    seen[key] = (seen[key] || 0) + 1; if (seen[key] > 1) key += '#' + seen[key];
+    out.set(key, { el, sig: (el.getAttribute('class') || '') + '|' + [...el.querySelectorAll('[class]')].map(c => c.getAttribute('class')).join(',') + '|' + el.textContent });
+  });
+  walk(svg);
+  return out;
+}
+function alSnap(n) {
+  if (alReduced()) return null;
+  const svg = document.querySelector(`#blk-${n} .al-stage svg`);
+  return svg ? { svg, items: alItems(svg) } : null;
+}
+function alDiff(n, old) {
+  const svg = document.querySelector(`#blk-${n} .al-stage svg`); if (!svg || svg === old.svg || !svg.isConnected || !svg.animate) return;
+  const now = alItems(svg), E = 'cubic-bezier(.4, 0, .2, 1)';
+  const shapes = el => el.tagName.toLowerCase() === 'g' ? [...el.children] : [el];
+  const fill = c => { c.style.transformBox = 'fill-box'; c.style.transformOrigin = '50% 50%'; };
+  const isLine = el => /^(line|path|polyline)$/i.test(el.tagName);
+  const draw = el => { try { const L = el.getTotalLength(); if (!(L > 4) || getComputedStyle(el).strokeDasharray !== 'none') return false;
+    el.animate([{ strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDasharray: `${L} ${L}`, strokeDashoffset: 0 }], { duration: 420, easing: E }); return true; } catch (e) { return false; } };
+  let ubah = 0;
+  now.forEach(({ el, sig }, key) => {
+    const was = old.items.get(key);
+    if (!was || was.sig !== sig || el.dataset.go) ubah++;
+    if (el.classList.contains('al-bar')) {
+      // Batang: lompat/pantul lewat CSS. Yang hanya berganti warna (mis. jadi hijau "sudah di tempatnya") berdenyut di sini.
+      const bob = el.querySelector('.al-bob');
+      if (was && was.sig !== sig && !el.dataset.go && bob && !/\bal-(cmp|key|found)\b/.test(el.getAttribute('class')))
+        bob.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)', offset: .4 }, { transform: 'scale(1)' }], { duration: 320, easing: E });
+      return;
+    }
+    if (!was) {
+      // Baru muncul
+      if (isLine(el)) { if (!draw(el)) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: E }); return; }
+      el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: E });
+      if (!el.classList.contains('al-ptr')) shapes(el).forEach(c => { fill(c); c.animate([{ transform: 'scale(.55)' }, { transform: 'scale(1.06)', offset: .7 }, { transform: 'scale(1)' }], { duration: 340, easing: E }); });
+      return;
+    }
+    if (was.sig === sig || el.classList.contains('al-ptr')) return;
+    // Berubah warna/isi
+    if (isLine(el)) { if (!draw(el)) el.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 320, easing: E }); return; }
+    if (el.dataset.go) return; // sedang melompat (CSS)
+    shapes(el).forEach(c => { fill(c); c.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.13)', offset: .4 }, { transform: 'scale(1)' }], { duration: 340, easing: E }); });
+  });
+  // Yang hilang: salinan lamanya memudar keluar di tempatnya, lalu dibuang
+  old.items.forEach(({ el }, key) => {
+    if (now.has(key) || el.classList.contains('al-bar')) return;
+    const ghost = el.cloneNode(true); ghost.setAttribute('aria-hidden', 'true'); ghost.style.pointerEvents = 'none';
+    if (el.dataset.tx) ghost.style.transform = `translate(${el.dataset.tx}px,${el.dataset.ty}px)`; // tetap di posisi terakhirnya
+    ghost.classList.add('al-ghost'); ghost.removeAttribute('data-k'); ghost.removeAttribute('data-tx'); ghost.removeAttribute('data-go');
+    svg.appendChild(ghost);
+    const a = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: E, fill: 'forwards' });
+    if (!isLine(el)) shapes(ghost).forEach(c => { fill(c); c.animate([{ transform: 'scale(1)' }, { transform: 'scale(.6)' }], { duration: 300, easing: E, fill: 'forwards' }); });
+    a.onfinish = () => ghost.remove(); ubah++;
+  });
+  // Gambar tidak berubah sama sekali (mis. awal putaran baru): gelombang kecil dari kiri ke kanan, supaya langkahnya tetap terasa
+  if (!ubah) {
+    const hot = [...svg.querySelectorAll('.al-bar > .al-bob, .al-box, .al-gn')].slice(0, 24);
+    hot.forEach((el, i) => (el.classList.contains('al-bob') ? [el] : shapes(el)).forEach(c => { fill(c);
+      c.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-7px)', offset: .4 }, { transform: 'translateY(0)' }], { duration: 300, delay: i * 35, easing: E }); }));
+  }
+}
 // Batang digambar di posisi lama lalu digeser ke posisi baru (CSS transition), sehingga pertukaran terlihat bergerak.
-function alSettle() {
+// Dipanggil SEBELUM blok digambar ulang: gambar lama dicatat, lalu setelah digambar ulang bagian yang berubah dianimasikan (alDiff).
+function alSettle(n) {
+  const old = n != null ? alSnap(n) : null;
   requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (old) alDiff(n, old);
     document.querySelectorAll('.al-svg [data-tx]').forEach(g => { g.style.transform = `translate(${g.dataset.tx}px,${g.dataset.ty}px)`; });
     // Rel yang bisa digeser (HP): tampilkan tombol bagian yang sedang aktif
     document.querySelectorAll('.al-rails').forEach(r => { const on = r.querySelector('.is-on'); if (!on || r.scrollWidth <= r.clientWidth) return;
@@ -651,7 +734,7 @@ document.addEventListener('keydown', e => {
   const box = t.closest('[id^="blk-"]'), n = box && +box.id.slice(4), b = n && BLOCKS[n];
   if (!b || b.def.type !== 'algo-lab') return;
   e.preventDefault();
-  const res = ALGO_LAB.on[e.key === 'ArrowRight' ? 'next' : 'prev'](b.def, b.state);
+  const res = ALGO_LAB.on[e.key === 'ArrowRight' ? 'next' : 'prev'](b.def, b.state, '', n);
   if (res === false) return;
   markInteract(n); refreshBlock(n);
   box.tabIndex = -1; box.focus({ preventScroll: true });

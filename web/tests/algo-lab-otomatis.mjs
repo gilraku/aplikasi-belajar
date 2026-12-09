@@ -2,6 +2,7 @@
 // Untuk setiap lab di setiap pelajaran: maju sendiri sampai langkah terakhir lalu berhenti, Jeda menghentikan,
 // Lanjut/Kembali tetap jalan saat berputar, mode Tebak dulu menunggu jawaban, data sendiri menghentikan putaran,
 // pindah halaman tidak meninggalkan timer yang error, dan fokus keyboard tidak hilang saat langkah berganti.
+// Juga: setiap lab benar-benar bergerak saat pindah langkah (>= 80% langkah), dan diam dengan "kurangi gerakan".
 // Waktu dipercepat dengan jam palsu Playwright (page.clock), jadi tes tetap cepat.
 // Jalankan: npm run build && node tests/algo-lab-otomatis.mjs
 import http from 'node:http';
@@ -30,7 +31,7 @@ const URL0 = `http://127.0.0.1:${server.address().port}${BASE}`;
 const { lib } = createRequire(path.resolve('../sumber/build.js'))('./build.js');
 const sda = lib.find(c => c.jalur);
 
-const MIN = 1600, MAX = 5000; // batas lama satu langkah (alDwell)
+const MIN = 500, MAX = 800; // batas lama satu langkah (AL_DWELL)
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 try {
   for (const [nama, vp] of [['desktop', { width: 1280, height: 900 }], ['HP', { width: 360, height: 800 }]]) {
@@ -135,6 +136,34 @@ try {
     await page.clock.runFor(MAX * 2);
     if (!/Langkah 1 dari/.test(await page.locator('.al .tabular-nums').first().textContent())) bad(nama, 'halaman baru maju sendiri');
     if (errs.length) bad(nama, 'galat di browser', errs.slice(0, 5));
+    await ctx.close();
+  }
+  // 11. Gambar benar-benar bergerak saat pindah langkah (semua lab), bayangan benda yang hilang dibersihkan,
+  //     dan dengan "kurangi gerakan" tidak ada animasi sorot sama sekali.
+  for (const reduced of [false, true]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    const page = await ctx.newPage();
+    const errs = []; page.on('pageerror', e => errs.push(e.message));
+    for (const m of sda.meetings) {
+      await page.goto(URL0 + `#/c/${sda.id}/m/${m.id}`); await page.waitForSelector('.al');
+      const labs = page.locator('.al');
+      for (let li = 0; li < await labs.count(); li++) {
+        const L = labs.nth(li); let gerak = 0, tot = 0, sorot = 0;
+        for (let i = 0; i < 40; i++) { // 40 langkah pertama tiap lab cukup
+          const nx = L.locator('[data-act="next"]'); if (await nx.isDisabled()) break;
+          await nx.click(); await page.waitForTimeout(40);
+          const a = await L.locator('.al-stage').evaluate(st => st.getAnimations({ subtree: true }).map(x => x.constructor.name));
+          tot++; if (a.length) gerak++; sorot += a.filter(x => x !== 'CSSTransition').length;
+          await page.waitForTimeout(reduced ? 0 : 60);
+        }
+        const who = `${m.id} lab ${li + 1}${reduced ? ' (kurangi gerakan)' : ''}`;
+        if (!reduced && gerak < tot * 0.8) bad(who, `hanya ${gerak}/${tot} langkah yang bergerak`);
+        if (reduced && sorot) bad(who, `${sorot} animasi masih jalan`);
+        await page.waitForTimeout(400);
+        const sisa = await L.locator('.al-ghost').count(); if (sisa) bad(who, `${sisa} bayangan tertinggal`);
+      }
+    }
+    if (errs.length) bad('gerak', 'galat di browser', errs.slice(0, 5));
     await ctx.close();
   }
 } finally { await browser.close(); server.close(); }
