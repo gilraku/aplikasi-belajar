@@ -74,8 +74,8 @@ const DG = {
       ] }], 'Tujuh simbol yang paling sering dipakai.'),
       A('Percabangan dan perulangan di flowchart', `<p><b>Percabangan</b> digambar dengan belah ketupat. Dari belah ketupat keluar dua panah, masing-masing diberi label <b>Ya</b> dan <b>Tidak</b>. Kedua jalur nantinya bertemu lagi sebelum langkah berikutnya atau sebelum Selesai.</p>
 <p><b>Perulangan</b> tidak punya simbol khusus. Ia terbentuk dari belah ketupat ditambah panah yang <b>kembali ke atas</b>, ke kondisi itu lagi. Selama kondisinya Ya, badan perulangan dikerjakan, lalu panah membawa alur kembali ke kondisi. Saat kondisinya Tidak, alur keluar dari perulangan. Bentuk ini sama dengan <code>while</code> di C++.</p>
-<p><b>Pseudocode</b> untuk algoritma di lab di bawah, dengan gaya yang dipakai di Algoritma P1:</p>
-<pre class="adg-code">PROGRAM JumlahSampaiN
+<p>Pseudocode untuk algoritma di lab di bawah ditulis dengan gaya yang dipakai di Algoritma P1, yaitu PROGRAM, DEKLARASI, lalu ALGORITMA.</p>`, 'Cabang dan ulang'),
+      { type: 'code', lang: 'pseudo', label: 'Pseudocode', title: 'Menjumlah 1 sampai n', file: 'jumlah_sampai_n.txt', code: `PROGRAM JumlahSampaiN
 DEKLARASI
   n, i, jumlah : integer
 ALGORITMA
@@ -87,8 +87,7 @@ ALGORITMA
     i ← i + 1
   ENDWHILE
   TULIS(jumlah)
-SELESAI</pre>
-<p>Tanda <code>←</code> berarti "diisi dengan". Di C++ ditulis <code>=</code>, sedangkan <code>=</code> di pseudocode biasanya dipakai untuk membandingkan, sama seperti <code>==</code> di C++.</p>`, 'Cabang dan ulang'),
+SELESAI`, note: 'Tanda ← berarti "diisi dengan". Di C++ ditulis =, sedangkan = di pseudocode biasanya berarti membandingkan, sama seperti == di C++.' },
       lab({ kind: 'flowchart', task: 'Algoritma menjumlah 1 sampai n. Langkahnya sudah urut dan panahnya sudah ada. Pilih simbol yang tepat untuk setiap langkah.',
         opts: [{ k: 'T', t: 'Terminal' }, { k: 'IO', t: 'Input/Output' }, { k: 'P', t: 'Proses' }, { k: 'D', t: 'Keputusan' }],
         items: [
