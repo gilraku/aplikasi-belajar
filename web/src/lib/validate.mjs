@@ -9,7 +9,7 @@ const IMG = /^materi\/[a-z0-9/_-]+\.(webp|png|jpg)$/;
 const imgOk = src => IMG.test(String(src)) && fs.existsSync(path.resolve(process.cwd(), 'public', String(src)));
 
 // Jenis blok yang dikenali mesin (objek R di src/scripts/engine.js)
-export const BLOCK_TYPES = ['text', 'article', 'ayat', 'code', 'playground', 'callout', 'cards', 'list', 'flow', 'row', 'tabs', 'choices', 'table', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'reveal', 'say', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'dg-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'adegan', 'penelusur', 'bertahap', 'kode-jelas', 'exercise'];
+export const BLOCK_TYPES = ['text', 'article', 'ayat', 'code', 'playground', 'callout', 'cards', 'list', 'flow', 'row', 'tabs', 'choices', 'table', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'reveal', 'say', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'adegan', 'penelusur', 'bertahap', 'kode-jelas', 'exercise'];
 
 const str = z.string().trim().min(1, 'tidak boleh kosong');
 const optValue = o => (o && typeof o === 'object' ? o.value : o);
@@ -118,6 +118,21 @@ const Block = z.lazy(() => z.looseObject({
     if (b.kind === 'usecase' && !(Array.isArray(b.actors) && b.actors.length >= 1 && b.actors.length <= 2 && b.actors.every(x => keys.includes(x.k)))) issue(['actors'], 'usecase butuh 1–2 actors yang k-nya ada di opts');
     if (b.kind === 'class' && keys.some(k => k !== 'X' && !(b.classes || []).some(c => k === c.k + '.a' || k === c.k + '.m'))) issue(['opts'], 'opsi class harus "<kelas>.a", "<kelas>.m", atau "X"');
     if (b.kind === 'pos' && (b.edges || []).some(e => !Array.isArray(e) || !e.every(v => idx(v)))) issue(['edges'], 'edges berisi pasangan indeks item');
+  }
+  if (b.type === 'http-lab' && !(Array.isArray(b.cases) && b.cases.length && b.cases.every(c => c && typeof c.label === 'string' && c.req && typeof c.req.method === 'string' && typeof c.req.url === 'string' && typeof c.req.host === 'string' && c.res && typeof c.status === 'string' && Array.isArray(c.opts) && c.opts.includes(c.status) && new Set(c.opts).size === c.opts.length && typeof c.why === 'string')))
+    ctx.addIssue({ code: 'custom', path: ['cases'], message: 'http-lab butuh cases[] { label, req { method, url, host }, res, status, opts (berisi status, tidak kembar), why }' });
+  if (b.type === 'devtools-lab') {
+    const ids = (b.nodes || []).map(x => x && x.id);
+    if (!Array.isArray(b.nodes) || !b.nodes.length || new Set(ids).size !== ids.length || b.nodes.some((x, i) => typeof x.id !== 'string' || /[|"]/.test(x.id) || typeof x.tag !== 'string' || !Number.isInteger(x.depth) || x.depth < 0 || (i && x.depth > b.nodes[i - 1].depth + 1) || (x.css || []).some(r => !Array.isArray(r) || !/^[a-z-]+$/.test(r[0]) || typeof r[1] !== 'string')))
+      ctx.addIssue({ code: 'custom', path: ['nodes'], message: 'devtools-lab butuh nodes[] { id unik tanpa | atau ", tag, depth naik paling banyak 1, css [[properti, nilai]] }' });
+    if (!Array.isArray(b.console) || !b.console.length || b.console.some(c => typeof c.cmd !== 'string' || typeof c.out !== 'string')) ctx.addIssue({ code: 'custom', path: ['console'], message: 'devtools-lab butuh console[] { cmd, out }' });
+    if (!Array.isArray(b.network) || !b.network.length || b.network.some(f => typeof f.name !== 'string' || typeof f.why !== 'string' || !/^\d{3}$/.test(String(f.status)))) ctx.addIssue({ code: 'custom', path: ['network'], message: 'devtools-lab butuh network[] { name, status (3 angka), type, size, why }' });
+  }
+  if (b.type === 'git-lab') {
+    const CMD = ['edit', 'status', 'add', 'commit', 'log', 'branch', 'switch', 'switchc', 'merge', 'merge-ff', 'push', 'pull'];
+    if (!Array.isArray(b.missions) || !b.missions.length || b.missions.some(m => typeof m.t !== 'string' || !CMD.includes(m.cmd) || !Array.isArray(m.chips) || !m.chips.length))
+      ctx.addIssue({ code: 'custom', path: ['missions'], message: `git-lab butuh missions[] { t, cmd (${CMD.join('/')}), chips[] }` });
+    if (b.start !== undefined && !['awal', 'remote'].includes(b.start)) ctx.addIssue({ code: 'custom', path: ['start'], message: 'start: "awal" atau "remote"' });
   }
   if (b.type === 'diagram' && typeof b.svg !== 'string') ctx.addIssue({ code: 'custom', path: ['svg'], message: 'diagram butuh svg (string)' });
   if (b.type === 'lab-5k' && !(Array.isArray(b.cols) && b.cols.length && Array.isArray(b.rows) && b.rows.length && Array.isArray(b.contexts) && b.contexts.length))
