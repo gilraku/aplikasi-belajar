@@ -433,7 +433,7 @@ const server = http.createServer((req, res) => {
 }).listen(0);
 const URL0 = `http://127.0.0.1:${server.address().port}${BASE}`;
 const { lib } = createRequire(path.resolve('../sumber/build.js'))('./build.js');
-const sda = lib.find(c => c.jalur);
+const sda = lib.find(c => c.id === 'struktur-data-algoritma');
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });

@@ -28,6 +28,7 @@ const lib=[BD, {
 {const ALP=lib.find(c=>c.id==='algoritma-pemrograman');[[9,1],[10,4],[11,7],[12,0],[13,3],[14,6],[15,9]].forEach(([n,sd])=>ALP.meetings.push(spread(require('./data_alp_p'+n+'.js'),sd)));}
 // Section mandiri di luar jadwal kuliah (tidak ikut peta P1–P16)
 {const SDA=require('./sda.js');SDA.meetings.forEach((m,i)=>spread(m,(i*3)%10));lib.push(SDA);}
+{const DG=require('./diagram.js');DG.meetings.forEach((m,i)=>spread(m,(i*3+1)%10));lib.push(DG);}
 // 📖 Materi lengkap per pertemuan
 const MAT={'dasar-sistem-informasi':require('./materi_dsi.js'),'bahasa-indonesia':require('./materi_bindo.js'),'aik':require('./materi_aik.js'),'pemrograman-web-dinamis':require('./materi_pwd.js'),'sif002-basis-data':require('./materi_bd.js'),'algoritma-pemrograman':require('./materi_alp.js'),'bahasa-inggris':require('./materi_bing.js')};
 // AIK P9–P14 (menuju UAS) ada di berkas materi terpisah
@@ -49,7 +50,7 @@ const enc=o=>JSON.stringify(o).replace(/</g,'\\u003c');
 // Template HTML mandiri dengan data penuh dan mesin browser yang sama dengan Astro.
 const render = ({ library = lib, css, code } = {}) => {
   const web = path.join(__dirname, '../web/src/scripts');
-  const script = code ?? ['stick.js', 'adegan.js', 'bertahap.js', 'sql-lab.js', 'trace-lab.js', 'algo-lab.js', 'algo-lab-linear.js', 'algo-lab-dasar.js', 'algo-lab-cabang.js', 'algo-lab-strategi.js', 'labs.js', 'playground-assessment.js', 'engine.js'].map(name => fs.readFileSync(path.join(web, name), 'utf8')).join('\n');
+  const script = code ?? ['stick.js', 'adegan.js', 'bertahap.js', 'sql-lab.js', 'trace-lab.js', 'algo-lab.js', 'algo-lab-linear.js', 'algo-lab-dasar.js', 'algo-lab-cabang.js', 'algo-lab-strategi.js', 'diagram-lab.js', 'labs.js', 'playground-assessment.js', 'engine.js'].map(name => fs.readFileSync(path.join(web, name), 'utf8')).join('\n');
   return fs.readFileSync(P('engine.html'), 'utf8')
     .replace(/(\n<script data-app>\n)[\s\S]*(\n<\/script>\n<\/body>)/, (_, before, after) => before + "'use strict';\n" + script.replace(/<\/script/gi, '<\\/script') + after)
     .replace('__TWCSS__', () => css ?? fs.readFileSync(P('tw.css'), 'utf8'))

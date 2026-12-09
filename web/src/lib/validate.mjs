@@ -9,7 +9,7 @@ const IMG = /^materi\/[a-z0-9/_-]+\.(webp|png|jpg)$/;
 const imgOk = src => IMG.test(String(src)) && fs.existsSync(path.resolve(process.cwd(), 'public', String(src)));
 
 // Jenis blok yang dikenali mesin (objek R di src/scripts/engine.js)
-export const BLOCK_TYPES = ['text', 'article', 'ayat', 'code', 'playground', 'callout', 'cards', 'list', 'flow', 'row', 'tabs', 'choices', 'table', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'reveal', 'say', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'adegan', 'penelusur', 'bertahap', 'kode-jelas', 'exercise'];
+export const BLOCK_TYPES = ['text', 'article', 'ayat', 'code', 'playground', 'callout', 'cards', 'list', 'flow', 'row', 'tabs', 'choices', 'table', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'reveal', 'say', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'dg-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'adegan', 'penelusur', 'bertahap', 'kode-jelas', 'exercise'];
 
 const str = z.string().trim().min(1, 'tidak boleh kosong');
 const optValue = o => (o && typeof o === 'object' ? o.value : o);
@@ -101,6 +101,23 @@ const Block = z.lazy(() => z.looseObject({
     } else if (!Array.isArray(d) || d.length < 3 || d.length > 8 || !d.every(int)) ctx.addIssue({ code: 'custom', path: ['data'], message: 'algo-lab butuh data 3–8 bilangan bulat 0–99' });
     else if (ALGO[b.algo] === 'cari-urut' && d.some((v, i) => i && d[i - 1] > v)) ctx.addIssue({ code: 'custom', path: ['data'], message: 'data pencarian biner harus sudah urut naik' });
     if ((kind === 'cari' || kind === 'cari-urut') && !int(b.target)) ctx.addIssue({ code: 'custom', path: ['target'], message: 'algoritma pencarian butuh target (bilangan bulat 0–99)' });
+  }
+  if (b.type === 'dg-lab') {
+    const issue = (path, message) => ctx.addIssue({ code: 'custom', path, message });
+    const keys = Array.isArray(b.opts) ? b.opts.map(o => o && o.k) : [], n = Array.isArray(b.items) ? b.items.length : 0, idx = v => v == null || (Number.isInteger(v) && v >= 0 && v < n);
+    if (!['usecase', 'flowchart', 'pos', 'activity', 'class'].includes(b.kind)) issue(['kind'], `kind "${b.kind}" tidak dikenal (usecase, flowchart, pos, activity, class)`);
+    if (keys.length < 2 || new Set(keys).size !== keys.length || b.opts.some(o => typeof o.k !== 'string' || typeof o.t !== 'string')) issue(['opts'], 'dg-lab butuh minimal 2 opts { k, t } dengan k berbeda');
+    if (!n) issue(['items'], 'dg-lab butuh items[]');
+    (b.items || []).forEach((it, i) => {
+      if (!it || typeof it.t !== 'string' || typeof it.w !== 'string' || !keys.includes(it.a)) issue(['items', i], `item butuh t, w (alasan), dan a yang ada di opts (${keys.join('/')})`);
+      else if (!idx(it.no) || !idx(it.loop) || !idx(it.back)) issue(['items', i], 'no / loop / back harus indeks item yang ada');
+      else if (b.kind === 'pos' && (b.shapes || {})[it.a] === 'flow' && !(Array.isArray(it.edge) && it.edge.length === 2 && it.edge.every(v => idx(v)) && typeof it.lx === 'number' && typeof it.ly === 'number')) issue(['items', i], 'aliran data butuh edge [i, j] dan posisi label lx, ly');
+      else if (b.kind === 'pos' && !['flow', 'none'].includes((b.shapes || {})[it.a]) && !(typeof it.x === 'number' && typeof it.y === 'number')) issue(['items', i], 'item kind pos butuh x, y');
+    });
+    if (b.kind === 'pos' && keys.some(k => !['rect', 'ellipse', 'diamond', 'circle', 'store', 'flow', 'none'].includes((b.shapes || {})[k]))) issue(['shapes'], 'shapes harus memberi bentuk untuk setiap opsi');
+    if (b.kind === 'usecase' && !(Array.isArray(b.actors) && b.actors.length >= 1 && b.actors.length <= 2 && b.actors.every(x => keys.includes(x.k)))) issue(['actors'], 'usecase butuh 1–2 actors yang k-nya ada di opts');
+    if (b.kind === 'class' && keys.some(k => k !== 'X' && !(b.classes || []).some(c => k === c.k + '.a' || k === c.k + '.m'))) issue(['opts'], 'opsi class harus "<kelas>.a", "<kelas>.m", atau "X"');
+    if (b.kind === 'pos' && (b.edges || []).some(e => !Array.isArray(e) || !e.every(v => idx(v)))) issue(['edges'], 'edges berisi pasangan indeks item');
   }
   if (b.type === 'diagram' && typeof b.svg !== 'string') ctx.addIssue({ code: 'custom', path: ['svg'], message: 'diagram butuh svg (string)' });
   if (b.type === 'lab-5k' && !(Array.isArray(b.cols) && b.cols.length && Array.isArray(b.rows) && b.rows.length && Array.isArray(b.contexts) && b.contexts.length))

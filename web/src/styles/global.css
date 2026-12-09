@@ -325,6 +325,59 @@
   @media (min-width: 900px) { .al-now { display: none; } .al-code { position: relative; max-height: min(26rem, 62vh); overflow-y: auto; overscroll-behavior: contain; } }
   @media (max-width: 639px) { .al-own .al-in[data-key="data"] { flex-basis: 100%; } }
   @media (max-width: 639px) { .al-rails { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .2rem; margin-inline: -.25rem; padding-inline: .25rem; } .al-rail { flex-shrink: 0; } }
+  /* Lab Diagram & Pemodelan (blok dg-lab, src/scripts/diagram-lab.js) */
+  .dg-grid { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .dg-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } .dg-left { position: sticky; top: 4.5rem; align-self: start; } }
+  .dg-stage { border: 1.5px solid #e4e3db; border-radius: .9rem; background: repeating-linear-gradient(0deg, transparent 0 23px, #efeee8 23px 24px), #fdfdfb; padding: .4rem; overflow-x: auto; overscroll-behavior-x: contain; }
+  .dg-svg { display: block; width: 100%; height: auto; stroke: none; }
+  .dg-stat { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .6rem; font-size: 14px; color: #17202a; }
+  .dg-right { display: grid; gap: .8rem; align-content: start; min-width: 0; }
+  .dg-items { display: grid; gap: .5rem; }
+  .dg-it { display: grid; gap: .4rem; border: 1.5px solid #e4e3db; border-radius: .7rem; padding: .55rem .7rem; background: #fff; }
+  .dg-it.ok { border-color: #1f5c52; background: #f1f8f5; }
+  .dg-it.no { border-color: #b2412e; background: #fff4f0; }
+  .dg-it-t { font-weight: 700; color: #17202a; }
+  .dg-pick { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .dg-pick button { font-size: 13px; font-weight: 700; padding: .35rem .6rem; min-height: 2.25rem; border-radius: .5rem; border: 1.5px solid #cfcec6; background: #fff; color: #17202a; }
+  .dg-pick button:hover { border-color: #17202a; }
+  .dg-pick button[aria-pressed="true"] { border-color: #17202a; background: #ffe14d; }
+  .dg-pick button:focus-visible { outline: 3px solid #1f5c52; outline-offset: 2px; }
+  .dg-why { font-size: 14px; color: #334155; }
+  .dg-it.ok .dg-why b { color: #1f5c52; }
+  .dg-it.no .dg-why b { color: #8f2f1f; }
+  .dg-btns { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .dg-hint { font-size: 14px; color: #8f2f1f; }
+  .dg-after > span { display: block; margin-top: .2rem; }
+  .dg-svg text { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; }
+  .dg-sh { fill: #fff; stroke: #17202a; stroke-width: 1.6; transition: fill .2s, stroke .2s; }
+  .dg-sh.ok { fill: #d9ebe6; stroke: #1f5c52; }
+  .dg-sh.no { fill: #ffe3dc; stroke: #b2412e; }
+  .dg-open { fill: none; }
+  .dg-q { fill: #fbfbf8; stroke: #9aa0a6; stroke-dasharray: 5 4; }
+  .dg-tx { font-size: 13px; font-weight: 700; fill: #17202a; text-anchor: middle; }
+  .dg-tx.dg-key { text-decoration: underline; }
+  .dg-tx.dg-qt { fill: #6c7480; font-weight: 400; }
+  .dg-tx.dg-big { font-size: 14px; }
+  .dg-box { fill: #fff; stroke: #17202a; stroke-width: 1.6; }
+  .dg-sys { font-size: 13px; font-weight: 700; fill: #6c7480; }
+  .dg-act circle, .dg-act path { fill: none; stroke: #17202a; stroke-width: 2; }
+  .dg-ln { stroke: #17202a; stroke-width: 1.4; fill: none; }
+  .dg-flow.ok { stroke: #1f5c52; } .dg-flow.no { stroke: #b2412e; }
+  .dg-lbl { font-size: 12px; font-weight: 700; fill: #17202a; }
+  .dg-flt { text-anchor: middle; font-weight: 400; font-style: italic; }
+  .dg-flt.ok { fill: #1f5c52; font-weight: 700; } .dg-flt.no { fill: #8f2f1f; font-weight: 700; }
+  .dg-rel { stroke: #1f5c52; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+  .dg-rel-t { font: 500 11.5px 'JetBrains Mono', ui-monospace, monospace; fill: #1f5c52; }
+  .dg-card { font-size: 14px; font-weight: 700; fill: #1f5c52; text-anchor: middle; }
+  .dg-empty { font-size: 14px; fill: #6c7480; text-anchor: middle; }
+  .dg-lane { fill: #fff; fill-opacity: .55; stroke: #cfcec6; stroke-width: 1.4; }
+  .dg-lane-t { font-size: 14px; font-weight: 700; fill: #17202a; text-anchor: middle; }
+  .dg-start { fill: #17202a; }
+  .dg-end { fill: #fff; stroke: #17202a; stroke-width: 2; }
+  .dg-mem { font: 500 13px 'JetBrains Mono', ui-monospace, monospace; fill: #17202a; }
+  .dg-mem.ok { fill: #1f5c52; font-weight: 700; } .dg-mem.no { fill: #b2412e; font-weight: 700; }
+  @media (max-width: 639px) { .dg-svg { min-width: min(calc(var(--dgw) * .84px), 540px); } .dg-tx, .dg-lane-t, .dg-mem { font-size: 15px; } .dg-lbl, .dg-card { font-size: 14px; } }
+  @media (prefers-reduced-motion: reduce) { .dg-sh { transition: none; } }
   .al-full { display: grid; gap: .5rem; min-width: 0; }
   .al-out { margin: 0; padding: .5rem .75rem; border-radius: .75rem; border: 1.5px solid #17202a; background: #fffbe0; color: #17202a; font: 600 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; }
   /* Algo Lab: gambar kotak (stack, queue, linked list, …) */
