@@ -44,8 +44,8 @@ function pieces(s) {
 // Ambil semua teks dari satu blok. Baris tabel (array berisi teks) digabung jadi satu potongan.
 // Lab/simulator interaktif: isinya (jawaban, umpan balik, langkah jejak, uji kode) baru tampil setelah dikerjakan.
 // Dari blok ini cukup judul, label, dan deskripsinya supaya hasil pencarian tidak menunjuk teks yang tersembunyi.
-const LAB = new Set(['detective', 'sql-lab', 'trace-lab', 'playground', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'penelusur']);
-const LAB_SHOWN = new Set(['label', 'title', 'desc', 'tip', 'intro']);
+const LAB = new Set(['detective', 'sql-lab', 'trace-lab', 'playground', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'penelusur', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab']);
+const LAB_SHOWN = new Set(['label', 'title', 'desc', 'tip', 'intro', 'task']);
 function blockTexts(def) {
   const out = [];
   const walk = (v, key, ctx) => {
