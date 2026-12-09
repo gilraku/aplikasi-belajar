@@ -596,9 +596,9 @@ function alUse(d, s, data, target) {
   s.values = { data: alFmt(AL_ALGO[d.algo] || {}, data), target: target != null ? String(target) : '' };
 }
 // ---------- Putar otomatis ----------
-// Cepat seperti visualisasi pengurutan: 0,55 detik per langkah, 0,8 detik kalau ada yang bergeser (gerakan 0,45 detik).
+// 1,2 detik per langkah, 1,6 detik kalau ada yang bergeser (gerakan 0,45 detik): sempat melihat gerakan selesai dan membaca judul langkah.
 const AL_TIMERS = new WeakMap();
-const AL_DWELL = { diam: 550, gerak: 800 };
+const AL_DWELL = { diam: 1200, gerak: 1600 };
 function alDwell(s) { return s.moved ? AL_DWELL.gerak : AL_DWELL.diam; }
 function alStop(s) { const t = AL_TIMERS.get(s); if (t) clearTimeout(t.id); AL_TIMERS.delete(s); s.play = false; }
 // Tombol manual saat sedang berputar: hitung ulang jeda dari langkah yang baru

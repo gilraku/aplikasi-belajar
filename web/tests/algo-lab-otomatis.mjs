@@ -31,7 +31,7 @@ const URL0 = `http://127.0.0.1:${server.address().port}${BASE}`;
 const { lib } = createRequire(path.resolve('../sumber/build.js'))('./build.js');
 const sda = lib.find(c => c.jalur);
 
-const MIN = 500, MAX = 800; // batas lama satu langkah (AL_DWELL)
+const MIN = 1200, MAX = 1600; // batas lama satu langkah (AL_DWELL)
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 try {
   for (const [nama, vp] of [['desktop', { width: 1280, height: 900 }], ['HP', { width: 360, height: 800 }]]) {
@@ -49,7 +49,7 @@ try {
         const info = async () => { const t = await L.locator('.tabular-nums').first().textContent(); const r = /Langkah (\d+) dari (\d+)/.exec(t); return { k: +r[1], n: +r[2] }; };
         const auto = L.locator('[data-act="auto"]');
         // Majukan jam 100 ms sekali sampai langkah berganti; kembalikan lama tunggunya (ms), atau -1 bila tidak berganti
-        const wait = async (limit = MAX + 200) => { const k = (await info()).k; for (let t = 100; t <= limit; t += 100) { await page.clock.runFor(100); if ((await info()).k !== k) return t; } return -1; };
+        const wait = async (limit = MAX + 400) => { const k = (await info()).k; for (let t = 100; t <= limit; t += 100) { await page.clock.runFor(100); if ((await info()).k !== k) return t; } return -1; };
         const playing = async () => (await auto.getAttribute('aria-pressed')) === 'true';
         const others = async () => Promise.all([...Array(nLab).keys()].filter(i => i !== li).map(i => labs.nth(i).locator('.tabular-nums').first().textContent()));
         await L.scrollIntoViewIfNeeded();
@@ -64,7 +64,8 @@ try {
         const { n } = await info();
         const t1 = await wait();
         if (t1 < 0) bad(who, 'tidak maju sendiri');
-        else if (t1 < MIN) bad(who, 'maju terlalu cepat', t1);
+        // Jam palsu tetap ikut berjalan dengan waktu nyata selama tes bekerja, jadi beri kelonggaran 250 ms
+        else if (t1 < MIN - 250) bad(who, 'maju terlalu cepat', t1);
         if ((await info()).k !== 2) bad(who, 'maju lebih dari satu langkah', (await info()).k);
         // 2. Lanjut manual saat berputar: tetap berputar
         if (n > 3) {
@@ -120,7 +121,7 @@ try {
           if ((await info()).k !== k2) bad(who, 'maju tanpa menunggu tebakan');
           if (!(await playing())) bad(who, 'berhenti saat menunggu tebakan');
           await L.locator('.al-guess [data-act="ans"]').first().click();
-          if (k2 < (await info()).n && (await wait() < 0 || (await info()).k !== k2 + 1)) bad(who, 'tidak lanjut setelah menjawab');
+          if (k2 < (await info()).n) { const tw = await wait(), kk = (await info()).k; if (tw < 0 || kk !== k2 + 1) bad(who, 'tidak lanjut setelah menjawab', { k2, kk, tw }); }
         }
         await L.locator('[data-act="mode"][data-arg="lihat"]').click();
         if (await playing()) await auto.click();
