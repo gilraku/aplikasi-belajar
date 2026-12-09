@@ -474,7 +474,7 @@ function alReach(F, s) {
   return F.length - 1;
 }
 const ALGO_LAB = {
-  init: d => ({ data: (d.data || []).slice(), target: d.target, k: 0, lang: 'cpp', tebak: false, full: false, ans: {}, F: null, pos: null, anim: false, err: '', values: { data: alFmt(AL_ALGO[d.algo] || {}, d.data), target: d.target != null ? String(d.target) : '' } }),
+  init: d => ({ data: (d.data || []).slice(), target: d.target, k: 0, lang: 'cpp', tebak: false, full: false, ans: {}, F: null, pos: null, anim: false, play: false, err: '', values: { data: alFmt(AL_ALGO[d.algo] || {}, d.data), target: d.target != null ? String(d.target) : '' } }),
   render(d, s, n) {
     const A = AL_ALGO[d.algo];
     if (!A) return `<p class="text-sm text-rose-700">Algoritma "${esc(d.algo)}" belum dikenal.</p>`;
@@ -511,10 +511,11 @@ const ALGO_LAB = {
           ${alNow(A, s, f)}
           ${guess}
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" ${act(n, 'auto')} aria-pressed="${!!s.play}" class="al-btn al-auto${s.play ? ' is-on' : ''}">${s.play ? '⏸ Jeda' : last ? '▶ Putar dari awal' : '▶ Putar otomatis'}</button>
             <button type="button" ${act(n, 'prev')} ${s.k === 0 ? 'disabled' : ''} class="al-btn">← Kembali</button>
             <button type="button" ${act(n, 'next')} ${last || locked ? 'disabled' : ''} class="al-btn is-main">${last ? 'Selesai ✓' : 'Lanjut →'}</button>
             ${last ? `<button type="button" ${act(n, 'go', 0)} class="al-btn">↺ Ulang</button>` : ''}
-            <span class="hidden sm:inline text-xs text-slate-500"><kbd>←</kbd> <kbd>→</kbd> pindah langkah</span>
+            <span class="hidden sm:inline text-xs text-slate-500">${s.play && locked ? 'Menunggu tebakanmu…' : '<kbd>←</kbd> <kbd>→</kbd> pindah langkah'}</span>
           </div>
           <div class="al-rails" role="group" aria-label="Lompat ke bagian">${rail}</div>
         </div>
@@ -542,9 +543,16 @@ const ALGO_LAB = {
     </div>`;
   },
   on: {
-    next(d, s) { const F = alFrames(d, s), f = F[s.k]; if (s.k >= F.length - 1 || (s.tebak && f.q && s.ans[s.k] == null)) return false; s.k++; s.anim = true; alSettle(); },
-    prev(d, s) { if (s.k <= 0) return false; s.k--; s.anim = true; alSettle(); },
-    go(d, s, a) { const F = alFrames(d, s), k = Math.max(0, Math.min(F.length - 1, +a || 0)); if (k > alReach(F, s)) return false; s.k = k; s.anim = true; alSettle(); },
+    next(d, s) { const F = alFrames(d, s), f = F[s.k]; if (s.k >= F.length - 1 || (s.tebak && f.q && s.ans[s.k] == null)) return false; s.k++; s.anim = true; alSettle(); alKick(s, F); },
+    prev(d, s) { if (s.k <= 0) return false; s.k--; s.anim = true; alSettle(); alKick(s); },
+    go(d, s, a) { const F = alFrames(d, s), k = Math.max(0, Math.min(F.length - 1, +a || 0)); if (k > alReach(F, s)) return false; s.k = k; s.anim = true; alSettle(); alKick(s, F); },
+    // Putar otomatis: maju sendiri satu langkah tiap beberapa detik. Lanjut/Kembali/rel tetap bisa dipakai saat berjalan.
+    auto(d, s, a, n) {
+      if (s.play) { alStop(s); return; }
+      const F = alFrames(d, s);
+      if (s.k >= F.length - 1) { s.k = 0; s.anim = false; s.pos = null; alSettle(); }
+      s.play = true; alSchedule(n, s);
+    },
     lang(d, s, a) { s.lang = a === 'ps' ? 'ps' : 'cpp'; },
     mode(d, s, a) { s.tebak = a === 'tebak'; },
     full(d, s) { s.full = !s.full; },
@@ -578,8 +586,44 @@ const ALGO_LAB = {
 };
 const alFmt = (A, data) => A.input && A.input.fmt ? A.input.fmt(data) : (data || []).join(', ');
 function alUse(d, s, data, target) {
+  alStop(s);
   s.data = data; s.target = target; s.F = null; s.k = 0; s.ans = {}; s.err = ''; s.pos = null; s.anim = false;
   s.values = { data: alFmt(AL_ALGO[d.algo] || {}, data), target: target != null ? String(target) : '' };
+}
+// ---------- Putar otomatis ----------
+// Lama tiap langkah mengikuti panjang penjelasannya, supaya sempat dibaca.
+const AL_TIMERS = new WeakMap();
+function alDwell(f) {
+  const len = String((f && f.title) || '').length + String((f && f.body) || '').replace(/<[^>]+>/g, '').length;
+  return Math.max(1600, Math.min(5000, 1100 + len * 22));
+}
+function alStop(s) { const t = AL_TIMERS.get(s); if (t) clearTimeout(t.id); AL_TIMERS.delete(s); s.play = false; }
+// Tombol manual saat sedang berputar: hitung ulang jeda dari langkah yang baru
+function alKick(s, F) { if (F && s.k >= F.length - 1) { alStop(s); return; } const t = AL_TIMERS.get(s); if (s.play && t) alSchedule(t.n, s); }
+function alSchedule(n, s) {
+  const old = AL_TIMERS.get(s); if (old) clearTimeout(old.id);
+  const b0 = BLOCKS[n]; if (!b0 || b0.state !== s) { alStop(s); return; }
+  const F = alFrames(b0.def, s);
+  const id = setTimeout(() => alTick(n, s), alDwell(F[s.k]));
+  AL_TIMERS.set(s, { id, n });
+}
+function alTick(n, s) {
+  AL_TIMERS.delete(s);
+  const b = BLOCKS[n], el = document.getElementById('blk-' + n);
+  // Blok sudah tidak tampil (pindah halaman/tab): berhenti diam-diam
+  if (!s.play || !b || b.state !== s || !el || !el.isConnected) { s.play = false; return; }
+  const F = alFrames(b.def, s), f = F[s.k];
+  if (s.tebak && f.q && s.ans[s.k] == null) { alSchedule(n, s); return; } // tunggu tebakan dijawab
+  if (s.k < F.length - 1) { s.k++; s.anim = true; }
+  if (s.k >= F.length - 1) s.play = false;
+  // Gambar ulang tanpa menghilangkan fokus keyboard
+  const a = document.activeElement, keep = a && el.contains(a) && a.dataset && a.dataset.act ? [a.dataset.act, a.dataset.arg || ''] : null;
+  refreshBlock(n); alSettle();
+  if (keep) {
+    const same = el.querySelector(`[data-act="${keep[0]}"][data-arg="${CSS.escape(keep[1])}"]:not([disabled])`) || el.querySelector('[data-act="auto"]');
+    if (same) same.focus({ preventScroll: true });
+  }
+  if (s.play) alSchedule(n, s);
 }
 // Batang digambar di posisi lama lalu digeser ke posisi baru (CSS transition), sehingga pertukaran terlihat bergerak.
 function alSettle() {

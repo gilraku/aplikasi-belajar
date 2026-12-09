@@ -299,6 +299,7 @@
   .al-guess { display: grid; gap: .5rem; border: 1.5px dashed #17202a; border-radius: .8rem; padding: .7rem .8rem; background: #fff; }
   .al-btn { font-size: 13px; font-weight: 700; line-height: 1.2; color: #17202a; background: #fff; border: 1.5px solid #17202a; border-radius: .6rem; padding: .5rem .8rem; transition: box-shadow .12s; }
   .al-btn.is-main { background: #17202a; color: #fff; }
+  .al-btn.al-auto.is-on { background: #ffe14d; }
   .al-btn:hover:not(:disabled) { box-shadow: 3px 3px 0 #17202a; }
   .al-btn.is-main:hover:not(:disabled) { box-shadow: 3px 3px 0 #ffe14d; }
   .al-btn:disabled { opacity: .4; cursor: default; }
