@@ -5,8 +5,8 @@ const A = (title, html, label) => ({ type: 'article', label, title, html });
 const lab = (algo, data, target, desc) => ({ type: 'algo-lab', algo, data, target, label: 'Lab algoritma', title: 'Jalankan langkah demi langkah', desc });
 const tbl = (title, headers, rows, label) => ({ type: 'table', label: label || 'Ringkasan', title, headers, rows });
 const salah = html => ({ type: 'callout', tone: 'rose', heading: 'Kesalahan yang sering terjadi', html });
-const DESC = 'Tekan Lanjut atau tombol panah. Baris kode yang sedang dijalankan menyala, dan isi variabel ikut berubah. Pilih "Tebak dulu" untuk menjawab sebelum langkahnya dibuka, atau isi angkamu sendiri di bawah.';
-const DESC_OPS = 'Tekan Lanjut atau tombol panah. Baris kode yang sedang jalan menyala, dan isi variabel ikut berubah. Pilih "Tebak dulu" untuk menebak sebelum langkahnya dibuka, atau tulis urutan perintahmu sendiri di bawah.';
+const DESC = 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Baris kode yang sedang dijalankan menyala, dan isi variabel ikut berubah. Pilih "Tebak dulu" untuk menjawab sebelum langkahnya dibuka, atau isi angkamu sendiri di bawah.';
+const DESC_OPS = 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Baris kode yang sedang jalan menyala, dan isi variabel ikut berubah. Pilih "Tebak dulu" untuk menebak sebelum langkahnya dibuka, atau tulis urutan perintahmu sendiri di bawah.';
 const L = (nomor, id, bab, judul, ket, materi, quiz) => ({ id, nomor, bab, judul, ket, ujian: 'Latihan', materi, cheatsheet: [], simulator: [], flashcards: [], quiz });
 
 const OH = tbl('Cara membaca O(…)', ['Notasi', 'Artinya', '1.000 data', '1.000.000 data'], [
@@ -28,7 +28,7 @@ const SDA = {
 <li><b>do-while</b>: kondisi dicek <b>sesudah</b> badan, jadi badan pasti dijalankan minimal sekali. Dipakai untuk menu atau validasi input: tampilkan dulu, baru tanya apakah perlu diulang.</li></ul>
 <p><b>Menghitung putaran:</b> pada <code>for (int i = 1; i &lt;= n; i++)</code> badan dijalankan n kali, sedangkan kondisinya dicek n + 1 kali. Cek terakhir yang bernilai false itulah yang menghentikan perulangan. <code>for (int i = 0; i &lt; n; i++)</code> juga n kali. Yang menentukan adalah pasangan nilai awal dan tanda pembandingnya.</p>
 <p>Sintaks dasar, break, continue, dan latihan menelusuri ada di <a href="#/c/algoritma-pemrograman/m/p6">Algoritma P6 (for)</a> dan <a href="#/c/algoritma-pemrograman/m/p7">Algoritma P7 (while dan do-while)</a>. Pelajaran ini melanjutkan ke cara menghitung putaran dan kaitannya dengan kecepatan algoritma.</p>`, 'Satu perulangan'),
-      lab('perulangan', [4], undefined, 'Tekan Lanjut atau tombol panah. Ketiga perulangan menjumlah 1 sampai n. Bandingkan banyak putaran dan banyak cek kondisinya. Isi n = 0 di bawah untuk melihat kapan do-while memberi hasil yang berbeda.'),
+      lab('perulangan', [4], undefined, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Ketiga perulangan menjumlah 1 sampai n. Bandingkan banyak putaran dan banyak cek kondisinya. Isi n = 0 di bawah untuk melihat kapan do-while memberi hasil yang berbeda.'),
       tbl('Berapa kali badan dijalankan?', ['Kode', 'Badan dijalankan', 'Kondisi dicek'], [
         ['<code>for (int i = 0; i &lt; n; i++)</code>', 'n', 'n + 1'],
         ['<code>for (int i = 1; i &lt;= n; i++)</code>', 'n', 'n + 1'],
@@ -43,7 +43,7 @@ const SDA = {
 <li>Dua perulangan <b>berurutan</b> (yang satu selesai, baru yang lain mulai): n + n = 2n, tetap <b>O(n)</b>. Berurutan dijumlah, bersarang dikali.</li>
 <li>Luar n kali, dalam m kali, misalnya baris × kolom matriks: n × m langkah.</li></ul>
 <p>Bubble sort, selection sort, dan insertion sort memakai dua perulangan bersarang, makanya ketiganya O(n²) untuk data acak. Perhatikan batas perulangan dalamnya: kalau perulangan dalam bisa berhenti lebih awal, langkahnya bisa jauh lebih sedikit. Insertion sort pada data yang sudah urut hanya butuh n - 1 perbandingan, jadi O(n), karena perulangan <code>while</code>-nya langsung berhenti. Cara membaca notasinya ada di pelajaran <a href="#/c/struktur-data-algoritma/m/big-o">Big-O</a>, dan contoh baris × kolom ada di <a href="#/c/struktur-data-algoritma/m/array-2d">Array Dua Dimensi</a>.</p>`, 'Bersarang'),
-      lab('kembar', [4, 7, 2, 7, 9, 4], undefined, 'Tekan Lanjut atau tombol panah. Grid pasangan terisi satu per satu: setiap baris grid adalah satu putaran luar. Isi angkamu sendiri di bawah, tulis angka yang sama lebih dari sekali supaya ada yang kembar.'),
+      lab('kembar', [4, 7, 2, 7, 9, 4], undefined, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Grid pasangan terisi satu per satu: setiap baris grid adalah satu putaran luar. Isi angkamu sendiri di bawah, tulis angka yang sama lebih dari sekali supaya ada yang kembar.'),
       tbl('Dari bentuk perulangan ke Big-O', ['Bentuk perulangan', 'Banyak langkah', 'Big-O'], [
         ['Satu perulangan sampai n', 'n', 'O(n)'],
         ['Dua perulangan berurutan, masing-masing sampai n', 'n + n = 2n', 'O(n)'],
@@ -72,7 +72,7 @@ const SDA = {
 <li><b>O(n²)</b>: data dua kali lipat, langkah empat kali lipat. Biasanya muncul dari perulangan di dalam perulangan, seperti bubble sort.</li></ul>
 <p><b>Cara membaca kode:</b> hitung perulangannya. Tidak ada perulangan berarti O(1). Satu perulangan sampai n berarti O(n). Dua perulangan bersarang yang masing-masing sampai n berarti O(n²). Perulangan yang nilainya dibagi dua setiap putaran berarti O(log n).</p>
 <p><b>Kapan penting:</b> saat datanya besar. Untuk 10 data semua algoritma terasa cepat, tetapi untuk 1 juta data O(n²) bisa butuh berjam-jam sementara O(n log n) selesai dalam sekejap.</p>`),
-      lab('bigo', [4, 8, 16, 32], undefined, 'Tekan Lanjut atau tombol panah. Tebak berapa langkah yang dijalankan tiap fungsi, lalu lihat grafiknya untuk beberapa nilai n. Isi nilai n sendiri di bawah.'),
+      lab('bigo', [4, 8, 16, 32], undefined, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Tebak berapa langkah yang dijalankan tiap fungsi, lalu lihat grafiknya untuk beberapa nilai n. Isi nilai n sendiri di bawah.'),
       OH,
       salah(`<ul><li><b>Menganggap dua perulangan berurutan sebagai O(n²).</b> Perulangan yang berurutan (satu selesai, lalu yang lain) dijumlah: n + n = 2n, tetap O(n). O(n²) hanya kalau perulangannya <b>di dalam</b> perulangan lain.</li>
 <li><b>Ikut menulis konstanta.</b> O(2n) dan O(n + 5) ditulis O(n), karena yang dilihat hanya bagian yang paling cepat tumbuh.</li>
@@ -112,7 +112,7 @@ const SDA = {
 <li>Untuk mengunjungi semua isi dipakai <b>perulangan bersarang</b>: perulangan luar memilih baris, perulangan dalam berjalan di kolom-kolomnya.</li>
 <li>Saat dikirim ke fungsi, ukuran kolom wajib ditulis, misalnya <code>int m[][3]</code>, supaya C++ tahu di mana baris berikutnya dimulai.</li></ul>
 <p><b>Kapan dipakai:</b> data yang memang berbentuk tabel, seperti nilai mahasiswa per mata kuliah, papan permainan, gambar (piksel), dan matriks di matematika.</p>`),
-      lab('array2d', [[3, 5, 1], [2, 8, 4]], undefined, 'Tekan Lanjut atau tombol panah. Lihat kotak yang sedang dijumlah dan arah geraknya: per baris dulu, lalu per kolom. Isi matriksmu sendiri di bawah.'),
+      lab('array2d', [[3, 5, 1], [2, 8, 4]], undefined, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Lihat kotak yang sedang dijumlah dan arah geraknya: per baris dulu, lalu per kolom. Isi matriksmu sendiri di bawah.'),
       tbl('Urutan perulangan', ['Tujuan', 'Perulangan luar', 'Perulangan dalam'], [
         ['Jumlah per baris', 'i (baris)', 'j (kolom)'],
         ['Jumlah per kolom', 'j (kolom)', 'i (baris)'],
@@ -137,7 +137,7 @@ const SDA = {
 <li><b>Langkah rekursif</b>: memanggil dirinya dengan masalah yang lebih kecil dan semakin dekat ke kasus dasar. Pada faktorial: <code>n * faktorial(n - 1)</code>.</li></ul>
 <p>Setiap pemanggilan disimpan di <b>call stack</b>. Pemanggilan yang belum selesai menunggu di bawah, dan hasilnya diselesaikan dari yang paling atas (kasus dasar) ke bawah. Inilah stack yang sama dengan pelajaran Stack.</p>
 <p><b>Kapan dipakai:</b> masalah yang secara alami terdiri dari bagian yang mirip dirinya, seperti merge sort, quick sort, penelusuran pohon, dan DFS. Untuk perhitungan sederhana seperti faktorial, perulangan biasa juga bisa dan lebih hemat memori.</p>`, 'Rekursi'),
-      lab('rekursi', [4], undefined, 'Tekan Lanjut atau tombol panah. Lihat kotak pemanggilan ditumpuk sampai kasus dasar, lalu dibongkar sambil membawa hasil. Isi n sendiri (1–7) di bawah.'),
+      lab('rekursi', [4], undefined, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Lihat kotak pemanggilan ditumpuk sampai kasus dasar, lalu dibongkar sambil membawa hasil. Isi n sendiri (1–7) di bawah.'),
       tbl('Perulangan dan rekursi', ['', 'Perulangan', 'Rekursi'], [
         ['Cara berhenti', 'kondisi perulangan bernilai salah', 'kasus dasar tercapai'],
         ['Memori', 'tetap', 'bertambah satu kotak per pemanggilan'],
@@ -163,7 +163,7 @@ const SDA = {
 <li><b>Pass by reference</b> (<code>int &amp;x</code>): x adalah <b>nama lain</b> dari variabel pemanggil. Mengubah x langsung mengubah variabel aslinya. Cara memanggilnya biasa: <code>tukarRef(a, b)</code>.</li>
 <li><b>Pass by pointer</b> (<code>int *x</code>): fungsi menerima <b>alamat</b>. Isinya diubah lewat <code>*x</code>. Saat memanggil, kirim alamatnya: <code>tukarPtr(&amp;a, &amp;b)</code>.</li></ul>
 <p>Array sebagai parameter (<code>int a[]</code>) sebenarnya dikirim sebagai alamat elemen pertama. Karena itu fungsi pengurutan seperti <code>bubbleSort(a, n)</code> bisa mengubah isi array pemanggil tanpa tanda &amp;.</p>`, 'Parameter'),
-      lab('pointer', [7, 3], undefined, 'Tekan Lanjut atau tombol panah. Bagian atas adalah variabel di main, bagian bawah adalah variabel milik fungsi yang sedang jalan. Panah menunjukkan alamat yang disimpan. Isi a dan b sendiri di bawah.'),
+      lab('pointer', [7, 3], undefined, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Bagian atas adalah variabel di main, bagian bawah adalah variabel milik fungsi yang sedang jalan. Panah menunjukkan alamat yang disimpan. Isi a dan b sendiri di bawah.'),
       tbl('Membandingkan ketiganya', ['', 'Pass by value', 'Pass by reference', 'Pass by pointer'], [
         ['Parameter', '<code>int x</code>', '<code>int &amp;x</code>', '<code>int *x</code>'],
         ['Cara memanggil', '<code>f(a)</code>', '<code>f(a)</code>', '<code>f(&amp;a)</code>'],
@@ -328,7 +328,7 @@ const SDA = {
 <ul><li>Yang <b>dibandingkan</b> hanya satu field, disebut <b>kunci pengurutan</b>: <code>m[j].nilai &lt; m[j + 1].nilai</code>.</li>
 <li>Yang <b>ditukar</b> seluruh struct, memakai variabel sementara bertipe struct: <code>Mahasiswa tmp = m[j];</code>. Dengan begitu nama tetap bersama nilainya.</li></ul>
 <p>Bentuk soal seperti ini sering muncul di ujian praktik: "urutkan data mahasiswa dari nilai tertinggi lalu tampilkan peringkatnya".</p>`),
-      lab('structsort', [72, 90, 65, 88, 79], undefined, 'Tekan Lanjut atau tombol panah. Setiap baris adalah satu struct Mahasiswa. Saat ditukar, nama dan nilai pindah bersama. Isi nilaimu sendiri di bawah (nama dipasang berurutan).'),
+      lab('structsort', [72, 90, 65, 88, 79], undefined, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Setiap baris adalah satu struct Mahasiswa. Saat ditukar, nama dan nilai pindah bersama. Isi nilaimu sendiri di bawah (nama dipasang berurutan).'),
       tbl('Mengganti arah atau kunci pengurutan', ['Ingin urut…', 'Kondisi tukar'], [
         ['Nilai terbesar dulu (peringkat)', '<code>m[j].nilai &lt; m[j + 1].nilai</code>'],
         ['Nilai terkecil dulu', '<code>m[j].nilai &gt; m[j + 1].nilai</code>'],
@@ -376,7 +376,7 @@ const SDA = {
 <li>Karakter lain (huruf, angka, operator) dilewati.</li>
 <li>Di akhir, stack harus <b>kosong</b>. Kalau masih ada isinya, ada kurung buka yang tidak pernah ditutup.</li></ul>
 <p><b>Kapan dipakai:</b> compiler mengecek kurung di kode program, editor kode mewarnai pasangan kurung, dan validasi rumus di kalkulator atau spreadsheet.</p>`),
-      lab('kurung', '{[(a+b)*c]}'.split(''), undefined, 'Tekan Lanjut atau tombol panah. Lihat kurung buka masuk stack dan kurung tutup mencari pasangannya di atas stack. Coba juga ([)], (() dan ()) di bawah untuk melihat tiga cara gagal.'),
+      lab('kurung', '{[(a+b)*c]}'.split(''), undefined, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Lihat kurung buka masuk stack dan kurung tutup mencari pasangannya di atas stack. Coba juga ([)], (() dan ()) di bawah untuk melihat tiga cara gagal.'),
       tbl('Tiga cara tidak seimbang', ['Contoh', 'Terdeteksi saat', 'Penyebab'], [
         ['<code>([)]</code>', 'membaca <code>)</code>', 'yang di-pop <code>[</code>, bukan <code>(</code>: kurung bersilang'],
         ['<code>())</code>', 'membaca <code>)</code> kedua', 'stack sudah kosong: kurung tutup kelebihan'],
@@ -389,7 +389,7 @@ const SDA = {
 <li>Operator: <b>pop dua kali</b>. Yang keluar pertama adalah <code>b</code> (angka kanan), yang kedua <code>a</code> (angka kiri). Hitung <code>a operator b</code>, lalu push hasilnya.</li>
 <li>Setelah token habis, isi stack tinggal satu angka: itulah hasilnya.</li></ul>
 <p>Ada juga <b>prefix</b>: operator ditulis sebelum angkanya, misalnya <code>* + 5 3 2</code>.</p>`),
-      lab('postfix', [5, 3, '+', 2, '*'], undefined, 'Tekan Lanjut atau tombol panah. Perhatikan urutan pop: yang keluar pertama menjadi b (kanan). Coba 9 4 - dan 8 2 / untuk melihat urutan yang berpengaruh, atau 2 3 4 * + untuk melihat stack menampung tiga angka.'),
+      lab('postfix', [5, 3, '+', 2, '*'], undefined, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Perhatikan urutan pop: yang keluar pertama menjadi b (kanan). Coba 9 4 - dan 8 2 / untuk melihat urutan yang berpengaruh, atau 2 3 4 * + untuk melihat stack menampung tiga angka.'),
       tbl('Mengubah infix ke postfix', ['Infix', 'Langkah berpikir', 'Postfix'], [
         ['<code>A + B</code>', 'operator dipindah ke belakang kedua operan', '<code>A B +</code>'],
         ['<code>A + B * C</code>', 'B * C dikerjakan dulu: <code>B C *</code>, lalu ditambah A', '<code>A B C * +</code>'],
@@ -438,7 +438,7 @@ const SDA = {
 <p>Variabel <code>head</code> menunjuk node pertama. Untuk sampai ke node ke-5, kita harus berjalan dari head mengikuti next satu per satu, karena linked list <b>tidak punya indeks</b> seperti array.</p>
 <p>Di C++, node dibuat dengan <code>struct</code> dan <code>new</code>, lalu dibuang dengan <code>delete</code>. Tanda <code>-&gt;</code> dipakai untuk membaca isi node lewat pointer: <code>p-&gt;data</code> berarti "data milik node yang ditunjuk p".</p>
 <p><b>Kapan dipakai:</b> saat data sering disisipkan atau dihapus, dan banyaknya data tidak bisa diperkirakan. Menghapus cukup mengubah satu next, tanpa menggeser data lain seperti di array.</p>`),
-      lab('linked', [12, 7, 25, 3], 25, 'Tekan Lanjut atau tombol panah. Lihat penunjuk p berjalan dari head, dan next yang berubah saat node disambung atau dilepas. Isi angkamu sendiri dan angka yang mau dihapus di bawah.'),
+      lab('linked', [12, 7, 25, 3], 25, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Lihat penunjuk p berjalan dari head, dan next yang berubah saat node disambung atau dilepas. Isi angkamu sendiri dan angka yang mau dihapus di bawah.'),
       tbl('Array dan linked list', ['', 'Array', 'Linked list'], [
         ['Ambil data ke-i', 'langsung a[i], O(1)', 'jalan dari head, O(n)'],
         ['Sisip / hapus di depan', 'geser semua data, O(n)', 'ubah head, O(1)'],
@@ -463,7 +463,7 @@ const SDA = {
 <li><b>Cari:</b> jalur yang sama dengan sisip. Berhenti saat ketemu, atau saat sampai di NULL (tidak ada).</li>
 <li><b>Inorder</b> (kiri, node, kanan) selalu menghasilkan data yang urut.</li></ul>
 <p><b>Kapan dipakai:</b> data yang sering ditambah dan dicari sekaligus, misalnya kamus atau indeks. Kalau pohonnya seimbang, sisip dan cari O(log n).</p>`),
-      lab('bst', [50, 30, 70, 20, 40, 60, 80], 60, 'Tekan Lanjut atau tombol panah. Tebak arah tiap angka di setiap node, lalu lihat pencarian yang hanya menyusuri satu jalur. Coba juga data yang sudah urut (misalnya 10, 20, 30, 40) untuk melihat pohon miring.'),
+      lab('bst', [50, 30, 70, 20, 40, 60, 80], 60, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Tebak arah tiap angka di setiap node, lalu lihat pencarian yang hanya menyusuri satu jalur. Coba juga data yang sudah urut (misalnya 10, 20, 30, 40) untuk melihat pohon miring.'),
       tbl('Istilah pohon', ['Istilah', 'Artinya'], [
         ['Akar (root)', 'node paling atas, tidak punya induk'],
         ['Anak / induk', 'node di bawah / di atas sebuah node yang terhubung langsung'],
@@ -486,7 +486,7 @@ const SDA = {
 <li><b>Postorder</b> (kiri, kanan, node): cetak setelah kedua subpohon selesai. Akar selalu dicetak paling akhir.</li></ul>
 <p>Cara cepat mengerjakan soal: tulis dulu urutannya untuk setiap subpohon kecil, lalu gabungkan. Untuk pohon dengan akar 50, kiri 30 (anak 20 dan 40), kanan 70 (anak 60 dan 80), preorder = 50, lalu preorder kiri (30 20 40), lalu preorder kanan (70 60 80).</p>
 <p>Ada juga <b>level order</b>: dikunjungi per tingkat dari atas, kiri ke kanan. Caranya sama dengan BFS (memakai queue), lihat pelajaran <a href="#/c/struktur-data-algoritma/m/bfs">BFS</a>.</p>`),
-      lab('traversal', [50, 30, 70, 20, 40, 60, 80], undefined, 'Tekan Lanjut atau tombol panah. Ketiga traversal dijalankan berurutan pada pohon yang sama. Pilih "Tebak dulu" untuk menebak angka yang dicetak berikutnya, atau isi angkamu sendiri di bawah.'),
+      lab('traversal', [50, 30, 70, 20, 40, 60, 80], undefined, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Ketiga traversal dijalankan berurutan pada pohon yang sama. Pilih "Tebak dulu" untuk menebak angka yang dicetak berikutnya, atau isi angkamu sendiri di bawah.'),
       tbl('Bandingkan tiga traversal', ['Traversal', 'Urutan', 'Ciri hasilnya', 'Dipakai untuk'], [
         ['Preorder', 'node, kiri, kanan', 'akar paling depan', 'menyalin pohon, menyimpan bentuk pohon'],
         ['Inorder', 'kiri, node, kanan', 'pada BST selalu urut naik', 'mencetak isi BST secara urut'],
@@ -509,7 +509,7 @@ const SDA = {
 <li><b>Kasus 3, dua anak:</b> node tidak bisa langsung dibuang karena dua subpohonnya butuh induk. Cari <b>pengganti</b>, yaitu angka terkecil di subpohon kanan (disebut <b>successor</b>): dari anak kanan, terus turun ke kiri. Salin angka pengganti ke node ini, lalu hapus node pengganti yang lama. Node pengganti tidak punya anak kiri, jadi penghapusannya selalu kasus 1 atau 2.</li></ul>
 <p>Pengganti boleh juga angka terbesar di subpohon kiri (<b>predecessor</b>). Keduanya menjaga aturan BST. Kode di lab memakai successor.</p>
 <p>Di C++, fungsi <code>hapus</code> mengembalikan akar subpohon yang baru, dan hasilnya disimpan lagi: <code>akar-&gt;kiri = hapus(akar-&gt;kiri, x)</code>. Dengan cara ini induk otomatis tersambung ke pengganti tanpa perlu menyimpan pointer induk.</p>`),
-      lab('bsthapus', [50, 30, 70, 20, 40, 60, 80], 50, 'Tekan Lanjut atau tombol panah. Contoh ini menghapus akar yang punya dua anak. Coba juga hapus 20 (daun) atau masukkan 50, 30, 70, 60 lalu hapus 70 (satu anak).'),
+      lab('bsthapus', [50, 30, 70, 20, 40, 60, 80], 50, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Contoh ini menghapus akar yang punya dua anak. Coba juga hapus 20 (daun) atau masukkan 50, 30, 70, 60 lalu hapus 70 (satu anak).'),
       tbl('Ringkasan tiga kasus', ['Kasus', 'Contoh (pohon contoh di lab)', 'Yang terjadi'], [
         ['Daun', 'hapus 20', 'node dibuang, anak kiri 30 menjadi NULL'],
         ['Satu anak', 'hapus 70 pada pohon 50, 30, 70, 60', '60 naik menjadi anak kanan 50'],
@@ -533,7 +533,7 @@ const SDA = {
 <ul><li><b>Sisip</b>: taruh di akhir array, lalu <b>naikkan</b> (tukar dengan induk) selama lebih besar dari induknya.</li>
 <li><b>Ambil</b>: ambil <code>h[0]</code>, pindahkan isi terakhir ke <code>h[0]</code>, lalu <b>turunkan</b> (tukar dengan anak yang paling besar) selama lebih kecil dari salah satu anaknya.</li></ul>
 <p>Keduanya hanya menyusuri satu jalur dari akar ke daun, jadi <b>O(log n)</b>.</p>`),
-      lab('heap', [40, 25, 60, 'ambil', 50, 10, 'ambil', 'ambil'], undefined, 'Tekan Lanjut atau tombol panah. Lihat angka baru naik ke posisinya, dan akar baru turun setelah yang terbesar diambil. Pohon dan array di bawahnya adalah data yang sama.'),
+      lab('heap', [40, 25, 60, 'ambil', 50, 10, 'ambil', 'ambil'], undefined, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Lihat angka baru naik ke posisinya, dan akar baru turun setelah yang terbesar diambil. Pohon dan array di bawahnya adalah data yang sama.'),
       A('Priority queue dan heap sort', `<p><b>Priority queue</b> (antrian prioritas) adalah antrian yang selalu melayani <b>prioritas tertinggi</b> lebih dulu, bukan yang datang lebih dulu. Contohnya antrean IGD (pasien paling darurat lebih dulu), penjadwalan proses di sistem operasi, dan algoritma Dijkstra. Heap adalah cara paling umum membuatnya: masuk = sisip, keluar = ambil.</p>
 <p><b>Heap sort</b> memakai heap untuk mengurutkan: susun semua data menjadi max-heap, lalu ambil yang terbesar berulang kali dan taruh di belakang array. Waktunya O(n log n) dalam kasus apa pun, tanpa array tambahan.</p>
 <p>Di C++ sudah ada <code>priority_queue</code> di <code>&lt;queue&gt;</code>, yang secara bawaan adalah max-heap: <code>push(x)</code>, <code>top()</code> untuk melihat yang terbesar, dan <code>pop()</code> untuk membuangnya.</p>`),
@@ -560,7 +560,7 @@ const SDA = {
 <li>Selama antrian belum kosong: ambil simpul paling depan, lalu masukkan semua tetangganya yang belum ditandai.</li>
 <li>Tanda dikunjungi wajib, supaya simpul pada siklus tidak masuk antrian berkali-kali.</li></ul>
 <p><b>Kapan dipakai:</b> mencari <b>jalur terpendek</b> (jumlah sisi paling sedikit) pada graf tanpa bobot, misalnya rute dengan transit paling sedikit atau "teman dari teman".</p>`, 'BFS'),
-      lab('bfs', ['A-B', 'A-C', 'B-D', 'C-D', 'C-E', 'D-F', 'E-F'], 'A', 'Tekan Lanjut atau tombol panah. Lihat antrian di bawah graf: simpul diambil dari depan, tetangga baru masuk di belakang. Tulis sisi grafmu sendiri (misalnya A-B, B-C) dan simpul awalnya.'),
+      lab('bfs', ['A-B', 'A-C', 'B-D', 'C-D', 'C-E', 'D-F', 'E-F'], 'A', 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Lihat antrian di bawah graf: simpul diambil dari depan, tetangga baru masuk di belakang. Tulis sisi grafmu sendiri (misalnya A-B, B-C) dan simpul awalnya.'),
       tbl('Istilah graf', ['Istilah', 'Artinya'], [
         ['Simpul (vertex)', 'titik pada graf, misalnya kota'],
         ['Sisi (edge)', 'garis yang menghubungkan dua simpul, misalnya jalan'],
@@ -582,7 +582,7 @@ const SDA = {
 <li>Mundurnya terjadi otomatis: saat <code>dfs(v)</code> selesai, eksekusi kembali ke <code>dfs(u)</code> yang menunggu di call stack.</li>
 <li>Versi tanpa rekursi memakai <b>stack</b> sendiri. Bandingkan dengan BFS yang memakai <b>queue</b>.</li></ul>
 <p><b>Kapan dipakai:</b> mengecek apakah dua simpul terhubung, mencari jalan keluar labirin, mendeteksi siklus, dan mencoba semua kemungkinan (backtracking), misalnya sudoku.</p>`),
-      lab('dfs', ['A-B', 'A-C', 'B-D', 'C-D', 'C-E', 'D-F', 'E-F'], 'A', 'Tekan Lanjut atau tombol panah. Lihat call stack di bawah graf: DFS masuk sedalam mungkin, lalu mundur. Graf contohnya sama dengan pelajaran BFS supaya urutannya bisa dibandingkan.'),
+      lab('dfs', ['A-B', 'A-C', 'B-D', 'C-D', 'C-E', 'D-F', 'E-F'], 'A', 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Lihat call stack di bawah graf: DFS masuk sedalam mungkin, lalu mundur. Graf contohnya sama dengan pelajaran BFS supaya urutannya bisa dibandingkan.'),
       tbl('BFS dan DFS', ['', 'BFS', 'DFS'], [
         ['Arah penelusuran', 'melebar, lapis demi lapis', 'mendalam dulu, lalu mundur'],
         ['Struktur bantu', 'queue (antrian)', 'stack / rekursi (call stack)'],
@@ -607,7 +607,7 @@ const SDA = {
 <li>Ulangi sampai semua simpul selesai, atau sisanya ∞ (tidak terjangkau).</li></ul>
 <p>Mengapa simpul terkecil sudah pasti? Semua jalur lain harus lewat simpul yang jaraknya sudah sama atau lebih besar, dan bobot tidak pernah negatif, jadi tidak mungkin menghasilkan jarak yang lebih kecil.</p>
 <p><b>Kapan dipakai:</b> rute tercepat di peta, routing paket di jaringan internet, dan perencanaan biaya termurah.</p>`),
-      lab('dijkstra', ['A-B:4', 'A-C:2', 'B-C:1', 'B-D:5', 'C-D:8', 'C-E:10', 'D-E:2', 'D-F:6', 'E-F:2'], 'A', 'Tekan Lanjut atau tombol panah. Tabel jarak di bawah graf berubah setiap kali ada jalur yang lebih pendek. Perhatikan B: awalnya 4 lewat sisi langsung, lalu menjadi 3 lewat C. Isi graf dan simpul awalmu sendiri di bawah.'),
+      lab('dijkstra', ['A-B:4', 'A-C:2', 'B-C:1', 'B-D:5', 'C-D:8', 'C-E:10', 'D-E:2', 'D-F:6', 'E-F:2'], 'A', 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Tabel jarak di bawah graf berubah setiap kali ada jalur yang lebih pendek. Perhatikan B: awalnya 4 lewat sisi langsung, lalu menjadi 3 lewat C. Isi graf dan simpul awalmu sendiri di bawah.'),
       tbl('Contoh tabel jarak (graf di lab, mulai dari A)', ['Dipilih', 'A', 'B', 'C', 'D', 'E', 'F'], [
         ['awal', '0', '∞', '∞', '∞', '∞', '∞'],
         ['A (0)', '<b>0</b>', '4', '2', '∞', '∞', '∞'],
@@ -633,7 +633,7 @@ const SDA = {
 <li><b>Linear probing</b>: kalau tempatnya terisi, coba tempat berikutnya <code>(i + 1) % M</code> sampai menemukan yang kosong.</li>
 <li><b>Chaining</b>: cara lain, setiap tempat berisi linked list sehingga data yang bertabrakan disambung di tempat yang sama.</li></ul>
 <p><b>Kapan dipakai:</b> saat data sering dicari berdasarkan kuncinya, misalnya NIM ke data mahasiswa, kata ke artinya, atau username ke akun. Rata-rata sisip dan cari O(1).</p>`),
-      lab('hash', [25, 35, 41, 15, 9, 19], 15, 'Tekan Lanjut atau tombol panah. Tebak tempat awal tiap angka (angka satuannya), lalu lihat apa yang terjadi saat tempatnya sudah terisi. Isi angkamu sendiri dan angka yang dicari di bawah.'),
+      lab('hash', [25, 35, 41, 15, 9, 19], 15, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Tebak tempat awal tiap angka (angka satuannya), lalu lihat apa yang terjadi saat tempatnya sudah terisi. Isi angkamu sendiri dan angka yang dicari di bawah.'),
       tbl('Membandingkan cara mencari', ['Struktur', 'Cari rata-rata', 'Syarat'], [
         ['Array + pencarian linear', 'O(n)', 'tidak ada'],
         ['Array urut + pencarian biner', 'O(log n)', 'data harus urut'],
@@ -654,7 +654,7 @@ const SDA = {
 <p>Contoh klasiknya <b>uang kembalian</b>: bentuk sejumlah uang dengan koin sesedikit mungkin. Caranya, ambil koin <b>terbesar</b> yang tidak melebihi sisa uang, kurangi sisanya, lalu ulangi. Untuk kembalian 40 dengan koin 25, 10, 5, 1: ambil 25 (sisa 15), 10 (sisa 5), 5 (sisa 0). Hasilnya 3 koin, dan itu memang yang terbaik.</p>
 <ul><li><b>Syarat</b>: koin harus diurutkan dari yang terbesar, supaya yang dicoba lebih dulu adalah pilihan "paling rakus".</li>
 <li><b>Kelemahan</b>: pilihan terbaik saat ini belum tentu membawa ke hasil terbaik secara keseluruhan. Greedy hanya benar untuk soal yang terbukti punya sifat ini.</li></ul>`),
-      lab('greedy', [25, 10, 5, 1], 40, 'Tekan Lanjut atau tombol panah. Lihat sisa uang berkurang setiap kali koin diambil, dan hitungan di bawah tiap koin bertambah. Isi koin dan jumlahmu sendiri di bawah.'),
+      lab('greedy', [25, 10, 5, 1], 40, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Lihat sisa uang berkurang setiap kali koin diambil, dan hitungan di bawah tiap koin bertambah. Isi koin dan jumlahmu sendiri di bawah.'),
       A('Saat greedy salah', `<p>Dengan koin 4, 3, 1 dan jumlah 6, greedy mengambil 4 dulu (sisa 2), lalu 1 dan 1. Hasilnya <b>3 koin</b>, padahal 3 + 3 cukup <b>2 koin</b>. Mengambil 4 terlihat bagus di awal, tapi justru membuat sisanya sulit.</p>
 <p>Lebih parah lagi, dengan koin 5 dan 2 untuk jumlah 6, greedy mengambil 5 lalu terjebak dengan sisa 1, padahal 2 + 2 + 2 pas. Untuk soal seperti ini dipakai <a href="#/c/struktur-data-algoritma/m/pemrograman-dinamis">pemrograman dinamis</a>, yang mencoba semua kemungkinan tanpa menghitung ulang.</p>`, 'Kelemahan'),
       lab('greedy', [4, 3, 1], 6, 'Pecahan koin yang tidak biasa. Ikuti pilihan greedy, lalu bandingkan dengan cara terbaik di langkah terakhir.'),
@@ -687,7 +687,7 @@ const SDA = {
 <ul><li><code>dp[0] = 0</code>, karena uang 0 tidak butuh koin.</li>
 <li>Untuk x = 1, 2, 3, …: coba setiap koin c sebagai koin <b>terakhir</b>. Sisanya x − c sudah dihitung sebelumnya, jadi kandidatnya <code>dp[x − c] + 1</code>. Ambil yang paling kecil.</li>
 <li>Kalau tidak ada koin yang bisa dipakai, dp[x] tetap ∞ (tidak bisa dibentuk).</li></ul>`, 'Koin minimum'),
-      lab('koindp', [4, 3, 1], 6, 'Tekan Lanjut atau tombol panah. Tabel dp diisi dari kiri. Setiap sel baru memakai sel yang sudah terisi, ditandai hijau muda. Data ini sama dengan contoh saat greedy salah. Isi koin dan jumlahmu sendiri di bawah.'),
+      lab('koindp', [4, 3, 1], 6, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Tabel dp diisi dari kiri. Setiap sel baru memakai sel yang sudah terisi, ditandai hijau muda. Data ini sama dengan contoh saat greedy salah. Isi koin dan jumlahmu sendiri di bawah.'),
       tbl('Isi tabel untuk koin 4, 3, 1', ['x', '0', '1', '2', '3', '4', '5', '6'], [
         ['dp[x]', '0', '1', '2', '1', '1', '2', '<b>2</b>'],
         ['koin terakhir', '–', '1', '1', '3', '4', '4 (atau 1)', '3']
@@ -713,7 +713,7 @@ const SDA = {
 <ul><li><b>Tidak diambil</b>: nilainya sama dengan sel tepat di atasnya, <code>dp[i − 1][w]</code>.</li>
 <li><b>Diambil</b> (jika beratnya b ≤ w): <code>dp[i − 1][w − b] + nilai</code>, yaitu nilai barang ini ditambah cara terbaik mengisi sisa kapasitas dengan barang sebelumnya.</li></ul>
 <p>Isi sel dengan yang lebih besar. Jawabannya di sel kanan bawah, <code>dp[n][W]</code>. Barang yang diambil dilacak mundur: jika sebuah sel berbeda dari sel di atasnya, barang di baris itu diambil.</p>`),
-      lab('ransel', ['1:1', '3:4', '4:5', '5:7'], 7, 'Tekan Lanjut atau tombol panah. Sel yang sedang diisi berwarna kuning, dan dua sel yang dibandingkan (di atasnya dan di baris atas sejauh beratnya ke kiri) berwarna hijau muda. Di akhir, pilihan dilacak mundur dari kanan bawah. Tulis barangmu sendiri sebagai berat:nilai.'),
+      lab('ransel', ['1:1', '3:4', '4:5', '5:7'], 7, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Sel yang sedang diisi berwarna kuning, dan dua sel yang dibandingkan (di atasnya dan di baris atas sejauh beratnya ke kiri) berwarna hijau muda. Di akhir, pilihan dilacak mundur dari kanan bawah. Tulis barangmu sendiri sebagai berat:nilai.'),
       tbl('Tiga cara memilih untuk contoh lab (kapasitas 7)', ['Cara', 'Barang dipilih', 'Berat', 'Nilai'], [
         ['Greedy: nilai per berat tertinggi dulu', 'barang 4 (7/5 = 1,4), lalu barang 1', '6', '8'],
         ['Greedy: nilai terbesar dulu', 'barang 4, lalu barang 1', '6', '8'],
@@ -736,7 +736,7 @@ const SDA = {
 <li>Kalau semua huruf pola cocok, pola <b>ketemu</b> di indeks s. Kalau ada yang beda, berhenti di situ.</li>
 <li>Geser pola satu langkah (s + 1) dan ulangi, sampai s = n − m (n = panjang teks, m = panjang pola).</li></ul>
 <p>Di C++ sudah ada <code>teks.find(pola)</code> yang mengembalikan indeks kemunculan pertama, atau <code>string::npos</code> jika tidak ada.</p>`),
-      lab('cocok', 'ABABCABAB'.split(''), 'ABAB', 'Tekan Lanjut atau tombol panah. Pola di bawah teks bergeser ke kanan setiap kali ada huruf yang tidak cocok. Perhatikan bahwa pola bisa ketemu lebih dari sekali. Isi teks dan pola sendiri di bawah.'),
+      lab('cocok', 'ABABCABAB'.split(''), 'ABAB', 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Pola di bawah teks bergeser ke kanan setiap kali ada huruf yang tidak cocok. Perhatikan bahwa pola bisa ketemu lebih dari sekali. Isi teks dan pola sendiri di bawah.'),
       tbl('Algoritma pencocokan string', ['Algoritma', 'Idenya', 'Waktu'], [
         ['Brute force (naif)', 'coba setiap posisi, cocokkan dari kiri', 'O(n × m)'],
         ['KMP (Knuth-Morris-Pratt)', 'setelah gagal, pakai bagian pola yang sudah cocok supaya tidak mundur di teks', 'O(n + m)'],

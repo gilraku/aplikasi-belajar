@@ -299,6 +299,7 @@
   .al-guess { display: grid; gap: .5rem; border: 1.5px dashed #17202a; border-radius: .8rem; padding: .7rem .8rem; background: #fff; }
   .al-btn { font-size: 13px; font-weight: 700; line-height: 1.2; color: #17202a; background: #fff; border: 1.5px solid #17202a; border-radius: .6rem; padding: .5rem .8rem; transition: box-shadow .12s; }
   .al-btn.is-main { background: #17202a; color: #fff; }
+  .al-btn.al-auto.is-on { background: #ffe14d; }
   .al-btn:hover:not(:disabled) { box-shadow: 3px 3px 0 #17202a; }
   .al-btn.is-main:hover:not(:disabled) { box-shadow: 3px 3px 0 #ffe14d; }
   .al-btn:disabled { opacity: .4; cursor: default; }
@@ -344,6 +345,20 @@
   .al-arw { fill: none; stroke: #17202a; stroke-width: 2; }
   .al-box text.al-null { font: 500 11px 'JetBrains Mono', ui-monospace, monospace; fill: #6c7480; text-anchor: start; }
   @media (prefers-reduced-motion: reduce) { .al-mv, .al-box rect { transition: none; } }
+  /* Gerak saat pindah langkah (.al-step): yang bergeser ke kanan melompat melengkung, yang dibandingkan memantul,
+     yang ketemu membesar sebentar. Penunjuk ikut bergeser. */
+  .al-slide { transition: transform .35s cubic-bezier(.4, 0, .2, 1); }
+  .al-bob, .al-step .al-box > *, .al-step .al-gn > * { transform-box: fill-box; transform-origin: 50% 100%; }
+  .al-step .al-gn > * { transform-origin: 50% 50%; }
+  .al-step .al-bar.al-go > .al-bob, .al-step .al-box[data-go] > * { animation: alHop .45s cubic-bezier(.4, 0, .2, 1); }
+  .al-step .al-bar.al-cmp:not(.al-go) > .al-bob, .al-step .al-bar.al-key:not(.al-go) > .al-bob,
+  .al-step .al-box.al-cmp:not([data-go]) > * { animation: alBob .32s ease-out; }
+  .al-step .al-bar.al-found > .al-bob, .al-step .al-box.al-found > *, .al-step .al-gn.al-found > *,
+  .al-step .al-gn.al-cmp > *, .al-step .al-gn.al-chk > * { animation: alPop .38s ease-out; }
+  @keyframes alHop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-34px); } }
+  @keyframes alBob { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-9px); } }
+  @keyframes alPop { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.14); } }
+  @media (prefers-reduced-motion: reduce) { .al-slide { transition: none; } .al-step .al-bob, .al-step .al-box > *, .al-step .al-gn > * { animation: none !important; } }
   .al-heat { fill: #1f5c52; }
   /* Nama kelas sengaja beda dari .al-col (kolom tata letak): stroke di kolom tata letak ikut diwarisi semua teks gambar. */
   .al-bigo { fill: #fff; stroke: #17202a; stroke-width: 2; transition: height .3s, y .3s; }
