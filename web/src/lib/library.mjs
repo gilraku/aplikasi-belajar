@@ -11,7 +11,14 @@ const B = require('./build.js');
 
 // Referensi & bacaan lanjut (sumber/referensi.js) digabung ke salinan data, sehingga format sumber/ dan offline.html tetap sama
 const REFS = require('./referensi.js');
-const lib = B.lib.map(c => Object.assign({}, c, { meetings: c.meetings.map(m => (REFS[`${c.id}/${m.id}`] ? Object.assign({}, m, { referensi: REFS[`${c.id}/${m.id}`] }) : m)) }));
+export const DEFAULT_SEMESTER = 'Semester 1';
+const semOrder = s => { const m = /(\d+)/.exec(String(s || '')); return m ? Number(m[1]) : Number.MAX_SAFE_INTEGER; };
+const lib = B.lib.map(c => Object.assign(
+  {},
+  c,
+  c.jalur ? {} : { semester: (c.semester && String(c.semester).trim()) || DEFAULT_SEMESTER },
+  { meetings: c.meetings.map(m => (REFS[`${c.id}/${m.id}`] ? Object.assign({}, m, { referensi: REFS[`${c.id}/${m.id}`] }) : m)) }
+));
 
 import { validateLibrary, validateReferensiKeys } from './validate.mjs';
 const problems = [...validateReferensiKeys(B.lib, REFS), ...validateLibrary(lib)];
@@ -30,7 +37,9 @@ export function inlineImages(library) {
   return JSON.parse(json);
 }
 export const renderOffline = o => B.render(Object.assign({}, o, { library: inlineImages(o.library) }));
-export const semester = 'Semester 1';
+export const semesters = [...new Set(lib.filter(c => !c.jalur).map(c => c.semester || DEFAULT_SEMESTER))]
+  .sort((a, b) => (semOrder(a) - semOrder(b)) || a.localeCompare(b));
+export const semester = semesters[semesters.length - 1] || DEFAULT_SEMESTER;
 
 // Sama dengan aturan di mesin (availableTabs & countInteractive), supaya % kesiapan di beranda tetap benar
 const arr = x => (Array.isArray(x) ? x : []);

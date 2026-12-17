@@ -315,6 +315,94 @@ try {
     check(dur === '0.001s' || dur === '0s' || dur === '0.01ms' || parseFloat(dur) <= 0.01, `prefers-reduced-motion menonaktifkan durasi transisi panjang (dapat ${dur})`);
     await ctx.close();
   }
+
+  // ---------- 6. Dukungan multi-semester (tersembunyi saat 1 semester, aktif & persisten saat >1 semester) ----------
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    const page = await ctx.newPage();
+    page.on('pageerror', e => check(false, `multi-semester pageerror: ${e.message}`));
+
+    await page.goto(`${URL0}#/`);
+    await waitReady(page);
+    const single = await page.evaluate(() => ({
+      hasSwitcher: !!document.getElementById('semSwitcher'),
+      groups: document.querySelectorAll('#selCourse-list .dd-group').length,
+      hdr: document.querySelector('#appHeader')?.textContent || ''
+    }));
+    check(!single.hasSwitcher, 'pemilih semester tersembunyi saat baru ada 1 semester');
+    check(single.groups === 0, 'dropdown matkul tidak berkelompok saat 1 semester');
+    check(single.hdr.includes('Semester 1'), 'header menampilkan Semester 1 secara default');
+
+    // Tambahkan 1 matkul Semester 2 via saveImported untuk menguji mode multi-semester
+    await page.evaluate(() => {
+      saveImported([{
+        id: 'pbo-uji-s2',
+        nama: 'Pemrograman Berorientasi Objek',
+        semester: 'Semester 2',
+        meetings: [{
+          id: 'p1',
+          nomor: 1,
+          judul: 'Konsep Kelas dan Objek',
+          ujian: 'UTS',
+          cheatsheet: [{ type: 'text', body: 'Materi uji Semester 2.' }],
+          simulator: [],
+          flashcards: [{ q: 'Apa itu kelas?', a: 'Cetak biru objek.' }],
+          quiz: [{ q: 'Objek adalah?', opts: ['Instans kelas', 'Kompiler'], ans: 0 }]
+        }]
+      }]);
+      route('#/');
+    });
+    await waitReady(page);
+
+    const multi = await page.evaluate(() => ({
+      hasSwitcher: !!document.getElementById('semSwitcher'),
+      btns: [...document.querySelectorAll('#semSwitcher button')].map(b => ({ text: b.textContent.trim(), pressed: b.getAttribute('aria-pressed') })),
+      groups: [...document.querySelectorAll('#selCourse-list .dd-group')].map(g => g.textContent.trim()),
+      mainText: document.querySelector('#appMain')?.textContent || '',
+      title: document.title
+    }));
+    check(multi.hasSwitcher, 'pemilih semester muncul otomatis saat ada >1 semester');
+    check(multi.btns.length === 2 && multi.btns[0].text === 'Semester 1' && multi.btns[1].text === 'Semester 2' && multi.btns[1].pressed === 'true', `default memilih semester terbaru Semester 2 (${JSON.stringify(multi.btns)})`);
+    check(JSON.stringify(multi.groups) === JSON.stringify(['Semester 1', 'Semester 2', 'Jalur Mandiri']), `dropdown matkul dikelompokkan per semester & Jalur Mandiri (${JSON.stringify(multi.groups)})`);
+    check(multi.mainText.includes('Pemrograman Berorientasi Objek'), 'matkul Semester 2 tampil saat Semester 2 aktif');
+    check(multi.mainText.includes('Struktur Data & Algoritma'), 'jalur mandiri tetap tampil saat Semester 2 aktif');
+    check(multi.title.includes('Semester 2'), `document.title mengikuti semester aktif (${multi.title})`);
+
+    // Pindah ke Semester 1 dan cek persistensi setelah reload
+    await page.click('#semSwitcher button[data-sem="Semester 1"]');
+    await waitReady(page);
+    const s1 = await page.evaluate(() => ({
+      ls: localStorage.getItem('sinau:semester'),
+      pressed: document.querySelector('#semSwitcher button[data-sem="Semester 1"]')?.getAttribute('aria-pressed'),
+      hasPeta: !!document.querySelector('table.peta'),
+      mainText: document.querySelector('#appMain')?.textContent || ''
+    }));
+    check(s1.ls === 'Semester 1' && s1.pressed === 'true', 'pindah ke Semester 1 tersimpan di localStorage');
+    check(s1.hasPeta && !s1.mainText.includes('Pemrograman Berorientasi Objek'), 'Peta belajar Semester 1 tidak tercampur matkul Semester 2');
+
+    await page.reload();
+    await waitReady(page);
+    const s1Reload = await page.evaluate(() => document.querySelector('#semSwitcher button[data-sem="Semester 1"]')?.getAttribute('aria-pressed'));
+    check(s1Reload === 'true', 'pilihan Semester 1 bertahan setelah reload');
+
+    // Deep-link ke matkul Semester 1 tetap terbuka walau Semester 2 sedang dipilih
+    await page.click('#semSwitcher button[data-sem="Semester 2"]');
+    await waitReady(page);
+    await page.goto(`${URL0}#/c/dasar-sistem-informasi`);
+    await waitReady(page);
+    const deepText = await page.locator('#appMain').innerText();
+    check(deepText.includes('Dasar-dasar Sistem Informasi'), 'tautan langsung ke matkul Semester 1 tetap bisa dibuka saat Semester 2 aktif');
+
+    // Cek overflow mobile + dark mode saat pemilih semester tampil
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${URL0}#/`);
+    await waitReady(page);
+    await page.click('button[onclick="toggleTheme()"]');
+    const ovDark = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
+    check(ovDark.sw <= ovDark.cw, `multi-semester tanpa overflow horizontal di mobile dark mode (${ovDark.sw} <= ${ovDark.cw})`);
+    await ctx.close();
+  }
 } finally {
   await browser.close();
   server.close();
@@ -324,4 +412,4 @@ if (fails.length) {
   console.error(`\na11y-theme: ${fails.length} gagal dari ${ok.length + fails.length} pemeriksaan.`);
   process.exit(1);
 }
-console.log(`a11y-theme: ${ok.length} pemeriksaan lulus (bundle split, dark mode, responsive, a11y).`);
+console.log(`a11y-theme: ${ok.length} pemeriksaan lulus (bundle split, dark mode, responsive, a11y, multi-semester).`);
