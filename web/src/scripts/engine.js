@@ -1144,27 +1144,27 @@ document.addEventListener('click', e => { document.querySelectorAll('.dd').forEa
 function renderHeader() {
   const c = S.course, m = S.meeting;
   const tabs = m ? availableTabs(m) : [];
-  $('appHeader').innerHTML = `<div class="max-w-6xl mx-auto px-4 py-2.5 space-y-2.5">
-    <div class="flex items-center gap-2.5 min-w-0">
-      ${m ? `<button onclick="go('#/')" title="Beranda Sinau" aria-label="Beranda" class="w-10 h-10 shrink-0 rounded-xl bg-[#ffe14d] text-ink font-display font-extrabold text-xl leading-none flex items-center justify-center hover:bg-[#ffd60a]">s</button>` : ''}
+  $('appHeader').innerHTML = `<div class="max-w-6xl mx-auto px-4 py-2 sm:py-2.5 space-y-2 sm:space-y-2.5">
+    <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+      ${m ? `<button type="button" onclick="go('#/')" title="Beranda Sinau" aria-label="Beranda" class="w-11 h-11 shrink-0 rounded-xl bg-[#ffe14d] text-ink font-display font-extrabold text-xl leading-none flex items-center justify-center hover:bg-[#ffd60a]">s</button>` : ''}
       <div class="min-w-0 flex-1">
         ${m ? `<div class="text-[11px] font-bold text-indigo-700 truncate">${esc((c.kode ? c.kode + ' • ' : '') + c.nama)} • ${unitW(c)} ${esc(m.nomor)}</div>
           <h1 class="text-[15px] sm:text-lg font-extrabold text-slate-900 leading-snug line-clamp-2" title="${esc(m.judul)}">${esc(m.judul)}</h1>`
-        : `<h1 class="leading-none"><button onclick="go('#/')" class="wordmark text-[28px] sm:text-[32px]" aria-label="Beranda Sinau">sinau</button></h1><p class="mt-1.5 text-xs text-slate-500 truncate">${esc(['rangkuman', APP.semester, programLine()].filter(Boolean).join(' • '))}</p>`}
+        : `<h1 class="leading-none"><button type="button" onclick="go('#/')" class="wordmark text-[28px] sm:text-[32px] min-h-[2.75rem] inline-flex items-center" aria-label="Beranda Sinau">sinau</button></h1><p class="mt-0.5 text-xs text-slate-600 truncate">${esc(['rangkuman', APP.semester, programLine()].filter(Boolean).join(' • '))}</p>`}
       </div>
-      ${m ? `<div class="md:hidden shrink-0 h-10 px-2 rounded-xl bg-indigo-50 text-indigo-700 flex flex-col items-center justify-center leading-none" title="Progres belajar"><span id="readinessPill" class="text-sm font-extrabold">0%</span><span class="text-[9px] font-bold uppercase tracking-wide">progres</span></div>` : ''}
-      ${APP.standalone ? '' : `<button onclick="openSearch()" title="Cari cepat di semua pertemuan (tombol /)" aria-label="Cari cepat" class="shrink-0 h-10 px-3 rounded-xl text-xs font-bold bg-[#ffe14d] text-ink hover:bg-[#ffd60a] flex items-center gap-1.5">${svg('search', 'w-4 h-4')}<span class="hidden sm:inline">Cari</span></button>`}
-      <button onclick="openProgressModal()" title="Progres belajarku (simpan / pindah perangkat)" aria-label="Progres belajarku" class="shrink-0 h-10 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">${svg('chart', 'w-4 h-4')}<span class="hidden sm:inline">Progresku</span></button>
-      <button onclick="openShareModal()" title="Bagikan / Unduh" aria-label="Bagikan / Unduh" class="shrink-0 h-10 px-3 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 flex items-center gap-1.5">${svg('share', 'w-4 h-4')}<span class="hidden sm:inline">Bagikan / Unduh</span></button>
+      ${m ? `<div class="lg:hidden shrink-0 h-11 px-2.5 rounded-xl bg-indigo-50 text-indigo-700 flex flex-col items-center justify-center leading-none" title="Progres belajar"><span id="readinessPill" class="text-sm font-extrabold">0%</span><span class="text-[9px] font-bold uppercase tracking-wide">progres</span></div>` : ''}
+      ${APP.standalone ? '' : `<button type="button" onclick="openSearch()" title="Cari cepat di semua pertemuan (tombol /)" aria-label="Cari cepat" class="shrink-0 min-w-[2.75rem] h-11 px-3 rounded-xl text-xs font-bold bg-[#ffe14d] text-ink hover:bg-[#ffd60a] flex items-center justify-center gap-1.5">${svg('search', 'w-4 h-4')}<span class="hidden sm:inline">Cari</span></button>`}
+      <button type="button" onclick="openProgressModal()" title="Progres belajarku (simpan / pindah perangkat)" aria-label="Progres belajarku" class="shrink-0 min-w-[2.75rem] h-11 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1.5">${svg('chart', 'w-4 h-4')}<span class="hidden sm:inline">Progresku</span></button>
+      <button type="button" onclick="openShareModal()" title="Bagikan / Unduh" aria-label="Bagikan / Unduh" class="shrink-0 min-w-[2.75rem] h-11 px-3 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 flex items-center justify-center gap-1.5">${svg('share', 'w-4 h-4')}<span class="hidden sm:inline">Bagikan / Unduh</span></button>
     </div>
-    <div class="hdr-collapse flex flex-wrap md:flex-nowrap items-center gap-2">
-      ${LIB.length ? ddHtml('selCourse', 'Pilih mata kuliah', courseItems(), c ? c.id : '', 'md:w-72') : ''}
-      ${c ? ddHtml('selMeeting', 'Pilih pertemuan', meetingItems(c), m ? m.id : '', 'md:w-[26rem]') : ''}
-      ${m ? `<div class="hidden md:block md:w-48 md:ml-auto"><div class="flex justify-between text-[11px] font-bold text-slate-500 mb-1"><span>Progres belajar</span><span id="readinessLabel" class="text-indigo-700">0%</span></div><div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div id="readinessBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500" style="width:0%"></div></div><p id="practiceScore" class="mt-1 text-[10px] text-slate-500"></p></div>` : ''}
+    <div class="hdr-collapse flex flex-wrap lg:flex-nowrap items-center gap-2">
+      ${LIB.length ? ddHtml('selCourse', 'Pilih mata kuliah', courseItems(), c ? c.id : '', 'w-full sm:w-auto sm:flex-1 lg:w-64 lg:flex-none') : ''}
+      ${c ? ddHtml('selMeeting', 'Pilih pertemuan', meetingItems(c), m ? m.id : '', 'w-full sm:w-auto sm:flex-1 lg:flex-1 lg:max-w-[26rem]') : ''}
+      ${m ? `<div class="hidden lg:block lg:w-44 lg:ml-auto shrink-0"><div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1"><span>Progres belajar</span><span id="readinessLabel" class="text-indigo-700">0%</span></div><div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div id="readinessBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500" style="width:0%"></div></div><p id="practiceScore" class="mt-1 text-[10px] text-slate-600"></p></div>` : ''}
     </div>
     ${tabs.length ? `<div class="relative -mx-4 sm:mx-0"><nav id="tabNav" class="flex gap-1.5 overflow-x-auto pb-0.5 px-4 sm:px-0 scroll-px-4" aria-label="Menu Utama">${tabs.map(t =>
-      `<button onclick="go('${routeFor(c, m, t.id)}')" ${S.tab === t.id ? 'aria-current="page"' : ''} class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${S.tab === t.id ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}"><span class="sm:hidden">${esc(t.short(m))}</span><span class="hidden sm:inline">${esc(t.label(m))}</span></button>`).join('')}</nav>
-      <div class="sm:hidden pointer-events-none absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-white"></div></div>` : ''}
+      `<button type="button" onclick="go('${routeFor(c, m, t.id)}')" ${S.tab === t.id ? 'aria-current="page"' : ''} class="shrink-0 min-h-[2.75rem] sm:min-h-[2.35rem] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${S.tab === t.id ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}"><span class="sm:hidden">${esc(t.short(m))}</span><span class="hidden sm:inline">${esc(t.label(m))}</span></button>`).join('')}</nav>
+      <div class="sm:hidden pointer-events-none absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-paper"></div></div>` : ''}
   </div>`;
   const nav = $('tabNav'), at = nav && nav.querySelector('[aria-current="page"]');
   if (at && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = at.offsetLeft - (nav.clientWidth - at.offsetWidth) / 2;
@@ -1279,7 +1279,7 @@ function route(forced) {
   else window.scrollTo({ top: 0, behavior: changedMeeting ? 'auto' : 'smooth' });
 }
 (function () { let compact = false; window.addEventListener('scroll', () => { const h = $('appHeader'); if (!h) return;
-  const want = innerWidth < 768 && (compact ? scrollY > 40 : scrollY > 160); if (want !== compact) { compact = want; h.classList.toggle('hdr-compact', compact); } }, { passive: true }); })();
+  const want = innerWidth < 768 && (compact ? scrollY > 24 : scrollY > 80); if (want !== compact) { compact = want; h.classList.toggle('hdr-compact', compact); } }, { passive: true }); })();
 const onHistory = () => { const h = location.hash || '#/'; if (h !== NAV.cur) { NAV.cur = h; route(h); } };
 window.addEventListener('popstate', onHistory);
 window.addEventListener('hashchange', onHistory);
@@ -1468,7 +1468,7 @@ function renderMeeting(fresh) {
     if (showRefs && tocItems.length >= 4) tocItems.push({ n: 'ref', t: '📚 Referensi' });
     const toc = tocItems.length >= 4 ? `<div class="p-3 rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Lompat ke bagian (${tocItems.length})</div>
-        <div class="flex gap-1.5 overflow-x-auto pb-0.5">${tocItems.map((x, k) => `<button onclick="scrollToBlk('${x.n}')" class="shrink-0 max-w-[15rem] truncate px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700" title="${esc(x.t)}">${k + 1}. ${esc(x.t)}</button>`).join('')}</div>
+        <div class="flex gap-1.5 overflow-x-auto pb-0.5">${tocItems.map((x, k) => `<button type="button" onclick="scrollToBlk('${x.n}')" class="shrink-0 max-w-[15rem] truncate min-h-[2.75rem] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700" title="${esc(x.t)}">${k + 1}. ${esc(x.t)}</button>`).join('')}</div>
       </div>` : '';
     main.innerHTML = `<section class="space-y-5">${hero}${toc}${ids.map(n => blockHTML(n) + inline(n)).join('')}${showRefs ? refsHTML(refs) : ''}</section>`;
   } else if (S.tab === 'flashcard') renderFlashcards();
@@ -1487,8 +1487,8 @@ function renderFlashcards() {
       <h2 class="text-xl font-extrabold text-slate-900">${total} Kartu Bolak-Balik (3D Flashcard) Persiapan ${esc(m.ujian)}</h2>
       <p class="text-sm text-slate-600">Klik kartu untuk membalik dan melihat jawaban. Tandai <strong>“Sudah Paham”</strong> jika sudah menguasainya!</p></div>
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="setFcFilter('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${fb(S.fcFilter === 'all')}">Semua Kartu (${total})</button>
-        <button onclick="setFcFilter('unmastered')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${fb(S.fcFilter === 'unmastered')}">Belum Paham Saja</button>
+        <button type="button" onclick="setFcFilter('all')" class="min-h-[2.75rem] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold ${fb(S.fcFilter === 'all')}">Semua Kartu (${total})</button>
+        <button type="button" onclick="setFcFilter('unmastered')" class="min-h-[2.75rem] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold ${fb(S.fcFilter === 'unmastered')}">Belum Paham Saja</button>
         <span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800">Dikuasai: ${mastered} / ${total}</span>
       </div></div>
     ${list.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${list.map(({ c, i }) => { const ok = p.mastered.has(i);
@@ -1527,7 +1527,7 @@ function renderQuiz() {
   const sessionTotal = (ex || review) ? (ex || review).indices.length : total;
   const f = ex ? 'all' : (S.quizFilter || 'all');
   const idx = ex || review ? (ex || review).indices : m.quiz.map((q, i) => i).filter(i => f === 'todo' ? saved[i] === undefined : f === 'wrong' ? st.wrong.includes(i) : true);
-  const btn = 'px-3 py-1.5 rounded-xl text-xs font-bold';
+  const btn = 'min-h-[2.75rem] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold';
   const chip = (id, label, n) => `<button onclick="setQuizFilter('${id}')" class="${btn} ${f === id ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${label} (${n})</button>`;
   const exDone = ex ? Object.keys(ex.ans).length : 0;
   const controls = ex
