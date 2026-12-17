@@ -411,4 +411,28 @@ module.exports = {
     R('A1–A2 grammar', 'https://learnenglish.britishcouncil.org/grammar/a1-a2-grammar', BC, 'EN', 'Ulang semua grammar dasar.'),
     R('Cambridge Dictionary', 'https://dictionary.cambridge.org/', CAM, 'EN', 'Cek arti dan pelafalan kata.'),
   ],
+
+  // ===================== JARINGAN & KEAMANAN WEB DASAR =====================
+  'jaringan-keamanan-web/dns-ip': [
+    R('Sistem Penamaan Domain (DNS)', 'https://id.wikipedia.org/wiki/Sistem_Penamaan_Domain', WIKI_ID, 'ID', 'Pengertian DNS, hierarki server nama, dan jenis record.', 'Mengapa Domain Harus Diterjemahkan'),
+    R('DNS (MDN Web Docs Glossary)', 'https://developer.mozilla.org/en-US/docs/Glossary/DNS', MDN, 'EN', 'Ringkasan cara kerja DNS untuk pengembang web.', 'Jenis Record DNS'),
+  ],
+  'jaringan-keamanan-web/https-tls': [
+    R('HTTPS (MDN Web Docs Glossary)', 'https://developer.mozilla.org/en-US/docs/Glossary/HTTPS', MDN, 'EN', 'Mengapa HTTPS melindungi komunikasi web dari penyadapan.', 'Mengapa HTTP Biasa Rentan Disadap'),
+    R('Transport Layer Security (MDN Web Docs)', 'https://developer.mozilla.org/en-US/docs/Web/Security/Transport_Layer_Security', MDN, 'EN', 'Cara kerja protokol TLS, sertifikat, dan jaminan keamanannya.', 'Sertifikat Digital, CA, dan HSTS'),
+    R('Transport Layer Security', 'https://en.wikipedia.org/wiki/Transport_Layer_Security', WIKI_EN, 'EN', 'Sejarah TLS/SSL dan rincian teknis handshake.'),
+  ],
+  'jaringan-keamanan-web/cookie-session': [
+    R('Using HTTP cookies (MDN Web Docs)', 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies', MDN, 'EN', 'Panduan lengkap Set-Cookie, HttpOnly, Secure, dan SameSite.', 'Atribut Keamanan Cookie'),
+  ],
+  'jaringan-keamanan-web/sop-cors': [
+    R('Same-origin policy (MDN Web Docs)', 'https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy', MDN, 'EN', 'Definisi Origin dan contoh perbandingan Same-Origin vs Cross-Origin.', 'Apa Itu Origin'),
+    R('Cross-Origin Resource Sharing / CORS (MDN Web Docs)', 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS', MDN, 'EN', 'Simple request, preflight OPTIONS, dan header Access-Control-Allow-*.', 'CORS: Cara Resmi'),
+  ],
+  'jaringan-keamanan-web/owasp-dasar': [
+    R('OWASP Top Ten', 'https://owasp.org/www-project-top-ten/', 'OWASP Foundation', 'EN', 'Daftar resmi sepuluh risiko keamanan aplikasi web paling kritis.', 'Prinsip Utama'),
+    R('SQL injection', 'https://en.wikipedia.org/wiki/SQL_injection', WIKI_EN, 'EN', 'Contoh serangan SQL Injection dan mitigasi dengan parameterized query.', 'SQL Injection'),
+    R('Cross-site scripting / XSS (MDN Web Docs)', 'https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS', MDN, 'EN', 'Jenis XSS dan cara mencegahnya dengan escaping serta CSP.', 'XSS, CSRF, dan Broken Access Control'),
+    R('Cross-Site Request Forgery / CSRF (MDN Web Docs)', 'https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF', MDN, 'EN', 'Cara kerja serangan CSRF dan pertahanan dengan token serta SameSite.', 'XSS, CSRF, dan Broken Access Control'),
+  ],
 };
