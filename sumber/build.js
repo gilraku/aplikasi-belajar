@@ -30,6 +30,7 @@ const lib=[BD, {
 {const SDA=require('./sda.js');SDA.meetings.forEach((m,i)=>spread(m,(i*3)%10));lib.push(SDA);}
 {const DG=require('./diagram.js');DG.meetings.forEach((m,i)=>spread(m,(i*3+1)%10));lib.push(DG);}
 {const AW=require('./alat_web.js');AW.meetings.forEach((m,i)=>spread(m,(i*3+2)%10));lib.push(AW);}
+{const JKW=require('./jaringan_web.js');JKW.meetings.forEach((m,i)=>spread(m,(i*3+1)%10));lib.push(JKW);}
 // 📖 Materi lengkap per pertemuan
 const MAT={'dasar-sistem-informasi':require('./materi_dsi.js'),'bahasa-indonesia':require('./materi_bindo.js'),'aik':require('./materi_aik.js'),'pemrograman-web-dinamis':require('./materi_pwd.js'),'sif002-basis-data':require('./materi_bd.js'),'algoritma-pemrograman':require('./materi_alp.js'),'bahasa-inggris':require('./materi_bing.js')};
 // AIK P9–P14 (menuju UAS) ada di berkas materi terpisah
