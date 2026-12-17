@@ -2,6 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  a[href], button:not(:disabled), summary, select:not(:disabled), label[for],
+  input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]), [role="option"] {
+    cursor: pointer;
+  }
+  button:disabled, select:disabled, input:disabled, textarea:disabled, [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  a[href]:focus-visible, button:focus-visible, summary:focus-visible,
+  select:focus-visible, input:focus-visible, textarea:focus-visible,
+  [role="button"]:focus-visible, [tabindex]:focus-visible {
+    outline: 3px solid var(--focus, #1f5c52);
+    outline-offset: 2px;
+  }
+}
+
+.skip-link {
+  position: fixed; left: .75rem; top: .75rem; z-index: 100;
+  padding: .65rem 1rem; border-radius: .75rem;
+  background: #17202a; color: #ffe14d; font-weight: 700; font-size: 14px;
+  transform: translateY(-200%); transition: transform .15s;
+}
+.skip-link:focus { transform: translateY(0); }
+
 /* Gaya khusus aplikasi (sama dengan sumber/engine.html) */
   body { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; }
   h1, h2, h3, .font-display { font-family: 'Bricolage Grotesque', 'Atkinson Hyperlegible', system-ui, sans-serif; letter-spacing: -.01em; }
@@ -16,7 +41,7 @@
   .peta-cell:hover { transform: translateY(-1px); box-shadow: 0 0 0 2px #17202a; }
   .peta-cell:focus-visible { outline: 3px solid #1f5c52; outline-offset: 1px; }
   .peta-cell[data-pct] { background: var(--hl); background: color-mix(in srgb, var(--hl) calc(35% + var(--p) * .65%), #ecebe4); }
-  .peta-none { display: flex; align-items: center; justify-content: center; height: 2.4rem; border-radius: 6px; border: 1.5px dashed #dcdbd2; color: #9aa0a6; font-size: 12px; }
+  .peta-none { display: flex; align-items: center; justify-content: center; height: 2.4rem; border-radius: 6px; border: 1.5px dashed #dcdbd2; color: #5f6770; font-size: 12px; }
   .peta-cell[data-exam] { box-shadow: inset 0 0 0 2px #17202a; gap: .35em; }
   .peta-cell[data-exam]:hover { box-shadow: inset 0 0 0 2px #17202a, 0 0 0 2px #17202a; }
   .peta-mark { font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 11px; font-weight: 800; letter-spacing: .02em; }
@@ -74,7 +99,12 @@
   .flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
   .flip-back { transform: rotateY(180deg); }
   @keyframes pulseGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(225,29,72,.35); } 50% { box-shadow: 0 0 0 6px rgba(225,29,72,0); } }
-  .highlight-pulse { animation: pulseGlow 2s infinite; }
+  .highlight-pulse { animation: pulseGlow 1.6s 2; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .flip-inner, .cari-mark, .skip-link { transition: none; }
+    .highlight-pulse, .cari-flash { animation: none; }
+  }
   .rich code, code.k { font-family: 'JetBrains Mono', monospace; font-size: .88em; background: rgba(255,225,77,.45); color: #17202a; padding: .05em .35em; border-radius: .35em; }
   .on-dark code { background: rgba(255,255,255,.15); color: inherit; }
   .rich ul { list-style: disc; padding-left: 1.25rem; margin: .4rem 0; }
