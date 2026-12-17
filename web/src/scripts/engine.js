@@ -1078,8 +1078,17 @@ const ICON = {
   plus: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>',
   x: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>',
   chart: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>',
-  home: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>'
+  home: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>',
+  moon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>',
+  sun: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05L5.636 5.636m12.728 0l-1.414 1.414M7.05 16.95l-1.414 1.414M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>'
 };
+const isDark = () => document.documentElement.classList.contains('dark');
+function toggleTheme() {
+  const dark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('sinau:theme', dark ? 'dark' : 'light'); } catch (e) {}
+  const meta = $('themeColorMeta'); if (meta) meta.setAttribute('content', dark ? '#13191f' : '#fbfbf8');
+  renderHeader();
+}
 const svg = (k, cls = 'w-5 h-5') => `<svg aria-hidden="true" class="${cls}" fill="none" stroke="currentColor" viewBox="0 0 24 24">${ICON[k]}</svg>`;
 
 // Program studi & kampus yang sama untuk semua mata kuliah ditampilkan sekali di header
@@ -1158,6 +1167,7 @@ function renderHeader() {
       </div>
       ${m ? `<div class="lg:hidden shrink-0 h-11 px-2.5 rounded-xl bg-indigo-50 text-indigo-700 flex flex-col items-center justify-center leading-none" title="Progres belajar"><span id="readinessPill" class="text-sm font-extrabold">0%</span><span class="text-[9px] font-bold uppercase tracking-wide">progres</span></div>` : ''}
       ${APP.standalone ? '' : `<button type="button" onclick="openSearch()" title="Cari cepat di semua pertemuan (tombol /)" aria-label="Cari cepat" class="shrink-0 min-w-[2.75rem] h-11 px-3 rounded-xl text-xs font-bold bg-[#ffe14d] text-ink hover:bg-[#ffd60a] flex items-center justify-center gap-1.5">${svg('search', 'w-4 h-4')}<span class="hidden sm:inline">Cari</span></button>`}
+      <button type="button" onclick="toggleTheme()" title="${isDark() ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}" aria-label="${isDark() ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}" aria-pressed="${isDark()}" class="shrink-0 min-w-[2.75rem] h-11 px-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center">${svg(isDark() ? 'sun' : 'moon', 'w-4 h-4')}</button>
       <button type="button" onclick="openProgressModal()" title="Progres belajarku (simpan / pindah perangkat)" aria-label="Progres belajarku" class="shrink-0 min-w-[2.75rem] h-11 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1.5">${svg('chart', 'w-4 h-4')}<span class="hidden sm:inline">Progresku</span></button>
       <button type="button" onclick="openShareModal()" title="Bagikan / Unduh" aria-label="Bagikan / Unduh" class="shrink-0 min-w-[2.75rem] h-11 px-3 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 flex items-center justify-center gap-1.5">${svg('share', 'w-4 h-4')}<span class="hidden sm:inline">Bagikan / Unduh</span></button>
     </div>
