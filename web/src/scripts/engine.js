@@ -949,17 +949,17 @@ ${cpp ? `<p class="text-xs text-slate-500">💡 C++ tidak bisa dijalankan di apl
     }
   },
 
-  'trace-lab': TRACE_LAB,
-  'algo-lab': ALGO_LAB,
-  'dg-lab': DG_LAB,
-  'http-lab': HTTP_LAB,
-  'devtools-lab': DEVTOOLS_LAB,
-  'git-lab': GIT_LAB,
-  adegan: ADEGAN_BLOCK,
-  penelusur: PENELUSUR_BLOCK,
-  bertahap: BERTAHAP_BLOCK,
-  'kode-jelas': KODE_JELAS_BLOCK,
-  ...LABS,
+  ...(typeof TRACE_LAB !== 'undefined' ? { 'trace-lab': TRACE_LAB } : {}),
+  ...(typeof ALGO_LAB !== 'undefined' ? { 'algo-lab': ALGO_LAB } : {}),
+  ...(typeof DG_LAB !== 'undefined' ? { 'dg-lab': DG_LAB } : {}),
+  ...(typeof HTTP_LAB !== 'undefined' ? { 'http-lab': HTTP_LAB } : {}),
+  ...(typeof DEVTOOLS_LAB !== 'undefined' ? { 'devtools-lab': DEVTOOLS_LAB } : {}),
+  ...(typeof GIT_LAB !== 'undefined' ? { 'git-lab': GIT_LAB } : {}),
+  ...(typeof ADEGAN_BLOCK !== 'undefined' ? { adegan: ADEGAN_BLOCK } : {}),
+  ...(typeof PENELUSUR_BLOCK !== 'undefined' ? { penelusur: PENELUSUR_BLOCK } : {}),
+  ...(typeof BERTAHAP_BLOCK !== 'undefined' ? { bertahap: BERTAHAP_BLOCK } : {}),
+  ...(typeof KODE_JELAS_BLOCK !== 'undefined' ? { 'kode-jelas': KODE_JELAS_BLOCK } : {}),
+  ...(typeof LABS !== 'undefined' ? LABS : {}),
 
   terminal: {
     init: () => ({ sel: 0 }),
@@ -1237,9 +1237,39 @@ function go(hash, mode) {
 }
 function goBack() { history.back(); }
 function goForward() { history.forward(); }
-// ---------- Muat isi pertemuan (data/<matkul>/<pertemuan>.json) ----------
+// ---------- Muat isi pertemuan (data/<matkul>/<pertemuan>.json) + chunk lab opsional ----------
 const MEETING_LOADS = {};
+const CHUNK_LOADS = {};
+const CHUNK_DONE = new Set();
 let routeSeq = 0;
+function neededChunks(m) {
+  if (!APP.chunks || !m || m._lazy) return [];
+  const need = new Set();
+  const walk = list => (Array.isArray(list) ? list : []).forEach(b => {
+    if (!b || typeof b !== 'object') return;
+    const f = APP.chunks[b.type];
+    if (f && !CHUNK_DONE.has(f)) need.add(f);
+    if (b.type === 'row') walk(b.blocks);
+    if (b.type === 'tabs' && Array.isArray(b.tabs)) b.tabs.forEach(t => walk(t && t.blocks));
+  });
+  walk(m.materi); walk(m.cheatsheet); walk(m.simulator);
+  return [...need];
+}
+function loadChunk(file) {
+  if (CHUNK_DONE.has(file)) return Promise.resolve();
+  if (!CHUNK_LOADS[file]) CHUNK_LOADS[file] = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = (APP.base || './') + file;
+    s.onload = () => { CHUNK_DONE.add(file); resolve(); };
+    s.onerror = () => { s.remove(); delete CHUNK_LOADS[file]; reject(new Error('Chunk gagal: ' + file)); };
+    document.head.appendChild(s);
+  });
+  return CHUNK_LOADS[file];
+}
+function ensureChunks(m) {
+  const files = neededChunks(m);
+  return files.length ? Promise.all(files.map(loadChunk)) : Promise.resolve();
+}
 function fetchMeeting(c, m) {
   const key = progId(c, m);
   if (!MEETING_LOADS[key]) MEETING_LOADS[key] = fetchText(assetUrl('data/' + encodeURIComponent(c.id) + '/' + encodeURIComponent(m.id) + '.json'))
@@ -1258,7 +1288,8 @@ function loadMeetingThen(c, m, forced) {
   $('appNext').replaceChildren();
   $('appMain').innerHTML = `<div class="py-16 flex flex-col items-center gap-3 text-slate-500"><div class="w-9 h-9 rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin"></div>
     <p class="text-sm font-semibold">Memuat ${esc(c.nama)} • ${unitW(c)} ${esc(m.nomor)}…</p></div>`;
-  fetchMeeting(c, m).then(() => { if (seq === routeSeq) route(forced); }).catch(() => {
+  const load = m._lazy ? fetchMeeting(c, m).then(full => ensureChunks(full)) : ensureChunks(m);
+  load.then(() => { if (seq === routeSeq) route(forced); }).catch(() => {
     if (seq !== routeSeq) return;
     $('appMain').innerHTML = `<div class="py-16 flex flex-col items-center gap-3 text-center"><p class="text-sm font-bold text-rose-700">Materi gagal dimuat. Periksa koneksi internet, lalu coba lagi.</p>
       <button onclick="route(curHash())" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white">Coba lagi</button></div>`;
@@ -1270,7 +1301,7 @@ function route(forced) {
   let c = null, m = null, tab = 'cheatsheet';
   if (parts[0] === 'c') { c = findCourse(parts[1]); if (c && parts[2] === 'm') { m = findMeeting(c, parts[3]); tab = parts[4] || (m ? defaultTab(m) : 'cheatsheet'); } }
   if (!c && LIB.length === 1 && LIB[0].meetings.length === 1 && !location.hash) { c = LIB[0]; m = c.meetings[0]; }
-  if (m && m._lazy) { loadMeetingThen(c, m, forced); return; }
+  if (m && (m._lazy || neededChunks(m).length)) { loadMeetingThen(c, m, forced); return; }
   const changedMeeting = !m || !S.meeting || S.meeting !== m || S.course !== c;
   S.course = c; S.meeting = m;
   if (m) {
@@ -1288,7 +1319,7 @@ function route(forced) {
   const jump = m && S.jump && S.jump.tab === tab ? S.jump : null; S.jump = null;
   // Siapkan pertemuan berikutnya di belakang layar supaya pindah halaman terasa instan
   const nx = m && c.meetings[c.meetings.indexOf(m) + 1];
-  if (nx && nx._lazy) setTimeout(() => fetchMeeting(c, nx).catch(() => {}), 1500);
+  if (nx && nx._lazy) setTimeout(() => fetchMeeting(c, nx).then(full => ensureChunks(full)).catch(() => {}), 1500);
   if (jump) { window.scrollTo({ top: 0 }); setTimeout(() => jumpTo(jump), 80); }
   else window.scrollTo({ top: 0, behavior: changedMeeting ? 'auto' : 'smooth' });
 }
