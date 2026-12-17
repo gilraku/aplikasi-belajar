@@ -117,7 +117,7 @@ export function courseIndex(c) {
     arr(m.quiz).forEach((q, i) => {
       if (!q || !Array.isArray(q.opts)) return;
       const a = Number(q.ans) >= 0 && Number(q.ans) < q.opts.length ? q.opts[Number(q.ans)] : '';
-      entries.push([mi, 'q', i, plain(`${q.q || ''} → ${a}${q.exp ? ' — ' + q.exp : ''}`)]);
+      entries.push([mi, 'q', i, plain(`${q.q || ''} → ${a}${q.exp ? ': ' + q.exp : ''}`)]);
     });
   });
   return { m: meetings, t: titles, e: entries };
