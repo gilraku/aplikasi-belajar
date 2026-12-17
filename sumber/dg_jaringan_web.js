@@ -7,7 +7,7 @@ const dnsFlow = diagram({
   desc: 'Klik setiap kotak untuk melihat peran masing-masing server dalam menerjemahkan siakad.kampus.ac.id menjadi alamat IP.',
   maxw: 760,
   minw: 520,
-  svg: svg(760, 310,
+  svg: svg(760, 360,
     box(20, 115, 130, 80, '1. Browser|& Cache Lokal', 'indigo', 'browser', { size: 12 }) +
     box(195, 115, 150, 80, '2. DNS Resolver|ISP / 1.1.1.1 / 8.8.8.8', 'sky', 'resolver', { size: 12 }) +
     box(410, 20, 155, 68, '3. Root Server|(.)', 'amber', 'root', { size: 12 }) +
@@ -21,8 +21,8 @@ const dnsFlow = diagram({
     arrow(345, 130, 408, 60) +
     arrow(345, 154, 408, 154) +
     arrow(345, 178, 408, 250) +
-    path('M 150 205 Q 380 300 675 198', { color: '#e11d48', w: 2.5 }) +
-    text(410, 298, 'koneksi HTTPS langsung ke IP hasil DNS', { size: 11, color: '#be123c' })
+    path('M 85 198 L 85 314 Q 85 326 100 326 L 660 326 Q 675 326 675 314 L 675 198', { color: '#e11d48', w: 2.5 }) +
+    text(380, 345, 'koneksi HTTPS langsung ke IP hasil DNS', { size: 11, color: '#be123c' })
   ),
   parts: [
     { id: 'browser', label: 'Browser & Cache', title: '1. Browser & Cache Sistem Operasi', text: 'Sebelum bertanya ke jaringan, browser dan OS mengecek <em>cache</em> DNS lokal. Jika alamat IP masih tersimpan dan TTL-nya belum habis, tahap jaringan dilewati sehingga halaman terbuka lebih cepat.' },
@@ -69,16 +69,18 @@ const cookieSessionFlow = diagram({
   desc: 'Klik setiap bagian untuk melihat pembagian tugas antara Cookie di browser dan data Session di server.',
   maxw: 760,
   minw: 500,
-  svg: svg(760, 310,
-    box(25, 20, 175, 62, 'Browser|Penyimpanan Cookie', 'indigo', 'browser', { size: 12 }) +
-    box(550, 20, 185, 62, 'Server PHP / Web|Memori / DB Session', 'emerald', 'server', { size: 12 }) +
-    arrow(200, 118, 546, 118, { color: '#4f46e5' }) +
-    box(240, 96, 270, 42, '1. POST /login (nim & sandi)', 'indigo', 'login', { size: 11, r: 8 }) +
-    arrow(546, 178, 200, 178, { color: '#d97706' }) +
-    box(212, 156, 326, 44, '2. Set-Cookie: PHPSESSID=9a7f...;|HttpOnly; Secure; SameSite=Lax', 'amber', 'setcookie', { size: 11, r: 8 }) +
-    arrow(200, 244, 546, 244, { color: '#059669' }) +
-    box(218, 222, 314, 44, '3. GET /krs + Cookie: PHPSESSID=9a7f...|Browser kirim otomatis setiap request', 'sky', 'sendcookie', { size: 11, r: 8 }) +
-    box(550, 205, 185, 84, 'Session Store|9a7f... =>|{ nim: 2601011,|  role: mhs }', 'emerald', 'store', { size: 11 })
+  svg: svg(760, 336,
+    box(25, 20, 170, 56, 'Browser|Penyimpanan Cookie', 'indigo', 'browser', { size: 12 }) +
+    box(565, 20, 170, 56, 'Server PHP / Web|Memori / DB Session', 'emerald', 'server', { size: 12 }) +
+    path('M 110 76 L 110 318', { dash: '6 5', color: '#94a3b8', noArrow: true }) +
+    path('M 650 76 L 650 242', { dash: '6 5', color: '#94a3b8', noArrow: true }) +
+    arrow(115, 114, 645, 114, { color: '#4f46e5' }) +
+    box(235, 94, 290, 40, '1. POST /login (nim & sandi)', 'indigo', 'login', { size: 11, r: 8 }) +
+    arrow(645, 174, 115, 174, { color: '#d97706' }) +
+    box(210, 152, 340, 44, '2. Set-Cookie: PHPSESSID=9a7f...;|HttpOnly; Secure; SameSite=Lax', 'amber', 'setcookie', { size: 11, r: 8 }) +
+    arrow(115, 280, 550, 280, { color: '#0284c7' }) +
+    box(170, 258, 320, 44, '3. GET /krs + Cookie: PHPSESSID=9a7f...|Browser kirim otomatis tiap request', 'sky', 'sendcookie', { size: 11, r: 8 }) +
+    box(555, 242, 185, 76, 'Session Store|9a7f... =>|{ nim: 2601011,|  role: mhs }', 'emerald', 'store', { size: 11 })
   ),
   parts: [
     { id: 'browser', label: 'Browser', title: 'Browser Menyimpan Cookie', text: 'Browser hanya menyimpan <strong>ID sesi acak</strong> (bukan kata sandi dan bukan seluruh data sensitif pengguna), lalu otomatis menyertakannya pada permintaan ke domain yang sama.' },
@@ -96,16 +98,18 @@ const corsFlow = diagram({
   desc: 'Klik setiap bagian untuk melihat mengapa browser mengirim preflight OPTIONS sebelum mengizinkan fetch() lintas origin.',
   maxw: 760,
   minw: 500,
-  svg: svg(760, 315,
-    box(20, 20, 205, 62, 'Frontend (Origin A)|https://app.kampus.ac.id', 'indigo', 'originA', { size: 11 }) +
-    box(535, 20, 205, 62, 'API Server (Origin B)|https://api.kampus.ac.id', 'emerald', 'originB', { size: 11 }) +
-    arrow(225, 118, 531, 118, { color: '#d97706' }) +
-    box(245, 96, 270, 42, '1. Preflight: OPTIONS /krs|Origin: https://app.kampus.ac.id', 'amber', 'preflight', { size: 11, r: 8 }) +
-    arrow(531, 178, 225, 178, { color: '#059669' }) +
-    box(215, 156, 330, 44, '2. Access-Control-Allow-Origin:|https://app.kampus.ac.id + Allow-Methods', 'emerald', 'allow', { size: 11, r: 8 }) +
-    arrow(225, 240, 531, 240, { color: '#0284c7' }) +
-    box(235, 218, 290, 42, '3. Request Utama: POST /krs (JSON)|Lolos jika header izin cocok', 'sky', 'actual', { size: 11, r: 8 }) +
-    box(155, 274, 450, 30, 'Jika header izin tidak ada/tidak cocok: Browser memblokir respons di Console', 'rose', 'block', { size: 11, r: 8 })
+  svg: svg(760, 336,
+    box(20, 20, 185, 56, 'Frontend (Origin A)|https://app.kampus.ac.id', 'indigo', 'originA', { size: 11 }) +
+    box(555, 20, 185, 56, 'API Server (Origin B)|https://api.kampus.ac.id', 'emerald', 'originB', { size: 11 }) +
+    path('M 112 76 L 112 268', { dash: '6 5', color: '#94a3b8', noArrow: true }) +
+    path('M 648 76 L 648 268', { dash: '6 5', color: '#94a3b8', noArrow: true }) +
+    arrow(118, 114, 642, 114, { color: '#d97706' }) +
+    box(225, 92, 310, 44, '1. Preflight: OPTIONS /krs|Origin: https://app.kampus.ac.id', 'amber', 'preflight', { size: 11, r: 8 }) +
+    arrow(642, 174, 118, 174, { color: '#059669' }) +
+    box(205, 152, 350, 44, '2. Access-Control-Allow-Origin:|https://app.kampus.ac.id + Allow-Methods', 'emerald', 'allow', { size: 11, r: 8 }) +
+    arrow(118, 234, 642, 234, { color: '#0284c7' }) +
+    box(225, 212, 310, 44, '3. Request Utama: POST /krs (JSON)|Lolos jika header izin cocok', 'sky', 'actual', { size: 11, r: 8 }) +
+    box(130, 286, 500, 34, 'Jika header izin tidak ada/tidak cocok: Browser memblokir respons di Console', 'rose', 'block', { size: 11, r: 8 })
   ),
   parts: [
     { id: 'originA', label: 'Origin A', title: 'Origin A (Situs yang Dibuka Pengguna)', text: 'Origin ditentukan oleh tiga unsur sekaligus: <strong>skema</strong> (<code>https</code>) + <strong>host</strong> (<code>app.kampus.ac.id</code>) + <strong>port</strong> (<code>443</code>). Beda satu saja berarti lintas origin.' },

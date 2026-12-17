@@ -1254,13 +1254,16 @@ const JKW = {
           kode: [
             'session_start();',
             'if (empty($_SESSION["uid"])) { http_response_code(401); exit; }',
-            'if (!hash_equals($_SESSION["csrf"], $_POST["csrf"] ?? "")) { http_response_code(403); exit; }',
+            '$tok = $_POST["csrf"] ?? "";',
+            'if (!hash_equals($_SESSION["csrf"], $tok)) { exit(403); }',
             '$id = (int) ($_POST["id"] ?? 0);',
-            '$stmt = $conn->prepare("SELECT judul FROM catatan WHERE id = ? AND user_id = ?");',
+            '$sql = "SELECT judul FROM catatan WHERE id=? AND user_id=?";',
+            '$stmt = $conn->prepare($sql);',
             '$stmt->bind_param("ii", $id, $_SESSION["uid"]);',
             '$stmt->execute();',
             '$row = $stmt->get_result()->fetch_assoc();',
-            'echo "<h2>" . htmlspecialchars($row["judul"] ?? "", ENT_QUOTES, "UTF-8") . "</h2>";'
+            '$aman = htmlspecialchars($row["judul"] ?? "", ENT_QUOTES);',
+            'echo "<h2>" . $aman . "</h2>";'
           ],
           inti: {
             judul: 'Satu endpoint PHP yang menutup 4 celah OWASP secara berlapis',
@@ -1280,27 +1283,27 @@ const JKW = {
               keliru: 'Hanya mengecek sesi di halaman menu HTML, tetapi lupa mengeceknya di berkas endpoint proses/API.'
             },
             {
-              at: [2],
+              at: [2, 3],
               judul: 'Verifikasi token anti-CSRF dengan hash_equals',
               arti: 'Memastikan form benar-benar dikirim dari halaman situs kita sendiri, bukan form jebakan dari situs lain. <code>hash_equals()</code> membandingkan token dalam waktu konstan.',
               keliru: 'Mengandalkan pengecekan cookie saja tanpa token CSRF pada aksi POST sensitif.'
             },
             {
-              at: [3],
+              at: [4],
               judul: 'Casting tipe data input secara eksplisit',
               arti: 'Memastikan <code>$id</code> adalah bilangan bulat (validasi tipe) sebelum dipakai lebih lanjut.',
               keliru: 'Mengira casting <code>(int)</code> cukup untuk teks/string seperti nama atau email. Untuk semua data tetap wajib Prepared Statement.'
             },
             {
-              at: [4, 5, 6, 7],
+              at: [5, 6, 7, 8, 9],
               judul: 'Prepared Statement + filter kepemilikan user_id (anti-SQLi & anti-IDOR)',
               arti: 'Placeholder <code>?</code> mencegah SQL Injection, sementara klausa <code>AND user_id = ?</code> memakai <code>$_SESSION["uid"]</code> mencegah IDOR (mengintip catatan milik orang lain).',
               keliru: 'Menulis <code>WHERE id = ?</code> saja tanpa <code>AND user_id = ?</code>, atau mengambil <code>user_id</code> dari <code>$_POST["user_id"]</code> yang bisa dipalsukan.'
             },
             {
-              at: [8],
+              at: [10, 11],
               judul: 'Output escaping sebelum mencetak ke HTML (anti-XSS)',
-              arti: '<code>htmlspecialchars(..., ENT_QUOTES, "UTF-8")</code> mengubah <code>&lt;</code>, <code>&gt;</code>, <code>"</code>, dan <code>\'</code> menjadi teks biasa sehingga tag <code>&lt;script&gt;</code> tidak dijalankan browser.',
+              arti: '<code>htmlspecialchars(..., ENT_QUOTES)</code> mengubah <code>&lt;</code>, <code>&gt;</code>, <code>"</code>, dan <code>\'</code> menjadi teks biasa sehingga tag <code>&lt;script&gt;</code> tidak dijalankan browser.',
               keliru: 'Mencetak langsung <code>echo $row["judul"]</code> dengan asumsi "data dari database sendiri pasti aman" (padahal bisa berisi Stored XSS!).'
             }
           ]
