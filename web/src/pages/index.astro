@@ -1,12 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
-import { indexData, prompt, semester, dataVersion } from '../lib/library.mjs';
+import { indexData, prompt, semester, semesters, dataVersion } from '../lib/library.mjs';
 import { engine } from '../lib/engine.mjs';
 
 const enc = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c');
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const { hash, manifest } = await engine();
-const config = { semester, base, v: dataVersion, chunks: manifest };
+const config = { semester, semesters, base, v: dataVersion, chunks: manifest };
 ---
 <Base title={semester ? `Sinau · ${semester}` : 'Sinau'}>
   <a href="#appMain" class="skip-link">Lewati ke isi utama</a>

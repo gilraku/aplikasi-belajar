@@ -54,12 +54,15 @@ const enc=o=>JSON.stringify(o).replace(/</g,'\\u003c');
 const render = ({ library = lib, css, code } = {}) => {
   const web = path.join(__dirname, '../web/src/scripts');
   const script = code ?? ['stick.js', 'adegan.js', 'bertahap.js', 'sql-lab.js', 'trace-lab.js', 'algo-lab.js', 'algo-lab-linear.js', 'algo-lab-dasar.js', 'algo-lab-cabang.js', 'algo-lab-strategi.js', 'diagram-lab.js', 'web-lab.js', 'labs.js', 'playground-assessment.js', 'engine.js'].map(name => fs.readFileSync(path.join(web, name), 'utf8')).join('\n');
+  const semOrd = s => { const m = /(\d+)/.exec(String(s || '')); return m ? Number(m[1]) : 999; };
+  const sems = [...new Set(library.filter(c => !c.jalur).map(c => (c.semester && String(c.semester).trim()) || 'Semester 1'))].sort((a, b) => (semOrd(a) - semOrd(b)) || a.localeCompare(b));
+  const sem = sems[sems.length - 1] || 'Semester 1';
   return fs.readFileSync(P('engine.html'), 'utf8')
     .replace(/(\n<script data-app>\n)[\s\S]*(\n<\/script>\n<\/body>)/, (_, before, after) => before + "'use strict';\n" + script.replace(/<\/script/gi, '<\\/script') + after)
     .replace('__TWCSS__', () => css ?? fs.readFileSync(P('tw.css'), 'utf8'))
     .replace('__LIBRARY__', () => enc(library))
     .replace('__PROMPT__', () => enc(prompt))
-    .replace('__CONFIG__', () => enc({ semester: 'Semester 1', standalone: true }));
+    .replace('__CONFIG__', () => enc({ semester: sem, semesters: sems, standalone: true }));
 };
 module.exports={lib,prompt,render};
 if(require.main===module){

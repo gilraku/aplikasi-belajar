@@ -226,6 +226,7 @@ function normalizeCourse(c) {
   c = Object.assign({}, c);
   c.nama = c.nama || c.name || 'Mata Kuliah';
   c.id = slug(c.id || ((c.kode ? c.kode + '-' : '') + c.nama));
+  if (!c.jalur) c.semester = (c.semester && String(c.semester).trim()) || (APP.semester || 'Semester 1');
   c.meetings = (Array.isArray(c.meetings) ? c.meetings : []).map(normalizeMeeting);
   return c;
 }
@@ -247,7 +248,7 @@ function mergeCourses(base, extra, markImported) {
   extra.forEach(ec => {
     let c = out.find(x => x.id === ec.id);
     if (!c) { c = Object.assign({}, ec, { meetings: [] }); out.push(c); }
-    else ['kode', 'nama', 'kampus', 'prodi', 'dosen'].forEach(k => { if (ec[k]) c[k] = ec[k]; });
+    else ['kode', 'nama', 'kampus', 'prodi', 'dosen', 'semester'].forEach(k => { if (ec[k]) c[k] = ec[k]; });
     ec.meetings.forEach(m => {
       const mm = markImported ? Object.assign({}, m, { _imported: true }) : m;
       const idx = c.meetings.findIndex(x => x.id === m.id);
@@ -352,7 +353,7 @@ const PROGRESS = (() => {
       return { meetings: ms.filter(r => r.visited.length || r.interacted.length || r.mastered.length || Object.keys(r.quiz).length).length,
         quiz: ms.reduce((s, r) => s + Object.keys(r.quiz).length, 0), mastered: ms.reduce((s, r) => s + r.mastered.length, 0), updatedAt: d.updatedAt };
     },
-    exportDoc() { return { app: 'aplikasi-belajar-interaktif', kind: 'progress', semester: APP.semester || '', exportedAt: new Date().toISOString(), data: JSON.parse(JSON.stringify(load())) }; },
+    exportDoc() { return { app: 'aplikasi-belajar-interaktif', kind: 'progress', semester: activeSemester() || APP.semester || '', exportedAt: new Date().toISOString(), data: JSON.parse(JSON.stringify(load())) }; },
     // mode 'merge': gabungkan (jawaban kuis dari data yang lebih baru menang); 'replace': timpa semuanya.
     importDoc(obj, mode) {
       const src = migrate(obj && obj.kind === 'progress' && obj.data ? obj.data : obj);
@@ -1097,10 +1098,42 @@ function programLine() {
   return lines.length === 1 ? lines[0] : '';
 }
 // ---------- Dropdown Sinau (pengganti <select> bawaan browser) ----------
+// ---------- Pilihan semester (otomatis tampil bila ada >1 semester) ----------
+const SEM_KEY = 'sinau:semester';
+const semOrder = s => { const m = /(\d+)/.exec(String(s || '')); return m ? Number(m[1]) : Number.MAX_SAFE_INTEGER; };
+const courseSemester = c => (!c || c.jalur) ? '' : ((c.semester && String(c.semester).trim()) || APP.semester || 'Semester 1');
+function availableSemesters() {
+  const sems = [...new Set(LIB.filter(c => !c.jalur).map(courseSemester).filter(Boolean))];
+  return sems.sort((a, b) => (semOrder(a) - semOrder(b)) || a.localeCompare(b));
+}
+function activeSemester() {
+  const sems = availableSemesters();
+  if (!sems.length) return APP.semester || '';
+  if (sems.length === 1) return sems[0];
+  if (S.semester && sems.includes(S.semester)) return S.semester;
+  let saved = '';
+  try { saved = localStorage.getItem(SEM_KEY) || ''; } catch (e) {}
+  if (saved && sems.includes(saved)) { S.semester = saved; return saved; }
+  S.semester = sems[sems.length - 1];
+  return S.semester;
+}
+function setSemester(sem) {
+  const sems = availableSemesters();
+  if (!sems.includes(sem)) return;
+  S.semester = sem;
+  try { localStorage.setItem(SEM_KEY, sem); } catch (e) {}
+  route(curHash());
+}
+
 // items: [{ value, label (teks untuk tombol), html (isi baris di daftar), group? }]
 function courseItems() {
-  return LIB.map(x => { const pct = Math.round(x.meetings.reduce((a, m) => a + storedReadiness(x, m), 0) / Math.max(1, x.meetings.length));
-    return { value: x.id, label: x.nama, swatch: courseHL(x),
+  const sems = availableSemesters();
+  const multi = sems.length > 1;
+  const ordered = multi
+    ? [...sems.flatMap(sem => LIB.filter(x => !x.jalur && courseSemester(x) === sem)), ...LIB.filter(x => x.jalur)]
+    : LIB;
+  return ordered.map(x => { const pct = Math.round(x.meetings.reduce((a, m) => a + storedReadiness(x, m), 0) / Math.max(1, x.meetings.length));
+    return { value: x.id, label: x.nama, swatch: courseHL(x), group: multi ? (x.jalur ? 'Jalur Mandiri' : courseSemester(x)) : '',
       html: `<span class="dd-sw" style="background:${courseHL(x)}"></span><span class="min-w-0 flex-1"><span class="block font-bold text-ink truncate">${esc(x.nama)}</span><span class="block text-[11px] text-slate-600">${x.meetings.length} ${unitW(x).toLowerCase()}${x.dosen ? ' • ' + esc(x.dosen.split(',')[0]) : ''}</span></span><span class="dd-pct ${pct ? '' : 'text-slate-600'}">${pct ? pct + '%' : 'belum'}</span>` }; });
 }
 function meetingItems(c) {
@@ -1163,7 +1196,7 @@ function renderHeader() {
       <div class="min-w-0 flex-1">
         ${m ? `<div class="text-[11px] font-bold text-indigo-700 truncate">${esc((c.kode ? c.kode + ' • ' : '') + c.nama)} • ${unitW(c)} ${esc(m.nomor)}</div>
           <h1 class="text-[15px] sm:text-lg font-extrabold text-slate-900 leading-snug line-clamp-2" title="${esc(m.judul)}">${esc(m.judul)}</h1>`
-        : `<h1 class="leading-none"><button type="button" onclick="go('#/')" class="wordmark text-[28px] sm:text-[32px] min-h-[2.75rem] inline-flex items-center" aria-label="Beranda Sinau">sinau</button></h1><p class="mt-0.5 text-xs text-slate-600 truncate">${esc(['rangkuman', APP.semester, programLine()].filter(Boolean).join(' • '))}</p>`}
+        : `<h1 class="leading-none"><button type="button" onclick="go('#/')" class="wordmark text-[28px] sm:text-[32px] min-h-[2.75rem] inline-flex items-center" aria-label="Beranda Sinau">sinau</button></h1><p class="mt-0.5 text-xs text-slate-600 truncate">${esc(['rangkuman', activeSemester(), programLine()].filter(Boolean).join(' • '))}</p>`}
       </div>
       ${m ? `<div class="lg:hidden shrink-0 h-11 px-2.5 rounded-xl bg-indigo-50 text-indigo-700 flex flex-col items-center justify-center leading-none" title="Progres belajar"><span id="readinessPill" class="text-sm font-extrabold">0%</span><span class="text-[9px] font-bold uppercase tracking-wide">progres</span></div>` : ''}
       ${APP.standalone ? '' : `<button type="button" onclick="openSearch()" title="Cari cepat di semua pertemuan (tombol /)" aria-label="Cari cepat" class="shrink-0 min-w-[2.75rem] h-11 px-3 rounded-xl text-xs font-bold bg-[#ffe14d] text-ink hover:bg-[#ffd60a] flex items-center justify-center gap-1.5">${svg('search', 'w-4 h-4')}<span class="hidden sm:inline">Cari</span></button>`}
@@ -1312,7 +1345,7 @@ function route(forced) {
     if (!S.prog.visited.has(tab)) { S.prog.visited.add(tab); saveProgress(); }
     PROGRESS.setLast(routeFor(c, m, tab));
     document.title = `${c.nama} ${noLbl(c, m)} · Sinau`;
-  } else { S.prog = null; document.title = c ? `${c.nama} · Sinau` : 'Sinau' + (APP.semester ? ' · ' + APP.semester : ''); }
+  } else { S.prog = null; const sem = activeSemester(); document.title = c ? `${c.nama} · Sinau` : 'Sinau' + (sem ? ' · ' + sem : ''); }
   renderHeader(); renderFooter(); renderNext();
   if (m) renderMeeting(changedMeeting); else renderHome(c);
   updateReadiness();
@@ -1383,8 +1416,14 @@ function renderHome(only) {
         <span class="shrink-0 self-start sm:self-auto px-4 py-2.5 rounded-xl bg-ink text-white text-sm font-bold">Lanjutkan →</span></button>`;
     }
   }
-  // Peta: semua matkul × nomor pertemuan (P1–P16, dibagi babak UTS | UAS), warna makin pekat = makin banyak aktivitas
-  const SEM = LIB.filter(c => !isJalur(c));
+  // Peta: semua matkul pada semester aktif × nomor pertemuan (P1–P16, dibagi babak UTS | UAS), warna makin pekat = makin banyak aktivitas
+  const sems = availableSemesters();
+  const curSem = activeSemester();
+  const SEM = LIB.filter(c => !isJalur(c) && courseSemester(c) === curSem);
+  const semBar = !only && sems.length > 1
+    ? `<div id="semSwitcher" class="inline-flex flex-wrap p-1 rounded-xl bg-[#ecebe4] text-xs font-bold gap-0.5" role="group" aria-label="Pilih semester">${sems.map(sem =>
+        `<button type="button" data-sem="${esc(sem)}" aria-pressed="${sem === curSem}" onclick="setSemester('${esc(sem).replace(/'/g, "\\'")}')" class="peta-tab">${esc(sem)}</button>`).join('')}</div>`
+    : '';
   const showPeta = !only && SEM.length > 1;
   let peta = '';
   if (showPeta) {
@@ -1409,7 +1448,7 @@ function renderHome(only) {
       ${uasN.length ? `<div class="inline-flex p-1 rounded-xl bg-[#ecebe4] text-xs font-bold" role="group" aria-label="Pilih babak">${BABAK.map(b => `<button type="button" data-b="${b.id}" aria-pressed="${b.id === nowBabak}" onclick="petaBabak('${b.id}')" class="peta-tab">${b.id === 'uts' ? 'UTS · P1–P8' : 'UAS · P9–P16'}</button>`).join('')}</div>` : ''}
       ${strip(utsN, 'uts')}${uasN.length ? strip(uasN, 'uas') : ''}</div>`;
     peta = `<section class="space-y-2" aria-label="Peta belajar">
-      <div class="flex flex-wrap items-end justify-between gap-2"><h2 class="text-xl font-extrabold text-ink">Peta belajar</h2><span class="text-xs text-slate-500">– Materi belum tersedia</span>
+      <div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-3"><h2 class="text-xl font-extrabold text-ink">Peta belajar</h2>${semBar}</div><span class="text-xs text-slate-500">– Materi belum tersedia</span>
 </div>
       ${petaMobile}
       <div class="hidden sm:block overflow-x-auto"><table class="peta w-full ${uasN.length ? 'min-w-[880px]' : 'min-w-[600px]'}">
@@ -1418,6 +1457,8 @@ function renderHome(only) {
           <tr><th class="w-[7rem] sm:w-[9.5rem]"></th>${cols(null, (c, n) => `<th class="text-[11px] font-bold text-slate-500 font-display">P${esc(n)}</th>`).replace('<td class="peta-sep" aria-hidden="true"></td>', '<th></th>')}</tr></thead>
         <tbody>${SEM.map(c => `<tr><th scope="row" class="sticky left-0 z-10 bg-paper pr-2 text-left"><button onclick="go('#/c/${encodeURIComponent(c.id)}')" class="text-left text-xs sm:text-[13px] font-display font-bold text-ink leading-tight hover:underline">${esc(shortName(c))}</button></th>${cols(c, cell)}</tr>`).join('')}</tbody>
       </table></div></section>`;
+  } else if (semBar) {
+    peta = `<div class="flex flex-wrap items-center justify-between gap-2">${semBar}</div>`;
   }
   const avgOf = (c, ms) => Math.round(ms.reduce((a, m) => a + storedReadiness(c, m), 0) / Math.max(1, ms.length));
   const courseSummary = c => {
@@ -1442,7 +1483,8 @@ function renderHome(only) {
         <div class="border-t border-slate-200">${ol.replace('rounded-2xl border border-slate-200 ', '')}</div></details>`;
     }).join('');
   };
-  const lists = (showPeta ? list.filter(isJalur) : list).map(c => `<section class="space-y-3" id="mk-${esc(c.id)}">
+  const homeList = only ? [only] : (showPeta ? list.filter(isJalur) : [...SEM, ...list.filter(isJalur)]);
+  const lists = homeList.map(c => `<section class="space-y-3" id="mk-${esc(c.id)}">
       <div class="flex flex-wrap items-end justify-between gap-2"><div>
         <h2 class="text-2xl font-extrabold text-ink"><span class="stabilo" style="--hl:${courseHL(c)}">${esc(c.nama)}</span></h2>
         ${c.dosen ? `<p class="text-xs text-slate-500 mt-1">Dosen: ${esc(c.dosen)}</p>` : ''}${c.ket ? `<p class="text-sm text-slate-600 mt-1 max-w-2xl">${esc(c.ket)}</p>` : ''}</div>
@@ -2117,7 +2159,7 @@ async function buildStandalone(src, courses) {
   return '<!DOCTYPE html>\n' + doc.outerHTML;
 }
 async function downloadApp(scope) {
-  let courses = LIB, name = 'Aplikasi_Belajar_' + (APP.semester ? APP.semester.replace(/\s+/g, '_') : 'Interaktif') + '.html';
+  let courses = LIB, curSem = activeSemester(), name = 'Aplikasi_Belajar_' + (curSem ? curSem.replace(/\s+/g, '_') : 'Interaktif') + '.html';
   if (scope === 'meeting' && S.meeting) {
     courses = [Object.assign({}, S.course, { meetings: [S.meeting] })];
     name = `Belajar_Interaktif_${S.meeting.ujian}_${S.course.nama}_Pertemuan_${S.meeting.nomor}.html`.replace(/[^\w.-]+/g, '_');

@@ -259,6 +259,7 @@ const Meeting = z.looseObject({
 const Course = z.looseObject({
   id: z.string().regex(/^[a-z0-9-]+$/, 'id hanya huruf kecil, angka, dan "-"'),
   nama: str,
+  semester: str.optional(),
   meetings: z.array(Meeting).min(1, 'belum ada pertemuan')
 }).superRefine((c, ctx) => {
   const seen = new Set();
