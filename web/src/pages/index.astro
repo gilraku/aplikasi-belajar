@@ -5,8 +5,8 @@ import { engine } from '../lib/engine.mjs';
 
 const enc = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c');
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const { hash } = await engine();
-const config = { semester, base, v: dataVersion };
+const { hash, manifest } = await engine();
+const config = { semester, base, v: dataVersion, chunks: manifest };
 ---
 <Base title={semester ? `Sinau · ${semester}` : 'Sinau'}>
   <a href="#appMain" class="skip-link">Lewati ke isi utama</a>
