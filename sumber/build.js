@@ -16,7 +16,7 @@ const lib=[BD, {
   meetings: [spread(require('./data_pwd_p1.js'),5), spread(require('./data_pwd_p2.js'),8), spread(require('./data_pwd_p3.js'),1), spread(require('./data_pwd_p4.js'),4), spread(require('./data_pwd_p5.js'),7), spread(require('./data_pwd_p6.js'),0), spread(require('./data_pwd_p7.js'),3), spread(require('./data_pwd_p8.js'),6), ...[[9,2],[10,5],[11,8],[12,1],[13,4]].map(([n,sd])=>spread(require('./data_pwd_p'+n+'.js'),sd))]
 }, {
   id: 'dasar-sistem-informasi', nama: 'Dasar-dasar Sistem Informasi', prodi: 'PJJ Sistem Informasi', kampus: 'Universitas Siber Muhammadiyah', dosen: 'Khairina Eka Setyaputri',
-  meetings: [spread(require('./data_dsi_p1.js'),2), spread(require('./data_dsi_p2.js'),5), spread(require('./data_dsi_p3.js'),8), spread(require('./data_dsi_p4.js'),1), spread(require('./data_dsi_p5.js'),4), spread(require('./data_dsi_p6.js'),7), spread(require('./data_dsi_p7.js'),0), spread(require('./data_dsi_p8.js'),3)]
+  meetings: [spread(require('./data_dsi_p1.js'),2), spread(require('./data_dsi_p2.js'),5), spread(require('./data_dsi_p3.js'),8), spread(require('./data_dsi_p4.js'),1), spread(require('./data_dsi_p5.js'),4), spread(require('./data_dsi_p6.js'),7), spread(require('./data_dsi_p7.js'),0), spread(require('./data_dsi_p8.js'),3), ...[[9,6],[10,9],[11,2],[12,5],[13,8],[14,1],[15,4]].map(([n,sd])=>spread(require('./data_dsi_p'+n+'.js'),sd))]
 }, {
   id: 'algoritma-pemrograman', nama: 'Algoritma dan Pemrograman', prodi: 'PJJ Sistem Informasi', kampus: 'Universitas Siber Muhammadiyah', dosen: 'Muhamad Rosidin, M.Kom.',
   meetings: [[1,4],[2,7],[3,0],[4,3],[5,6],[6,9],[7,2],[8,5]].map(([n,sd])=>spread(require('./data_alp_p'+n+'.js'),sd))
@@ -40,6 +40,8 @@ MAT['pemrograman-web-dinamis']=Object.assign({},MAT['pemrograman-web-dinamis'],r
 MAT['algoritma-pemrograman']=Object.assign({},MAT['algoritma-pemrograman'],require('./materi_alp_uas_a.js'),require('./materi_alp_uas_b.js'));
 // BD P9–P14 (menuju UAS) juga di berkas materi terpisah
 MAT['sif002-basis-data']=Object.assign({},MAT['sif002-basis-data'],require('./materi_bd_uas.js'));
+// DSI P9–P15 (menuju UAS) juga di berkas materi terpisah
+MAT['dasar-sistem-informasi']=Object.assign({},MAT['dasar-sistem-informasi'],require('./materi_dsi_uas.js'));
 Object.entries(MAT).forEach(([cid,mm])=>{const c=lib.find(x=>x.id===cid);Object.entries(mm).forEach(([mid,blocks])=>{const m=c.meetings.find(x=>x.id===mid);if(!m)throw new Error('materi '+cid+'/'+mid);m.materi=blocks;});});
 // ➕ Materi tambahan di luar modul
 const T=require('./tambahan.js');

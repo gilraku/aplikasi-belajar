@@ -296,6 +296,41 @@ module.exports = {
     R('Sistem informasi', 'https://id.wikipedia.org/wiki/Sistem_informasi', WIKI_ID, 'ID', 'Ulasan cepat.'),
     R('DIKW pyramid', 'https://en.wikipedia.org/wiki/DIKW_pyramid', WIKI_EN, 'EN', 'Ulang data–informasi–pengetahuan.'),
   ],
+  'dasar-sistem-informasi/p9': [
+    R('ARPANET', 'https://en.wikipedia.org/wiki/ARPANET', WIKI_EN, 'EN', 'Sejarah jaringan awal cikal bakal internet.', 'Sejarah Perkembangan Internet'),
+    R('World Wide Web', 'https://id.wikipedia.org/wiki/Waring_Wera_Wanua', WIKI_ID, 'ID', 'Sejarah dan cara kerja World Wide Web.', 'World Wide Web'),
+    R('Intranet', 'https://id.wikipedia.org/wiki/Intranet', WIKI_ID, 'ID', 'Pengertian intranet dan perbedaannya dengan internet.', 'Intranet dan Extranet'),
+    R('Extranet', 'https://en.wikipedia.org/wiki/Extranet', WIKI_EN, 'EN', 'Konsep extranet, VPN, dan keamanan jaringan.', 'Intranet dan Extranet'),
+  ],
+  'dasar-sistem-informasi/p10': [
+    R('Perdagangan elektronik (E-Commerce)', 'https://id.wikipedia.org/wiki/Perdagangan_elektronik', WIKI_ID, 'ID', 'Pengertian, sejarah, dan klasifikasi perdagangan elektronik.', 'Sejarah dan Pengertian E-Commerce'),
+    R('Electronic business', 'https://en.wikipedia.org/wiki/Electronic_business', WIKI_EN, 'EN', 'Cakupan E-Business dibanding E-Commerce.', 'Sejarah dan Pengertian E-Commerce'),
+    R('Beynon-Davies, P. (2002), Information Systems: An Introduction to Informatics in Organisations (Palgrave Macmillan)', null, 'Buku', 'EN', 'Referensi utama modul BAB 8–14.', 'Apa Itu Business Information System'),
+  ],
+  'dasar-sistem-informasi/p11': [
+    R('Systems development life cycle (SDLC)', 'https://en.wikipedia.org/wiki/Systems_development_life_cycle', WIKI_EN, 'EN', 'Tahapan pengembangan sistem informasi.', 'Pengembangan Sistem sebagai Proses Sosio-Teknis'),
+    R('Rapid application development', 'https://en.wikipedia.org/wiki/Rapid_application_development', WIKI_EN, 'EN', 'Metode pengembangan iteratif berbasis prototyping.', 'Tiga Metode Pengembangan Umum'),
+    R('Unified Modeling Language (UML)', 'https://en.wikipedia.org/wiki/Unified_Modeling_Language', WIKI_EN, 'EN', 'Notasi pemodelan berorientasi objek.', 'Tiga Metode Pengembangan Umum'),
+  ],
+  'dasar-sistem-informasi/p12': [
+    R('Feasibility study', 'https://en.wikipedia.org/wiki/Feasibility_study', WIKI_EN, 'EN', 'Studi kelayakan proyek dan sistem.', 'System Conception / System Planning'),
+    R('Requirements analysis', 'https://en.wikipedia.org/wiki/Requirements_analysis', WIKI_EN, 'EN', 'Elisitasi, spesifikasi, dan jenis kebutuhan sistem.', 'Konsep dan Kegiatan Utama System Analysis'),
+    R('Non-functional requirement', 'https://en.wikipedia.org/wiki/Non-functional_requirement', WIKI_EN, 'EN', 'Beda kebutuhan fungsional dan non-fungsional.', 'Konsep dan Kegiatan Utama System Analysis'),
+  ],
+  'dasar-sistem-informasi/p13': [
+    R('ETHICS (socio-technical design)', 'https://en.wikipedia.org/wiki/Sociotechnical_system', WIKI_EN, 'EN', 'Pendekatan desain sosio-teknis yang menyeimbangkan manusia dan teknologi.', 'Socio-technical Design'),
+    R('Software testing', 'https://en.wikipedia.org/wiki/Software_testing', WIKI_EN, 'EN', 'Unit, integration, system, stress, dan acceptance testing.', 'Tiga Kegiatan Utama dan Tools'),
+    R('O\'Brien, J. A. & Marakas, G. M. (2005), Introduction to Information Systems (McGraw-Hill/Irwin)', null, 'Buku', 'EN', 'Referensi utama modul.', 'System Design dan Perubahan Pola Kerja'),
+  ],
+  'dasar-sistem-informasi/p14': [
+    R('Software maintenance', 'https://en.wikipedia.org/wiki/Software_maintenance', WIKI_EN, 'EN', 'Empat tipe pemeliharaan: corrective, adaptive, perfective, preventive.', 'Empat Tipe Maintenance Activity'),
+    R('Configuration management', 'https://en.wikipedia.org/wiki/Configuration_management', WIKI_EN, 'EN', 'Pengelolaan perubahan konfigurasi sistem TI.', 'Proses dan Strategi System Maintenance'),
+  ],
+  'dasar-sistem-informasi/p15': [
+    R('Manajemen pengetahuan (Knowledge Management)', 'https://id.wikipedia.org/wiki/Manajemen_pengetahuan', WIKI_ID, 'ID', 'Konsep knowledge management, explicit, dan tacit knowledge.', 'Konsep dan Siklus Knowledge Management'),
+    R('Tacit knowledge', 'https://en.wikipedia.org/wiki/Tacit_knowledge', WIKI_EN, 'EN', 'Beda tacit dan explicit knowledge.', 'Explicit vs Tacit Knowledge'),
+    R('Learning organization', 'https://en.wikipedia.org/wiki/Learning_organization', WIKI_EN, 'EN', 'Konsep Learning Organization dan The Fifth Discipline (Peter Senge).', 'Learning Organization dan Lima Disiplin Peter Senge'),
+  ],
 
   // ===================== ALGORITMA DAN PEMROGRAMAN (C++) =====================
   'algoritma-pemrograman/p1': [
