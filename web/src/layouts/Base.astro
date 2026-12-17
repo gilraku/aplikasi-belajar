@@ -10,7 +10,18 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
-<meta name="theme-color" content="#fbfbf8">
+<meta name="theme-color" content="#fbfbf8" id="themeColorMeta">
+<script is:inline>
+  (function () {
+    try {
+      if (localStorage.getItem('sinau:theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+        var m = document.getElementById('themeColorMeta');
+        if (m) m.setAttribute('content', '#13191f');
+      }
+    } catch (e) {}
+  })();
+</script>
 <link rel="manifest" href={`${base}manifest.webmanifest`}>
 <link rel="icon" href={`${base}icons/icon.svg`} type="image/svg+xml">
 <link rel="apple-touch-icon" href={`${base}icons/apple-touch-icon.png`}>

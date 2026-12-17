@@ -153,7 +153,7 @@ function rich(s) {
 }
 
 function showToast(message, type = 'info') {
-  const bg = type === 'success' ? 'bg-emerald-600' : type === 'warning' ? 'bg-amber-600' : type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+  const bg = type === 'success' ? 'bg-emerald-700' : type === 'warning' ? 'bg-amber-700' : type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
   const t = document.createElement('div');
   t.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-semibold pointer-events-auto transition-all duration-300`;
   t.textContent = message;
@@ -185,8 +185,8 @@ function downloadFile(name, content, type) {
 const TONES = {
   indigo: { soft: 'bg-indigo-50 border-indigo-200 text-indigo-950', solid: 'bg-indigo-600 text-white border-indigo-600', badge: 'bg-indigo-100 text-indigo-800', text: 'text-indigo-700' },
   rose: { soft: 'bg-rose-50 border-rose-200 text-rose-950', solid: 'bg-rose-600 text-white border-rose-600', badge: 'bg-rose-100 text-rose-800', text: 'text-rose-700' },
-  emerald: { soft: 'bg-emerald-50 border-emerald-200 text-emerald-950', solid: 'bg-emerald-600 text-white border-emerald-600', badge: 'bg-emerald-100 text-emerald-800', text: 'text-emerald-700' },
-  amber: { soft: 'bg-amber-50 border-amber-200 text-amber-950', solid: 'bg-amber-500 text-white border-amber-500', badge: 'bg-amber-100 text-amber-800', text: 'text-amber-700' },
+  emerald: { soft: 'bg-emerald-50 border-emerald-200 text-emerald-950', solid: 'bg-emerald-700 text-white border-emerald-700', badge: 'bg-emerald-100 text-emerald-800', text: 'text-emerald-700' },
+  amber: { soft: 'bg-amber-50 border-amber-200 text-amber-950', solid: 'bg-amber-700 text-white border-amber-700', badge: 'bg-amber-100 text-amber-800', text: 'text-amber-700' },
   sky: { soft: 'bg-sky-50 border-sky-200 text-sky-950', solid: 'bg-sky-600 text-white border-sky-600', badge: 'bg-sky-100 text-sky-800', text: 'text-sky-700' },
   violet: { soft: 'bg-violet-50 border-violet-200 text-violet-950', solid: 'bg-violet-600 text-white border-violet-600', badge: 'bg-violet-100 text-violet-800', text: 'text-violet-700' },
   slate: { soft: 'bg-slate-50 border-slate-200 text-slate-800', solid: 'bg-slate-900 text-white border-slate-900', badge: 'bg-slate-200 text-slate-700', text: 'text-slate-700' }
@@ -416,7 +416,7 @@ function storedReadiness(c, m) {
 // ---------- State aplikasi ----------
 const S = { course: null, meeting: null, tab: 'cheatsheet', prog: null, fcFilter: 'all', interactiveTotal: 0 };
 const TAB_DEFS = [
-  { id: 'materi', name: m => '📖 Materi Lengkap', short: m => '📖 Materi' },
+  { id: 'materi', name: m => 'Materi Lengkap', short: m => 'Materi' },
   { id: 'cheatsheet', name: m => 'Visual Cheat Sheet', short: m => 'Cheat Sheet' },
   { id: 'simulator', name: m => 'Simulator & Studi Kasus', short: m => 'Simulator' },
   { id: 'flashcard', name: m => `Flashcard 3D (${fcCount(m)})`, short: m => `Flashcard (${fcCount(m)})` },
@@ -869,10 +869,10 @@ ${cpp ? `<p class="text-xs text-slate-500">💡 C++ tidak bisa dijalankan di apl
             const bi = bugAt(r, c);
             if (bi < 0) return `<td class="p-3 border-r border-slate-100 rich">${rich(cell)}</td>`;
             const fx = s.fixed[bi];
-            return fx ? `<td class="p-3 border-r border-slate-100 bg-emerald-50 text-emerald-900 font-bold"><div class="flex items-center justify-between gap-2"><span class="rich">${rich(bugs[bi].fixed)}</span><span class="px-2 py-0.5 text-[10px] bg-emerald-600 text-white rounded-full shrink-0">✓ Diperbaiki</span></div></td>`
+            return fx ? `<td class="p-3 border-r border-slate-100 bg-emerald-50 text-emerald-900 font-bold"><div class="flex items-center justify-between gap-2"><span class="rich">${rich(bugs[bi].fixed)}</span><span class="px-2 py-0.5 text-[10px] bg-emerald-700 text-white rounded-full shrink-0">✓ Diperbaiki</span></div></td>`
               : `<td ${act(n, 'fix', bi)} class="p-3 border-r border-slate-100 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer highlight-pulse"><div class="flex items-center justify-between gap-2"><span class="rich">${rich(cell)}</span><span class="px-2 py-0.5 text-[10px] bg-rose-600 text-white rounded-full shrink-0">Klik Perbaiki!</span></div></td>`;
           }).join('')}</tr>`).join('')}</tbody></table></div>
-        <div class="mt-4 p-3.5 rounded-xl text-sm ${s.last != null ? 'bg-emerald-50 border border-emerald-200 text-emerald-950' : 'bg-slate-50 border border-slate-200 text-slate-600'} rich">${s.last != null ? rich(bugs[s.last].explain) : '👆 <strong>Instruksi:</strong> Klik sel berwarna merah pada tabel untuk menganalisis aturan yang dilanggar dan memperbaikinya.'}</div>`;
+        <div class="mt-4 p-3.5 rounded-xl text-sm ${s.last != null ? 'bg-emerald-50 border border-emerald-200 text-emerald-950' : 'bg-slate-50 border border-slate-200 text-slate-600'} rich">${s.last != null ? rich(bugs[s.last].explain) : '<strong>Instruksi:</strong> Klik sel berwarna merah pada tabel untuk menganalisis aturan yang dilanggar dan memperbaikinya.'}</div>`;
     },
     on: {
       fix(d, s, arg) { s.fixed[arg] = true; s.last = +arg; if (Object.keys(s.fixed).length === (d.bugs || []).length) showToast('Luar biasa! Semua kesalahan berhasil diperbaiki!', 'success'); },
@@ -986,25 +986,29 @@ ${cpp ? `<p class="text-xs text-slate-500">💡 C++ tidak bisa dijalankan di apl
     init: () => ({ values: {}, result: {} }),
     render: (d, s, n) => {
       const rows = d.rows || [];
-      const field = (f, r, fi) => {
+      const nFields = Math.max(0, ...rows.map(r => (r.fields || []).length));
+      const nCells = Math.max(0, ...rows.map(r => (r.cells || []).length));
+      const heads = (d.headers || []).slice();
+      while (heads.length < nCells + nFields) heads.push('');
+      const plainTxt = s => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      const field = (f, r, fi, row) => {
         const key = r + ':' + fi; const v = s.values[key] != null ? s.values[key] : '';
+        const colLbl = plainTxt(heads[nCells + fi]) || 'Jawaban';
+        const rowLbl = plainTxt((row.cells || [])[0] || `Baris ${r + 1}`).slice(0, 60);
+        const aria = esc(`${colLbl}: ${rowLbl}`);
         if (Array.isArray(f.options)) {
           const opts = f.options.map(o => typeof o === 'object' && o ? o : { value: String(o), label: String(o) });
           const ph = f.noPlaceholder ? '' : `<option value="">${esc(f.placeholder || '-- Pilih --')}</option>`;
           const cur = v === '' && f.noPlaceholder ? String(opts[0] ? opts[0].value : '') : v;
           if (v === '' && f.noPlaceholder) s.values[key] = cur;
-          return `<select data-field="${n}" data-key="${key}" class="w-full min-w-[9rem] p-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-indigo-400 outline-none">${ph}${opts.map(o => `<option value="${esc(o.value)}" ${String(o.value) === String(cur) ? 'selected' : ''}>${esc(o.label != null ? o.label : o.value)}</option>`).join('')}</select>`;
+          return `<select data-field="${n}" data-key="${key}" aria-label="${aria}" class="w-full min-w-[9rem] min-h-[2.75rem] sm:min-h-0 p-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-semibold">${ph}${opts.map(o => `<option value="${esc(o.value)}" ${String(o.value) === String(cur) ? 'selected' : ''}>${esc(o.label != null ? o.label : o.value)}</option>`).join('')}</select>`;
         }
-        return `<input data-field="${n}" data-key="${key}" value="${esc(v)}" placeholder="${esc(f.placeholder || 'Jawabanmu')}" class="w-full min-w-[8rem] p-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-indigo-400 outline-none">`;
+        return `<input data-field="${n}" data-key="${key}" aria-label="${aria}" value="${esc(v)}" placeholder="${esc(f.placeholder || 'Jawabanmu')}" class="w-full min-w-[8rem] min-h-[2.75rem] sm:min-h-0 p-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-semibold">`;
       };
-      const nFields = Math.max(0, ...rows.map(r => (r.fields || []).length));
-      const nCells = Math.max(0, ...rows.map(r => (r.cells || []).length));
-      const heads = (d.headers || []).slice();
-      while (heads.length < nCells + nFields) heads.push('');
       const correct = Object.values(s.result).filter(x => x.ok).length;
       return `<div class="flex flex-wrap gap-2 mb-4">
-          <button ${act(n, 'fill')} class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">Isi Jawaban Ideal</button>
-          <button ${act(n, 'check')} class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">Periksa Jawaban Saya</button>
+          <button type="button" ${act(n, 'fill')} class="min-h-[2.75rem] sm:min-h-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">Isi Jawaban Ideal</button>
+          <button type="button" ${act(n, 'check')} class="min-h-[2.75rem] sm:min-h-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">Periksa Jawaban Saya</button>
           ${Object.keys(s.result).length ? `<span class="px-3 py-2 rounded-xl text-xs font-bold ${correct === rows.length ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">Benar ${correct} / ${rows.length}</span>` : ''}
         </div>
         ${d.preview ? `<div class="mb-4 p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed max-w-xl">${esc(d.preview)}</div>` : ''}
@@ -1012,8 +1016,8 @@ ${cpp ? `<p class="text-xs text-slate-500">💡 C++ tidak bisa dijalankan di apl
           <thead><tr class="bg-slate-800 text-white text-xs sm:text-sm">${heads.map(h => `<th class="p-3 font-bold rich">${rich(h)}</th>`).join('')}<th class="p-3 font-bold">Status</th></tr></thead>
           <tbody class="divide-y divide-slate-200">${rows.map((row, r) => { const res = s.result[r];
             return `<tr>${(row.cells || []).map(c => `<td class="p-3 text-xs sm:text-sm rich">${rich(c)}</td>`).join('')}${Array.from({ length: nCells - (row.cells || []).length }, () => '<td></td>').join('')}
-              ${(row.fields || []).map((f, fi) => `<td class="p-2">${field(f, r, fi)}</td>`).join('')}${Array.from({ length: nFields - (row.fields || []).length }, () => '<td></td>').join('')}
-              <td class="p-3 text-xs font-bold min-w-[10rem] ${res ? (res.ok ? 'text-emerald-700 bg-emerald-50' : 'text-rose-700 bg-rose-50') : 'text-slate-400'} rich">${res ? rich(res.msg) : 'Belum diperiksa'}</td></tr>`; }).join('')}</tbody>
+              ${(row.fields || []).map((f, fi) => `<td class="p-2">${field(f, r, fi, row)}</td>`).join('')}${Array.from({ length: nFields - (row.fields || []).length }, () => '<td></td>').join('')}
+              <td class="p-3 text-xs font-bold min-w-[10rem] ${res ? (res.ok ? 'text-emerald-700 bg-emerald-50' : 'text-rose-700 bg-rose-50') : 'text-slate-600'} rich">${res ? rich(res.msg) : 'Belum diperiksa'}</td></tr>`; }).join('')}</tbody>
         </table></div>
         ${d.footer ? `<div class="mt-3 text-xs sm:text-sm p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 rich">${rich(d.footer)}</div>` : ''}`;
     },
@@ -1074,9 +1078,18 @@ const ICON = {
   plus: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>',
   x: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>',
   chart: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>',
-  home: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>'
+  home: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>',
+  moon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>',
+  sun: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05L5.636 5.636m12.728 0l-1.414 1.414M7.05 16.95l-1.414 1.414M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>'
 };
-const svg = (k, cls = 'w-5 h-5') => `<svg class="${cls}" fill="none" stroke="currentColor" viewBox="0 0 24 24">${ICON[k]}</svg>`;
+const isDark = () => document.documentElement.classList.contains('dark');
+function toggleTheme() {
+  const dark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('sinau:theme', dark ? 'dark' : 'light'); } catch (e) {}
+  const meta = $('themeColorMeta'); if (meta) meta.setAttribute('content', dark ? '#13191f' : '#fbfbf8');
+  renderHeader();
+}
+const svg = (k, cls = 'w-5 h-5') => `<svg aria-hidden="true" class="${cls}" fill="none" stroke="currentColor" viewBox="0 0 24 24">${ICON[k]}</svg>`;
 
 // Program studi & kampus yang sama untuk semua mata kuliah ditampilkan sekali di header
 function programLine() {
@@ -1088,13 +1101,13 @@ function programLine() {
 function courseItems() {
   return LIB.map(x => { const pct = Math.round(x.meetings.reduce((a, m) => a + storedReadiness(x, m), 0) / Math.max(1, x.meetings.length));
     return { value: x.id, label: x.nama, swatch: courseHL(x),
-      html: `<span class="dd-sw" style="background:${courseHL(x)}"></span><span class="min-w-0 flex-1"><span class="block font-bold text-ink truncate">${esc(x.nama)}</span><span class="block text-[11px] text-slate-500">${x.meetings.length} ${unitW(x).toLowerCase()}${x.dosen ? ' • ' + esc(x.dosen.split(',')[0]) : ''}</span></span><span class="dd-pct ${pct ? '' : 'text-slate-400'}">${pct ? pct + '%' : 'belum'}</span>` }; });
+      html: `<span class="dd-sw" style="background:${courseHL(x)}"></span><span class="min-w-0 flex-1"><span class="block font-bold text-ink truncate">${esc(x.nama)}</span><span class="block text-[11px] text-slate-600">${x.meetings.length} ${unitW(x).toLowerCase()}${x.dosen ? ' • ' + esc(x.dosen.split(',')[0]) : ''}</span></span><span class="dd-pct ${pct ? '' : 'text-slate-600'}">${pct ? pct + '%' : 'belum'}</span>` }; });
 }
 function meetingItems(c) {
   const multi = isJalur(c) || new Set(c.meetings.map(m => babakOf(m.nomor))).size > 1;
   return c.meetings.map(x => { const pct = storedReadiness(c, x), mk = isJalur(c) ? '' : examMark(x);
     return { value: x.id, label: `${noLbl(c, x)} · ${x.judul}`, group: !multi ? '' : isJalur(c) ? (x.bab || '') : (BABAK.find(b => b.id === babakOf(x.nomor)) || {}).label,
-      html: `<span class="dd-p"><span class="stabilo" style="--hl:${courseHL(c)}">${esc(noLbl(c, x))}</span></span><span class="min-w-0 flex-1 font-semibold text-ink leading-snug">${esc(x.judul)}</span>${mk ? `<span class="dd-mark">${esc(mk)}</span>` : ''}<span class="dd-pct ${pct ? '' : 'text-slate-400'}">${pct ? pct + '%' : ''}</span>` }; });
+      html: `<span class="dd-p"><span class="stabilo" style="--hl:${courseHL(c)}">${esc(noLbl(c, x))}</span></span><span class="min-w-0 flex-1 font-semibold text-ink leading-snug">${esc(x.judul)}</span>${mk ? `<span class="dd-mark">${esc(mk)}</span>` : ''}<span class="dd-pct ${pct ? '' : 'text-slate-600'}">${pct ? pct + '%' : ''}</span>` }; });
 }
 const DD = {};
 function ddHtml(id, placeholder, items, selected, cls) {
@@ -1144,27 +1157,28 @@ document.addEventListener('click', e => { document.querySelectorAll('.dd').forEa
 function renderHeader() {
   const c = S.course, m = S.meeting;
   const tabs = m ? availableTabs(m) : [];
-  $('appHeader').innerHTML = `<div class="max-w-6xl mx-auto px-4 py-2.5 space-y-2.5">
-    <div class="flex items-center gap-2.5 min-w-0">
-      ${m ? `<button onclick="go('#/')" title="Beranda Sinau" aria-label="Beranda" class="w-10 h-10 shrink-0 rounded-xl bg-[#ffe14d] text-ink font-display font-extrabold text-xl leading-none flex items-center justify-center hover:bg-[#ffd60a]">s</button>` : ''}
+  $('appHeader').innerHTML = `<div class="max-w-6xl mx-auto px-4 py-2 sm:py-2.5 space-y-2 sm:space-y-2.5">
+    <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+      ${m ? `<button type="button" onclick="go('#/')" title="Beranda Sinau" aria-label="Beranda" class="w-11 h-11 shrink-0 rounded-xl bg-[#ffe14d] text-ink font-display font-extrabold text-xl leading-none flex items-center justify-center hover:bg-[#ffd60a]">s</button>` : ''}
       <div class="min-w-0 flex-1">
         ${m ? `<div class="text-[11px] font-bold text-indigo-700 truncate">${esc((c.kode ? c.kode + ' • ' : '') + c.nama)} • ${unitW(c)} ${esc(m.nomor)}</div>
           <h1 class="text-[15px] sm:text-lg font-extrabold text-slate-900 leading-snug line-clamp-2" title="${esc(m.judul)}">${esc(m.judul)}</h1>`
-        : `<h1 class="leading-none"><button onclick="go('#/')" class="wordmark text-[28px] sm:text-[32px]" aria-label="Beranda Sinau">sinau</button></h1><p class="mt-1.5 text-xs text-slate-500 truncate">${esc(['rangkuman', APP.semester, programLine()].filter(Boolean).join(' • '))}</p>`}
+        : `<h1 class="leading-none"><button type="button" onclick="go('#/')" class="wordmark text-[28px] sm:text-[32px] min-h-[2.75rem] inline-flex items-center" aria-label="Beranda Sinau">sinau</button></h1><p class="mt-0.5 text-xs text-slate-600 truncate">${esc(['rangkuman', APP.semester, programLine()].filter(Boolean).join(' • '))}</p>`}
       </div>
-      ${m ? `<div class="md:hidden shrink-0 h-10 px-2 rounded-xl bg-indigo-50 text-indigo-700 flex flex-col items-center justify-center leading-none" title="Progres belajar"><span id="readinessPill" class="text-sm font-extrabold">0%</span><span class="text-[9px] font-bold uppercase tracking-wide">progres</span></div>` : ''}
-      ${APP.standalone ? '' : `<button onclick="openSearch()" title="Cari cepat di semua pertemuan (tombol /)" aria-label="Cari cepat" class="shrink-0 h-10 px-3 rounded-xl text-xs font-bold bg-[#ffe14d] text-ink hover:bg-[#ffd60a] flex items-center gap-1.5">${svg('search', 'w-4 h-4')}<span class="hidden sm:inline">Cari</span></button>`}
-      <button onclick="openProgressModal()" title="Progres belajarku (simpan / pindah perangkat)" aria-label="Progres belajarku" class="shrink-0 h-10 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">${svg('chart', 'w-4 h-4')}<span class="hidden sm:inline">Progresku</span></button>
-      <button onclick="openShareModal()" title="Bagikan / Unduh" aria-label="Bagikan / Unduh" class="shrink-0 h-10 px-3 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 flex items-center gap-1.5">${svg('share', 'w-4 h-4')}<span class="hidden sm:inline">Bagikan / Unduh</span></button>
+      ${m ? `<div class="lg:hidden shrink-0 h-11 px-2.5 rounded-xl bg-indigo-50 text-indigo-700 flex flex-col items-center justify-center leading-none" title="Progres belajar"><span id="readinessPill" class="text-sm font-extrabold">0%</span><span class="text-[9px] font-bold uppercase tracking-wide">progres</span></div>` : ''}
+      ${APP.standalone ? '' : `<button type="button" onclick="openSearch()" title="Cari cepat di semua pertemuan (tombol /)" aria-label="Cari cepat" class="shrink-0 min-w-[2.75rem] h-11 px-3 rounded-xl text-xs font-bold bg-[#ffe14d] text-ink hover:bg-[#ffd60a] flex items-center justify-center gap-1.5">${svg('search', 'w-4 h-4')}<span class="hidden sm:inline">Cari</span></button>`}
+      <button type="button" onclick="toggleTheme()" title="${isDark() ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}" aria-label="${isDark() ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}" aria-pressed="${isDark()}" class="shrink-0 min-w-[2.75rem] h-11 px-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center">${svg(isDark() ? 'sun' : 'moon', 'w-4 h-4')}</button>
+      <button type="button" onclick="openProgressModal()" title="Progres belajarku (simpan / pindah perangkat)" aria-label="Progres belajarku" class="shrink-0 min-w-[2.75rem] h-11 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1.5">${svg('chart', 'w-4 h-4')}<span class="hidden sm:inline">Progresku</span></button>
+      <button type="button" onclick="openShareModal()" title="Bagikan / Unduh" aria-label="Bagikan / Unduh" class="shrink-0 min-w-[2.75rem] h-11 px-3 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 flex items-center justify-center gap-1.5">${svg('share', 'w-4 h-4')}<span class="hidden sm:inline">Bagikan / Unduh</span></button>
     </div>
-    <div class="hdr-collapse flex flex-wrap md:flex-nowrap items-center gap-2">
-      ${LIB.length ? ddHtml('selCourse', 'Pilih mata kuliah', courseItems(), c ? c.id : '', 'md:w-72') : ''}
-      ${c ? ddHtml('selMeeting', 'Pilih pertemuan', meetingItems(c), m ? m.id : '', 'md:w-[26rem]') : ''}
-      ${m ? `<div class="hidden md:block md:w-48 md:ml-auto"><div class="flex justify-between text-[11px] font-bold text-slate-500 mb-1"><span>Progres belajar</span><span id="readinessLabel" class="text-indigo-700">0%</span></div><div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div id="readinessBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500" style="width:0%"></div></div><p id="practiceScore" class="mt-1 text-[10px] text-slate-500"></p></div>` : ''}
+    <div class="hdr-collapse flex flex-wrap lg:flex-nowrap items-center gap-2">
+      ${LIB.length ? ddHtml('selCourse', 'Pilih mata kuliah', courseItems(), c ? c.id : '', 'w-full sm:w-auto sm:flex-1 lg:w-64 lg:flex-none') : ''}
+      ${c ? ddHtml('selMeeting', 'Pilih pertemuan', meetingItems(c), m ? m.id : '', 'w-full sm:w-auto sm:flex-1 lg:flex-1 lg:max-w-[26rem]') : ''}
+      ${m ? `<div class="hidden lg:block lg:w-44 lg:ml-auto shrink-0"><div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1"><span>Progres belajar</span><span id="readinessLabel" class="text-indigo-700">0%</span></div><div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div id="readinessBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500" style="width:0%"></div></div><p id="practiceScore" class="mt-1 text-[10px] text-slate-600"></p></div>` : ''}
     </div>
     ${tabs.length ? `<div class="relative -mx-4 sm:mx-0"><nav id="tabNav" class="flex gap-1.5 overflow-x-auto pb-0.5 px-4 sm:px-0 scroll-px-4" aria-label="Menu Utama">${tabs.map(t =>
-      `<button onclick="go('${routeFor(c, m, t.id)}')" ${S.tab === t.id ? 'aria-current="page"' : ''} class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${S.tab === t.id ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}"><span class="sm:hidden">${esc(t.short(m))}</span><span class="hidden sm:inline">${esc(t.label(m))}</span></button>`).join('')}</nav>
-      <div class="sm:hidden pointer-events-none absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-white"></div></div>` : ''}
+      `<button type="button" onclick="go('${routeFor(c, m, t.id)}')" ${S.tab === t.id ? 'aria-current="page"' : ''} class="shrink-0 min-h-[2.75rem] sm:min-h-[2.35rem] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${S.tab === t.id ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}"><span class="sm:hidden">${esc(t.short(m))}</span><span class="hidden sm:inline">${esc(t.label(m))}</span></button>`).join('')}</nav>
+      <div class="sm:hidden pointer-events-none absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-paper"></div></div>` : ''}
   </div>`;
   const nav = $('tabNav'), at = nav && nav.querySelector('[aria-current="page"]');
   if (at && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = at.offsetLeft - (nav.clientWidth - at.offsetWidth) / 2;
@@ -1181,11 +1195,11 @@ function renderNext() {
   const primary = nextTab
     ? `<button onclick="go('${routeFor(c, m, nextTab.id)}')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">Lanjut ke ${esc(nextTab.label(m))} →</button>`
     : nextM ? `<button onclick="go('${routeFor(c, nextM)}')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">${unitW(c)} berikutnya →</button>`
-    : `<span class="text-sm font-bold text-emerald-700">🎉 Ini ${unitW(c).toLowerCase()} terakhir ${esc(c.nama)}.</span>`;
+    : `<span class="text-sm font-bold text-emerald-700">Ini ${unitW(c).toLowerCase()} terakhir ${esc(c.nama)}.</span>`;
   box.innerHTML = `<nav aria-label="Navigasi pertemuan" class="mb-6 p-4 rounded-2xl border border-slate-200 bg-white shadow-sm flex flex-col sm:flex-row sm:items-center gap-3">
     <div class="flex-1 min-w-0 grid grid-cols-2 gap-2 text-xs">
-      ${prevM ? `<button onclick="go('${routeFor(c, prevM)}')" class="text-left p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 min-w-0"><span class="block text-[11px] font-bold text-slate-500">← Sebelumnya</span><span class="block font-bold text-slate-800 truncate">${short(prevM)}</span></button>` : '<span></span>'}
-      ${nextM ? `<button onclick="go('${routeFor(c, nextM)}')" class="text-right p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 min-w-0"><span class="block text-[11px] font-bold text-slate-500">Berikutnya →</span><span class="block font-bold text-slate-800 truncate">${short(nextM)}</span></button>` : '<span></span>'}
+      ${prevM ? `<button type="button" onclick="go('${routeFor(c, prevM)}')" class="text-left p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 min-w-0"><span class="block text-[11px] font-bold text-slate-600">← Sebelumnya</span><span class="block font-bold text-slate-800 truncate">${short(prevM)}</span></button>` : '<span></span>'}
+      ${nextM ? `<button type="button" onclick="go('${routeFor(c, nextM)}')" class="text-right p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 min-w-0"><span class="block text-[11px] font-bold text-slate-600">Berikutnya →</span><span class="block font-bold text-slate-800 truncate">${short(nextM)}</span></button>` : '<span></span>'}
     </div>
     <div class="shrink-0 flex justify-center">${primary}</div>
   </nav>`;
@@ -1279,7 +1293,7 @@ function route(forced) {
   else window.scrollTo({ top: 0, behavior: changedMeeting ? 'auto' : 'smooth' });
 }
 (function () { let compact = false; window.addEventListener('scroll', () => { const h = $('appHeader'); if (!h) return;
-  const want = innerWidth < 768 && (compact ? scrollY > 40 : scrollY > 160); if (want !== compact) { compact = want; h.classList.toggle('hdr-compact', compact); } }, { passive: true }); })();
+  const want = innerWidth < 768 && (compact ? scrollY > 24 : scrollY > 80); if (want !== compact) { compact = want; h.classList.toggle('hdr-compact', compact); } }, { passive: true }); })();
 const onHistory = () => { const h = location.hash || '#/'; if (h !== NAV.cur) { NAV.cur = h; route(h); } };
 window.addEventListener('popstate', onHistory);
 window.addEventListener('hashchange', onHistory);
@@ -1318,7 +1332,7 @@ function renderHome(only) {
         <span class="font-display font-extrabold text-lg text-ink"><span class="stabilo" style="--hl:${courseHL(c)}">${esc(noLbl(c, m))}</span></span>
         <span class="min-w-0"><span class="block font-bold text-slate-900 leading-snug">${esc(m.judul)}</span>
           <span class="block text-xs text-slate-500 mt-0.5">${isJalur(c) ? `${esc(m.ket || m.bab || '')}${quizAns(m).length ? ' • ' + quizAns(m).length + ' soal' : ''}` : `${fcCount(m)} kartu • ${quizAns(m).length} soal • ${esc(m.ujian)}`}${m._imported ? ' • materi tambahan' : ''}</span></span>
-        <span class="w-14 sm:w-24 text-right"><span class="block text-xs font-bold tabular-nums ${pct ? 'text-ink' : 'text-slate-400'}">${pct ? pct + '%' : 'belum'}</span>
+        <span class="w-14 sm:w-24 text-right"><span class="block text-xs font-bold tabular-nums ${pct ? 'text-ink' : 'text-slate-600'}">${pct ? pct + '%' : 'belum'}</span>
           <span class="block mt-1 h-1.5 rounded-full bg-[#ecebe4] overflow-hidden"><span class="block h-full" style="width:${pct}%;background:${courseHL(c)}"></span></span></span>
       </button>
       ${m._imported ? `<button onclick="confirmDelete('${esc(c.id)}','${esc(m.id)}')" class="absolute right-2 top-1 px-2 py-0.5 rounded-md text-[11px] font-bold text-rose-600 hover:bg-rose-50" title="Hapus materi tambahan ini">Hapus</button>` : ''}
@@ -1420,7 +1434,7 @@ function confirmDelete(cid, mid) {
 }
 
 // ---------- Referensi & bacaan lanjut ----------
-const REF_LANG = { ID: '🇮🇩 Indonesia', EN: '🇬🇧 Inggris', AR: '📖 Arab + terjemahan' };
+const REF_LANG = { ID: 'Indonesia', EN: 'Inggris', AR: 'Arab + terjemahan' };
 // Hanya link https yang ditampilkan (materi impor bisa berisi apa saja)
 const refList = m => (Array.isArray(m.referensi) ? m.referensi : []).filter(r => r && r.judul && (r.url == null || /^https:\/\//i.test(String(r.url))));
 function defTitles(def) {
@@ -1431,11 +1445,11 @@ function defTitles(def) {
 function refsHTML(refs) {
   return `<div id="blk-ref" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 min-w-0">
     <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-indigo-600">Bacaan lanjut</span>
-    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">📚 Referensi</h3>
-    <p class="text-sm text-slate-600 mb-4">Kalau ada bagian yang belum jelas, sumber-sumber ini menjelaskannya dengan cara lain. Link terbuka di tab baru.</p>
+    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">Referensi</h3>
+    <p class="text-sm text-slate-600 mb-4">Kalau ada bagian yang belum jelas, sumber-sumber ini menjelaskannya dengan cara lain. Tautan terbuka di tab baru.</p>
     <ul class="grid sm:grid-cols-2 gap-2.5">${refs.map(r => `<li class="p-3 rounded-xl border border-slate-200 bg-slate-50 ${r.url ? 'hover:border-indigo-300 hover:bg-indigo-50/60' : ''} transition">
-      ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener" class="font-bold text-indigo-700 hover:underline break-words">${esc(r.judul)} ↗</a>` : `<span class="font-bold text-slate-800">📕 ${esc(r.judul)}</span>`}
-      <div class="mt-0.5 text-[11px] font-semibold text-slate-500">${esc(r.sumber)}${REF_LANG[r.bahasa] ? ' • ' + REF_LANG[r.bahasa] : ''}</div>
+      ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener" class="font-bold text-indigo-700 hover:underline break-words">${esc(r.judul)} <span aria-hidden="true">↗</span></a>` : `<span class="font-bold text-slate-800">${esc(r.judul)}</span>`}
+      <div class="mt-0.5 text-[11px] font-semibold text-slate-600">${esc(r.sumber)}${REF_LANG[r.bahasa] ? ' • ' + REF_LANG[r.bahasa] : ''}</div>
       ${r.ket ? `<p class="mt-1 text-xs text-slate-600 leading-relaxed">${esc(r.ket)}</p>` : ''}
     </li>`).join('')}</ul>
   </div>`;
@@ -1463,14 +1477,15 @@ function renderMeeting(fresh) {
     if (showRefs && S.tab === 'materi') refs.forEach(r => { if (!r.bagian) return; const n = ids.find(n => defTitles(BLOCKS[n].def).some(t => t.includes(r.bagian))); if (n) at.set(n, (at.get(n) || []).concat(r)); });
     const inline = n => {
       const hit = at.get(n) || [];
-      return hit.length ? `<div class="-mt-2 px-3 sm:px-4 text-xs text-slate-600 flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-bold text-slate-500">📚 Baca juga:</span>${hit.map(r => r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener" class="font-semibold text-indigo-700 hover:underline">${esc(r.judul)} <span class="text-slate-400 font-normal">(${esc(r.sumber)})</span></a>` : `<span class="italic">${esc(r.judul)}</span>`).join('<span class="text-slate-300">•</span>')}</div>` : '';
+      return hit.length ? `<div class="-mt-2 px-3 sm:px-4 text-xs text-slate-600 flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="font-bold text-slate-600">Baca juga:</span>${hit.map(r => r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener" class="font-semibold text-indigo-700 hover:underline">${esc(r.judul)} <span class="text-slate-600 font-normal">(${esc(r.sumber)})</span></a>` : `<span class="italic">${esc(r.judul)}</span>`).join('<span class="text-slate-400" aria-hidden="true">•</span>')}</div>` : '';
     };
-    if (showRefs && tocItems.length >= 4) tocItems.push({ n: 'ref', t: '📚 Referensi' });
+    if (showRefs && tocItems.length >= 4) tocItems.push({ n: 'ref', t: 'Referensi' });
     const toc = tocItems.length >= 4 ? `<div class="p-3 rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Lompat ke bagian (${tocItems.length})</div>
-        <div class="flex gap-1.5 overflow-x-auto pb-0.5">${tocItems.map((x, k) => `<button onclick="scrollToBlk('${x.n}')" class="shrink-0 max-w-[15rem] truncate px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700" title="${esc(x.t)}">${k + 1}. ${esc(x.t)}</button>`).join('')}</div>
+        <div class="flex gap-1.5 overflow-x-auto pb-0.5">${tocItems.map((x, k) => `<button type="button" onclick="scrollToBlk('${x.n}')" class="shrink-0 max-w-[15rem] truncate min-h-[2.75rem] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700" title="${esc(x.t)}">${k + 1}. ${esc(x.t)}</button>`).join('')}</div>
       </div>` : '';
-    main.innerHTML = `<section class="space-y-5">${hero}${toc}${ids.map(n => blockHTML(n) + inline(n)).join('')}${showRefs ? refsHTML(refs) : ''}</section>`;
+    const simHead = S.tab === 'simulator' ? '<h2 class="sr-only">Simulator dan Studi Kasus</h2>' : '';
+    main.innerHTML = `<section class="space-y-5">${simHead}${hero}${toc}${ids.map(n => blockHTML(n) + inline(n)).join('')}${showRefs ? refsHTML(refs) : ''}</section>`;
   } else if (S.tab === 'flashcard') renderFlashcards();
   else renderQuiz();
 }
@@ -1481,34 +1496,36 @@ function renderFlashcards() {
   const mastered = m.flashcards.filter((_, i) => p.mastered.has(i)).length;
   const list = m.flashcards.map((c, i) => ({ c, i })).filter(x => S.fcFilter === 'all' || !p.mastered.has(x.i));
   const fb = on => on ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200';
-  $('appMain').innerHTML = `<section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5">
-    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3"><div>
+  $('appMain').innerHTML = `<section class="space-y-5">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3 pb-4 border-b border-slate-200"><div>
       <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Hafalan Aktif (Active Recall)</span>
       <h2 class="text-xl font-extrabold text-slate-900">${total} Kartu Bolak-Balik (3D Flashcard) Persiapan ${esc(m.ujian)}</h2>
-      <p class="text-sm text-slate-600">Klik kartu untuk membalik dan melihat jawaban. Tandai <strong>“Sudah Paham”</strong> jika sudah menguasainya!</p></div>
+      <p class="text-sm text-slate-600">Klik kartu (atau tekan Enter/Spasi) untuk membalik dan melihat jawaban. Tandai <strong>“Sudah Paham”</strong> jika sudah menguasainya.</p></div>
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="setFcFilter('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${fb(S.fcFilter === 'all')}">Semua Kartu (${total})</button>
-        <button onclick="setFcFilter('unmastered')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${fb(S.fcFilter === 'unmastered')}">Belum Paham Saja</button>
+        <button type="button" onclick="setFcFilter('all')" class="min-h-[2.75rem] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold ${fb(S.fcFilter === 'all')}">Semua Kartu (${total})</button>
+        <button type="button" onclick="setFcFilter('unmastered')" class="min-h-[2.75rem] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold ${fb(S.fcFilter === 'unmastered')}">Belum Paham Saja</button>
         <span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800">Dikuasai: ${mastered} / ${total}</span>
       </div></div>
     ${list.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${list.map(({ c, i }) => { const ok = p.mastered.has(i);
-      return `<div id="fc-${i}" class="perspective-1000 h-64 cursor-pointer select-none scroll-mt-40" onclick="this.classList.toggle('flipped')">
+      const qPlain = String(c.q || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      return `<div id="fc-${i}" role="button" tabindex="0" aria-pressed="false" aria-label="Kartu ${i + 1}: ${esc(qPlain)}. Tekan Enter atau Spasi untuk membalik." class="perspective-1000 h-64 cursor-pointer select-none scroll-mt-40 rounded-2xl" onclick="flipCard(this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();flipCard(this);}">
         <div class="flip-inner">
-          <div class="flip-face rounded-2xl border ${ok ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-gradient-to-br from-white to-slate-50'} shadow-sm p-4 flex flex-col">
-            <div class="flex items-center justify-between gap-2 text-[11px] font-bold"><span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 truncate rich">${rich(c.tag || 'Kartu')}</span><span class="text-slate-400 shrink-0">#${i + 1} • Klik balik →</span></div>
+          <div class="flip-face rounded-2xl border ${ok ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white'} p-4 flex flex-col">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-bold"><span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 truncate rich">${rich(c.tag || 'Kartu')}</span><span class="text-slate-600 shrink-0">#${i + 1} • Klik untuk balik</span></div>
             <p class="flex-1 flex items-center text-sm sm:text-[15px] font-bold text-slate-900 leading-snug py-3 overflow-auto rich">${rich(c.q)}</p>
-            <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-semibold ${ok ? 'text-emerald-700' : 'text-slate-400'}">${ok ? '✓ Sudah Dikuasai' : 'Belum ditandai paham'}</span>
-              <button onclick="event.stopPropagation();toggleMaster(${i})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${ok ? 'bg-white border border-emerald-300 text-emerald-700' : 'bg-indigo-600 text-white'}">${ok ? 'Batalkan Tanda' : 'Tandai Paham ✓'}</button></div>
+            <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-semibold ${ok ? 'text-emerald-700' : 'text-slate-600'}">${ok ? '✓ Sudah Dikuasai' : 'Belum ditandai paham'}</span>
+              <button type="button" onclick="event.stopPropagation();toggleMaster(${i})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${ok ? 'bg-white border border-emerald-300 text-emerald-700' : 'bg-indigo-600 text-white'}">${ok ? 'Batalkan Tanda' : 'Tandai Paham ✓'}</button></div>
           </div>
-          <div class="flip-face flip-back rounded-2xl bg-slate-900 text-slate-100 shadow-sm p-4 flex flex-col on-dark">
-            <div class="flex items-center justify-between text-[11px] font-bold"><span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300">Kunci Jawaban</span><span class="text-slate-500">Klik untuk kembali</span></div>
+          <div class="flip-face flip-back rounded-2xl bg-slate-900 text-slate-100 p-4 flex flex-col on-dark">
+            <div class="flex items-center justify-between text-[11px] font-bold"><span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-200">Kunci Jawaban</span><span class="text-slate-300">Klik untuk kembali</span></div>
             <div class="flex-1 text-xs sm:text-sm leading-relaxed py-3 overflow-auto rich">${rich(c.a)}</div>
-            <div class="flex justify-end"><button onclick="event.stopPropagation();toggleMaster(${i})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-emerald-500 text-white'}">${ok ? '✓ Sudah Paham' : 'Saya Sudah Paham!'}</button></div>
+            <div class="flex justify-end"><button type="button" onclick="event.stopPropagation();toggleMaster(${i})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${ok ? 'bg-emerald-500/20 text-emerald-200' : 'bg-emerald-700 text-white hover:bg-emerald-800'}">${ok ? '✓ Sudah Paham' : 'Saya Sudah Paham'}</button></div>
           </div>
         </div></div>`; }).join('')}</div>`
-    : `<div class="p-8 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-3"><p class="font-bold text-emerald-800">🎉 Luar biasa! Semua kartu hafalan sudah kamu kuasai!</p><button onclick="setFcFilter('all')" class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white">Tampilkan Semua Kartu</button></div>`}
+    : `<div class="p-8 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-3"><p class="font-bold text-emerald-800">Semua kartu hafalan sudah kamu kuasai.</p><button type="button" onclick="setFcFilter('all')" class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white">Tampilkan Semua Kartu</button></div>`}
   </section>`;
 }
+function flipCard(el) { const on = el.classList.toggle('flipped'); el.setAttribute('aria-pressed', String(on)); }
 function setFcFilter(f) { S.fcFilter = f; renderFlashcards(); }
 function toggleMaster(i) {
   if (S.prog.mastered.has(i)) S.prog.mastered.delete(i); else { S.prog.mastered.add(i); showToast(`Kartu #${i + 1} ditandai Sudah Paham!`, 'success'); }
@@ -1527,54 +1544,54 @@ function renderQuiz() {
   const sessionTotal = (ex || review) ? (ex || review).indices.length : total;
   const f = ex ? 'all' : (S.quizFilter || 'all');
   const idx = ex || review ? (ex || review).indices : m.quiz.map((q, i) => i).filter(i => f === 'todo' ? saved[i] === undefined : f === 'wrong' ? st.wrong.includes(i) : true);
-  const btn = 'px-3 py-1.5 rounded-xl text-xs font-bold';
+  const btn = 'min-h-[2.75rem] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold';
   const chip = (id, label, n) => `<button onclick="setQuizFilter('${id}')" class="${btn} ${f === id ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${label} (${n})</button>`;
   const exDone = ex ? Object.keys(ex.ans).length : 0;
   const controls = ex
     ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center gap-2">
-        <span class="text-xs font-bold text-amber-900 flex-1 min-w-[10rem]">📝 ${examName(ex)} • terjawab ${exDone}/${sessionTotal}</span>
-        <button onclick="cancelExam()" class="${btn} bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">Batal</button>
-        <button onclick="finishExam()" class="${btn} bg-indigo-600 hover:bg-indigo-700 text-white">Selesai & lihat nilai</button></div>`
+        <span class="text-xs font-bold text-amber-900 flex-1 min-w-[10rem]">${examName(ex)} • terjawab ${exDone}/${sessionTotal}</span>
+        <button type="button" onclick="cancelExam()" class="${btn} bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">Batal</button>
+        <button type="button" onclick="finishExam()" class="${btn} bg-indigo-600 hover:bg-indigo-700 text-white">Selesai & lihat nilai</button></div>`
     : review
-      ? `<div class="rounded-xl bg-indigo-50 p-3 text-sm flex flex-wrap items-center gap-2"><strong>${examName(review)} • ${review.score}/${sessionTotal} benar</strong><button onclick="closeExamReview()" class="${btn} bg-white border border-slate-300">Kembali ke latihan</button></div>`
+      ? `<div class="rounded-xl bg-indigo-50 p-3 text-sm flex flex-wrap items-center gap-2"><strong>${examName(review)} • ${review.score}/${sessionTotal} benar</strong><button type="button" onclick="closeExamReview()" class="${btn} bg-white border border-slate-300">Kembali ke latihan</button></div>`
       : `<div class="space-y-2">
         <div class="flex items-center gap-2 overflow-x-auto pb-0.5 [&>*]:shrink-0">
-          <span class="${btn} bg-indigo-100 text-indigo-800">Skor: ${score} / ${total}</span>
+          <span class="${btn} bg-indigo-100 text-indigo-800 inline-flex items-center">Skor: ${score} / ${total}</span>
           ${chip('all', 'Semua', total)}${chip('todo', 'Belum dijawab', total - st.answered)}${chip('wrong', 'Salah', st.wrong.length)}</div>
         <div class="flex flex-wrap items-center gap-2">
-          ${st.wrong.length ? `<button onclick="retryWrong()" class="${btn} bg-rose-50 text-rose-700 hover:bg-rose-100">🔁 Ulangi yang salah (${st.wrong.length})</button>` : ''}
-          <button onclick="startExam()" class="${btn} bg-amber-50 text-amber-800 hover:bg-amber-100">📝 Mode ujian</button>
-          ${simIdx(m).length ? `<button onclick="startExam('sim')" class="${btn} bg-emerald-50 text-emerald-800 hover:bg-emerald-100">🎯 ${simName(m)} · ${simIdx(m).length} soal</button>` : ''}
-          ${m.nomor === 8 && total > 25 ? `<button onclick="startExam(true)" class="${btn} bg-indigo-50 text-indigo-800">Simulasi Cepat · 25 soal</button>` : ''}
-          ${lastResult ? `<button onclick="openExamReview()" class="${btn} bg-slate-100 text-slate-700">Hasil simulasi terakhir</button>` : ''}
-          <button onclick="resetQuiz()" class="${btn} bg-slate-100 hover:bg-slate-200 text-slate-700">↺ Ulangi kuis</button></div></div>`;
+          ${st.wrong.length ? `<button type="button" onclick="retryWrong()" class="${btn} bg-rose-50 text-rose-700 hover:bg-rose-100">Ulangi yang salah (${st.wrong.length})</button>` : ''}
+          <button type="button" onclick="startExam()" class="${btn} bg-amber-50 text-amber-800 hover:bg-amber-100">Mode ujian</button>
+          ${simIdx(m).length ? `<button type="button" onclick="startExam('sim')" class="${btn} bg-emerald-50 text-emerald-800 hover:bg-emerald-100">${simName(m)} · ${simIdx(m).length} soal</button>` : ''}
+          ${m.nomor === 8 && total > 25 ? `<button type="button" onclick="startExam(true)" class="${btn} bg-indigo-50 text-indigo-800">Simulasi Cepat · 25 soal</button>` : ''}
+          ${lastResult ? `<button type="button" onclick="openExamReview()" class="${btn} bg-slate-100 text-slate-700">Hasil simulasi terakhir</button>` : ''}
+          <button type="button" onclick="resetQuiz()" class="${btn} bg-slate-100 hover:bg-slate-200 text-slate-700">Ulangi kuis</button></div></div>`;
   const card = (qi, pos) => { const q = m.quiz[qi], ch = ans[qi], done = !!review || (!ex && ch !== undefined);
-    return `<div id="qz-${qi}" class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3 scroll-mt-40">
+    return `<div id="qz-${qi}" class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white space-y-3 scroll-mt-40">
         <p class="font-bold text-slate-900 text-sm sm:text-[15px] leading-snug"><span class="text-indigo-600">${ex || review ? pos + 1 : qi + 1}.</span> <span class="rich">${rich(q.q)}</span></p>
         <div class="grid gap-2">${q.opts.map((o, oi) => {
           const cls = ex ? (oi === ch ? 'bg-indigo-50 border-indigo-500 text-indigo-950 font-semibold' : 'bg-white border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800')
-            : !done ? 'bg-white border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800' : oi === q.ans ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold' : oi === ch ? 'bg-rose-100 border-rose-400 text-rose-950 font-semibold' : 'bg-white/60 border-slate-200 text-slate-500';
-          const badge = ex ? (oi === ch ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600') : done && oi === q.ans ? 'bg-emerald-600 text-white' : done && oi === ch ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-600';
-          const oe = done && Array.isArray(q.optExp) && q.optExp[oi] ? `<span class="block mt-1 text-xs font-normal ${oi === q.ans ? 'text-emerald-800' : 'text-slate-500'} rich">${rich(q.optExp[oi])}</span>` : '';
-          return `<button ${done ? 'disabled' : ''} onclick="${ex ? 'examAnswer' : 'answerQuiz'}(${qi},${oi})" class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm font-medium transition flex items-start gap-2.5 ${cls}">
+            : !done ? 'bg-white border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800' : oi === q.ans ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold' : oi === ch ? 'bg-rose-100 border-rose-400 text-rose-950 font-semibold' : 'bg-white/60 border-slate-200 text-slate-600';
+          const badge = ex ? (oi === ch ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700') : done && oi === q.ans ? 'bg-emerald-700 text-white' : done && oi === ch ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700';
+          const oe = done && Array.isArray(q.optExp) && q.optExp[oi] ? `<span class="block mt-1 text-xs font-normal ${oi === q.ans ? 'text-emerald-800' : 'text-slate-600'} rich">${rich(q.optExp[oi])}</span>` : '';
+          return `<button type="button" ${done ? 'disabled' : ''} onclick="${ex ? 'examAnswer' : 'answerQuiz'}(${qi},${oi})" class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm font-medium transition flex items-start gap-2.5 ${cls}">
             <span class="w-6 h-6 shrink-0 rounded-lg flex items-center justify-center text-xs font-bold ${badge}">${L[oi]}</span>
             <span class="min-w-0"><span class="rich">${rich(o)}</span>${oe}</span></button>`; }).join('')}</div>
-        ${done ? `<div class="p-3 rounded-xl text-xs sm:text-sm ${ch === q.ans ? 'bg-emerald-50 border border-emerald-200 text-emerald-950' : 'bg-rose-50 border border-rose-200 text-rose-950'}"><strong>${ch === undefined ? 'Belum dijawab.' : ch === q.ans ? '✅ Jawaban Benar!' : '❌ Kurang Tepat.'} Pembahasan:</strong> <span class="rich">${rich(q.exp || ('Jawaban yang benar adalah ' + L[q.ans] + '.'))}</span></div>` : ''}
+        ${done ? `<div class="p-3 rounded-xl text-xs sm:text-sm ${ch === q.ans ? 'bg-emerald-50 border border-emerald-200 text-emerald-950' : 'bg-rose-50 border border-rose-200 text-rose-950'}"><strong>${ch === undefined ? 'Belum dijawab.' : ch === q.ans ? 'Jawaban Benar.' : 'Kurang Tepat.'} Pembahasan:</strong> <span class="rich">${rich(q.exp || ('Jawaban yang benar adalah ' + L[q.ans] + '.'))}</span></div>` : ''}
       </div>`; };
-  const empty = !idx.length ? `<div class="p-6 rounded-2xl border-2 border-dashed border-slate-200 text-center text-sm font-semibold text-slate-500">${f === 'wrong' ? '🎉 Tidak ada jawaban yang salah.' : f === 'todo' ? '✅ Semua soal sudah dijawab.' : 'Belum ada soal.'}</div>` : '';
-  $('appMain').innerHTML = `<section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5">
-    <div class="space-y-3"><div>
+  const empty = !idx.length ? `<div class="p-6 rounded-2xl border-2 border-dashed border-slate-200 text-center text-sm font-semibold text-slate-600">${f === 'wrong' ? 'Tidak ada jawaban yang salah.' : f === 'todo' ? 'Semua soal sudah dijawab.' : 'Belum ada soal.'}</div>` : '';
+  $('appMain').innerHTML = `<section class="space-y-5">
+    <div class="space-y-3 pb-4 border-b border-slate-200"><div>
       <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Evaluasi Mandiri Terpadu</span>
       <h2 class="text-xl font-extrabold text-slate-900">Simulasi Kuis ${esc(m.ujian)} ${unitW(S.course)} ${esc(m.nomor)} (${total} Soal)</h2>
-      <p class="text-sm text-slate-600">${ex ? 'Seperti ujian sungguhan: jawaban bisa diganti, pembahasan dan nilai baru muncul setelah kamu menekan <strong>Selesai</strong>.' : review ? 'Tinjau jawaban dan pembahasan dari sesi yang sudah selesai.' : 'Pilih jawaban yang paling tepat. Pembahasan langsung muncul setiap kali kamu menjawab!'}</p></div>
+      <p class="text-sm text-slate-600">${ex ? 'Seperti ujian sungguhan: jawaban bisa diganti, pembahasan dan nilai baru muncul setelah kamu menekan <strong>Selesai</strong>.' : review ? 'Tinjau jawaban dan pembahasan dari sesi yang sudah selesai.' : 'Pilih jawaban yang paling tepat. Pembahasan langsung muncul setiap kali kamu menjawab.'}</p></div>
       ${controls}</div>
     <div class="space-y-4">${idx.map(card).join('')}${empty}</div>
-    ${ex ? `<button onclick="finishExam()" class="w-full px-4 py-3 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white">Selesai & lihat nilai (${exDone}/${sessionTotal} terjawab)</button>` : ''}
-    ${!ex && !review && f === 'all' && st.answered === total && total ? `<div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-900 text-white text-center space-y-3">
-      <h3 class="text-lg sm:text-xl font-extrabold">${score / total >= 0.8 ? '🎉 Luar Biasa!' : '💪 Terus Semangat!'} Skor ${esc(m.ujian)} Kamu: ${Math.round(score / total * 100)} / 100 (${score}/${total} Benar)</h3>
+    ${ex ? `<button type="button" onclick="finishExam()" class="w-full px-4 py-3 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white">Selesai & lihat nilai (${exDone}/${sessionTotal} terjawab)</button>` : ''}
+    ${!ex && !review && f === 'all' && st.answered === total && total ? `<div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-900 text-white text-center space-y-3 on-dark">
+      <h3 class="text-lg sm:text-xl font-extrabold">${score / total >= 0.8 ? 'Hasil sangat baik.' : 'Terus berlatih.'} Skor ${esc(m.ujian)} Kamu: ${Math.round(score / total * 100)} / 100 (${score}/${total} Benar)</h3>
       <p class="text-sm text-indigo-100">${score / total >= 0.8 ? `Kamu sudah sangat siap menghadapi soal-soal ${esc(m.ujian)} ${unitW(S.course)} ${esc(m.nomor)}.` : 'Baca kembali pembahasan pada soal yang masih keliru, atau tekan "Ulangi yang salah" untuk mengerjakannya lagi.'}</p>
-      <div class="flex flex-wrap justify-center gap-2">${st.wrong.length ? `<button onclick="retryWrong()" class="px-4 py-2 rounded-xl bg-white text-indigo-700 text-sm font-bold hover:bg-indigo-50">🔁 Ulangi yang salah (${st.wrong.length})</button>` : ''}<button onclick="resetQuiz()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-bold">Coba Kerjakan Ulang</button>
-      <button onclick="openShareModal()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-bold">Bagikan / Unduh</button></div>
+      <div class="flex flex-wrap justify-center gap-2">${st.wrong.length ? `<button type="button" onclick="retryWrong()" class="px-4 py-2 rounded-xl bg-white text-indigo-700 text-sm font-bold hover:bg-indigo-50">Ulangi yang salah (${st.wrong.length})</button>` : ''}<button type="button" onclick="resetQuiz()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-bold">Coba Kerjakan Ulang</button>
+      <button type="button" onclick="openShareModal()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-bold">Bagikan / Unduh</button></div>
     </div>` : ''}
   </section>`;
 }
@@ -1628,7 +1645,7 @@ const simIdx = m => { const re = simName(m) === 'Simulasi UTS' ? /^\[Simulasi UT
 const examName = x => x.sim ? (x.simName || 'Simulasi UTS') : x.quick ? 'Simulasi Cepat' : 'Mode ujian';
 function startExam(quick = false) {
   const sim = quick === 'sim';
-  openModal(`<h3 class="text-lg font-extrabold text-slate-900">${sim ? `🎯 Mulai ${simName(S.meeting)}?` : quick ? 'Mulai Simulasi Cepat?' : '📝 Mulai mode ujian?'}</h3>
+  openModal(`<h3 class="text-lg font-extrabold text-slate-900">${sim ? `Mulai ${simName(S.meeting)}?` : quick ? 'Mulai Simulasi Cepat?' : 'Mulai mode ujian?'}</h3>
     <ul class="text-sm text-slate-600 mt-2 list-disc pl-5 space-y-1"><li>${sim ? `Kerjakan ${simIdx(S.meeting).length} soal ${simName(S.meeting) === 'Simulasi UTS' ? 'simulasi UTS berurutan, seperti kuis simulasi di LMS' : 'kuis LMS berurutan, dengan nilai di akhir seperti di LMS'}.` : quick ? 'Kerjakan 25 soal yang diambil dari berbagai topik.' : `Kerjakan semua ${S.meeting.quiz.length} soal.`}</li><li>Jawaban tersimpan di browser ini dan pembahasan muncul setelah selesai.</li></ul>
     <div class="flex justify-end gap-2 mt-5"><button autofocus onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200">Batal</button>
     <button onclick="beginExam(${sim ? "'sim'" : !!quick})" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700">Mulai</button></div>`, 'max-w-md');
@@ -1701,7 +1718,7 @@ function openModal(html, width = 'max-w-lg') {
   dlg.className = `modal-dlg w-[calc(100%-2rem)] ${width} bg-white rounded-2xl shadow-2xl p-5 sm:p-6`;
   // #modalLive: saat jendela terbuka, halaman di luarnya (termasuk wadah toast) tidak dibacakan pembaca layar,
   // jadi pesan toast juga ditulis ke sini.
-  dlg.innerHTML = `<button type="button" onclick="closeModal()" class="absolute top-3 right-3 p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Tutup">${svg('x')}</button>${html}<p id="modalLive" class="sr-only" role="status"></p>`;
+  dlg.innerHTML = `<button type="button" onclick="closeModal()" class="absolute top-3 right-3 w-11 h-11 flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100" aria-label="Tutup">${svg('x')}</button>${html}<p id="modalLive" class="sr-only" role="status"></p>`;
   const h = dlg.querySelector('h2, h3');
   if (h) { h.id = 'modalTitle'; dlg.setAttribute('aria-labelledby', 'modalTitle'); } else dlg.removeAttribute('aria-labelledby');
   if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
@@ -1795,9 +1812,9 @@ function openSearch(cid) {
   openModal(`<div class="space-y-3">
     <div class="pr-9"><h3 class="font-display text-lg font-extrabold text-ink leading-tight">Cari cepat</h3>
       <p class="text-xs text-slate-500 mt-0.5">Cari istilah atau kalimat modul di semua pertemuan sekaligus, lalu klik hasilnya untuk langsung ke bagiannya.</p></div>
-    <label class="relative block"><span class="sr-only">Kata yang dicari</span>${svg('search', 'w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none')}
+    <label class="relative block"><span class="sr-only">Kata yang dicari</span>${svg('search', 'w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none')}
       <input id="cariQ" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="${esc(CARI.q)}" placeholder="mis. penghapus, porta, anomali penyisipan"
-        class="w-full h-12 pl-10 pr-3 rounded-xl border-2 border-slate-300 bg-white focus:border-ink focus:outline-none text-base"></label>
+        class="w-full h-12 pl-10 pr-3 rounded-xl border-2 border-slate-300 bg-white focus:border-ink text-base"></label>
     <div id="cariScope" class="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1" role="radiogroup" aria-label="Cari di mata kuliah"></div>
     <div id="cariOut" aria-live="polite"></div>
   </div>`, 'max-w-2xl');
@@ -1844,11 +1861,11 @@ function runSearch() {
   out.innerHTML = `<p class="text-[11px] font-bold text-slate-500 mb-2">${all.length > LIMIT ? `${LIMIT} hasil teratas dari ${all.length}` : `${all.length} hasil`} di ${meetings.size} pertemuan</p>
     <div class="space-y-2">${list.map((h, i) => {
       const ix = CARI.idx[h.cid], m = ix.m[h.e[0]], title = ix.t[`${h.e[0]}.${h.e[1]}.${h.e[2]}`] || '', c = findCourse(h.cid);
-      return `<button data-cari="${i}" onclick="cariGo(${i})" class="w-full text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-ink hover:bg-[#fffbe0] focus:border-ink focus:outline-none transition">
+      return `<button type="button" data-cari="${i}" onclick="cariGo(${i})" class="w-full text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-ink hover:bg-[#fffbe0] focus:border-ink transition">
         <div class="flex items-center gap-1.5 text-[11px] font-bold min-w-0">
           <span class="shrink-0 px-1.5 py-0.5 rounded bg-ink text-white">P${esc(m[1])}</span>
           <span class="shrink-0 text-indigo-700">${CARI_TAB_NAME[h.e[1]]}</span>
-          ${ids.length > 1 && c ? `<span class="shrink-0 text-slate-400">· ${esc(c.singkat || c.nama.replace(/\s*\(.*\)$/, ''))}</span>` : ''}
+          ${ids.length > 1 && c ? `<span class="shrink-0 text-slate-600">· ${esc(c.singkat || c.nama.replace(/\s*\(.*\)$/, ''))}</span>` : ''}
           ${title ? `<span class="truncate text-slate-500">· ${esc(title)}</span>` : ''}
         </div>
         <p class="mt-1 text-[13px] sm:text-sm text-slate-800 leading-relaxed">${snippetHTML(h.e[3], terms)}</p>
@@ -1977,16 +1994,16 @@ async function installApp() {
 function installBox(box, b) {
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return '';
   const title = 'Pasang sebagai Aplikasi (bisa tanpa internet)';
-  if (isStandalone()) return box(title, '✅ Sudah terpasang. Semua materi tersimpan di perangkat ini, jadi tetap bisa dibuka saat tidak ada sinyal.', '');
+  if (isStandalone()) return box(title, 'Sudah terpasang. Semua materi tersimpan di perangkat ini, jadi tetap bisa dibuka saat tidak ada sinyal.', '');
   if (APP.standalone) return '';
   if (INSTALL_PROMPT) return box(title, 'Muncul sebagai ikon <strong>Belajar</strong> di layar utama, terbuka tanpa bilah browser, dan semua materi bisa dibuka saat offline.', b('installApp()', 'Pasang Aplikasi'));
-  if (isIOS()) return box(title, 'Di iPhone/iPad (Safari): ketuk tombol <strong>Bagikan</strong> <span aria-hidden="true">⬆️</span> di bawah, lalu pilih <strong>Tambah ke Layar Utama</strong>. Setelah itu materi bisa dibuka tanpa internet.', '');
+  if (isIOS()) return box(title, 'Di iPhone/iPad (Safari): ketuk tombol <strong>Bagikan</strong> di bawah, lalu pilih <strong>Tambah ke Layar Utama</strong>. Setelah itu materi bisa dibuka tanpa internet.', '');
   return box(title, 'Buka menu browser (<strong>⋮</strong>), lalu pilih <strong>Instal aplikasi</strong> atau <strong>Tambahkan ke layar utama</strong>. Setelah dibuka sekali, materi tetap bisa dibuka tanpa internet.', '');
 }
 
 function openShareModal() {
   const c = S.course, m = S.meeting;
-  const box = (title, text, btn) => `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2"><p class="font-bold text-slate-900 text-sm">${title}</p><p class="text-xs text-slate-600">${text}</p>${btn}</div>`;
+  const box = (title, text, btn) => `<div class="pt-3 border-t border-slate-200 first:pt-0 first:border-t-0 space-y-2"><p class="font-bold text-slate-900 text-sm">${title}</p><p class="text-xs text-slate-600">${text}</p>${btn}</div>`;
   const b = (onclick, label, cls = 'bg-indigo-600 hover:bg-indigo-700 text-white') => `<button onclick="${onclick}" class="w-full px-4 py-2.5 rounded-xl text-sm font-bold ${cls}">${label}</button>`;
   openModal(`<div class="flex items-center gap-3 mb-4 pr-8"><div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">${svg('share')}</div>
       <div><h3 class="text-lg font-extrabold text-slate-900">Bagikan ke Teman Kuliah</h3><p class="text-xs text-slate-500">Bisa dibuka di HP/Laptop tanpa instal aplikasi tambahan</p></div></div>
@@ -1994,7 +2011,7 @@ function openShareModal() {
       ${installBox(box, b)}
       ${box('Cara 1: Unduh File Aplikasi Mandiri (.html)', 'Semua materi, flashcard, dan kuis tersimpan dalam <strong>1 file HTML</strong>, termasuk materi yang kamu tambahkan. Kirim lewat grup WhatsApp/Telegram, temanmu cukup membukanya di browser.',
         `<div class="grid ${m ? 'sm:grid-cols-2' : ''} gap-2">${b('downloadApp(\'all\')', 'Unduh (semua materi)')}${m ? b('downloadApp(\'meeting\')', 'Unduh (pertemuan ini saja)', 'bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-50') : ''}</div>`)}
-      ${m ? box('Cara 2: Salin Ringkasan Cepat untuk WhatsApp', `Intisari Pertemuan ${esc(m.nomor)} yang sudah diformat rapi untuk langsung ditempel ke chat.`, b('copySummary()', 'Salin Ringkasan ke Clipboard', 'bg-emerald-600 hover:bg-emerald-700 text-white')) : ''}
+      ${m ? box('Cara 2: Salin Ringkasan Cepat untuk WhatsApp', `Intisari Pertemuan ${esc(m.nomor)} yang sudah diformat rapi untuk langsung ditempel ke chat.`, b('copySummary()', 'Salin Ringkasan ke Clipboard', 'bg-emerald-700 hover:bg-emerald-800 text-white')) : ''}
     </div>`);
 }
 // ---------- Progres belajarku: ekspor / impor / reset ----------
@@ -2002,7 +2019,7 @@ function fmtTime(t) { if (!t) return 'belum pernah'; try { return new Date(t).to
 function progressFileName() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `progres_belajar_${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.json`; }
 function openProgressModal() {
   const st = PROGRESS.stats();
-  const box = (title, text, inner) => `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2"><p class="font-bold text-slate-900 text-sm">${title}</p>${text ? `<p class="text-xs text-slate-600">${text}</p>` : ''}${inner}</div>`;
+  const box = (title, text, inner) => `<div class="pt-3 border-t border-slate-200 first:pt-0 first:border-t-0 space-y-2"><p class="font-bold text-slate-900 text-sm">${title}</p>${text ? `<p class="text-xs text-slate-600">${text}</p>` : ''}${inner}</div>`;
   const btn = (onclick, label, cls = 'bg-indigo-600 hover:bg-indigo-700 text-white') => `<button onclick="${onclick}" class="w-full px-4 py-2.5 rounded-xl text-sm font-bold ${cls}">${label}</button>`;
   const ghost = 'bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-50';
   openModal(`<div class="flex items-center gap-3 mb-4 pr-8"><div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">${svg('chart')}</div>
@@ -2017,8 +2034,10 @@ function openProgressModal() {
       ${box('1. Simpan cadangan / pindah perangkat', 'Unduh file <strong>.json</strong> (simpan di Drive/WA ke diri sendiri), atau salin kodenya lalu tempel di perangkat lain.',
         `<div class="grid sm:grid-cols-2 gap-2">${btn('exportProgressFile()', 'Unduh file progres')}${btn('copyProgressCode()', 'Salin kode progres', ghost)}</div>`)}
       ${box('2. Pulihkan dari cadangan', 'Pilih file .json progres, atau tempel kodenya. Progres yang sudah ada di sini akan <strong>digabung</strong> (tidak ada yang hilang).',
-        `<input id="progFile" type="file" accept=".json,application/json,text/plain" onchange="importProgressFile(this)" class="block w-full text-xs text-slate-600">
-        <textarea id="progText" rows="3" placeholder="…atau tempel kode progres di sini" class="w-full p-2 rounded-xl border border-slate-300 bg-white text-xs font-mono"></textarea>
+        `<label for="progFile" class="block text-xs font-semibold text-slate-700">File cadangan (.json)</label>
+        <input id="progFile" type="file" accept=".json,application/json,text/plain" onchange="importProgressFile(this)" class="block w-full text-xs text-slate-600">
+        <label for="progText" class="block text-xs font-semibold text-slate-700 pt-1">Atau tempel kode progres</label>
+        <textarea id="progText" rows="3" placeholder="Tempel kode progres di sini" class="w-full p-2 rounded-xl border border-slate-300 bg-white text-xs font-mono"></textarea>
         ${btn('importProgressText()', 'Pulihkan dari kode yang ditempel', ghost)}
         <p id="progMsg" class="text-xs"></p>`)}
       <details class="text-xs text-slate-500"><summary class="cursor-pointer font-semibold">Mulai dari nol</summary>
@@ -2121,10 +2140,11 @@ function openImportModal(courseId) {
       </div>
       <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
         <p class="font-bold text-sm text-slate-900">Langkah 2: Tempel hasil JSON dari AI (atau pilih file .json)</p>
+        <label for="importText" class="block text-xs font-semibold text-slate-700">Blok JSON materi</label>
         <textarea id="importText" placeholder='Tempel di sini, contoh: { "id": "...", "nama": "...", "meetings": [ ... ] }' class="w-full h-36 p-2.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]"></textarea>
         <div class="flex flex-col sm:flex-row gap-2">
-          <label class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-center cursor-pointer">Pilih File .json<input id="importFile" type="file" accept=".json,application/json,text/plain" class="hidden"></label>
-          <button onclick="doImport()" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white">Simpan Materi</button>
+          <label for="importFile" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-center cursor-pointer">Pilih File .json<input id="importFile" type="file" accept=".json,application/json,text/plain" class="hidden"></label>
+          <button type="button" onclick="doImport()" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white">Simpan Materi</button>
         </div>
         <p id="importMsg" class="text-xs"></p>
       </div>

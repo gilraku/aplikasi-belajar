@@ -50,7 +50,7 @@ try {
     else if (st.text.trim().length < 40) fail(`${cur}: isi halaman kosong`);
     if (r.tab === 'materi' || r.tab === 'cheatsheet') {
       const ref = await page.evaluate(() => { const m = S.meeting, want = (m.referensi || []).length && S.tab === ((m.materi || []).length ? 'materi' : 'cheatsheet');
-        const box = $('blk-ref'); return { want: !!want, has: !!box, links: box ? box.querySelectorAll('a[href^="https://"][target="_blank"][rel~="noopener"]').length : 0, urls: (m.referensi || []).filter(x => x.url).length, inline: (m.referensi || []).filter(x => x.bagian).length, baca: [...document.querySelectorAll('#appMain span')].filter(e => e.textContent === '📚 Baca juga:').length }; });
+        const box = $('blk-ref'); return { want: !!want, has: !!box, links: box ? box.querySelectorAll('a[href^="https://"][target="_blank"][rel~="noopener"]').length : 0, urls: (m.referensi || []).filter(x => x.url).length, inline: (m.referensi || []).filter(x => x.bagian).length, baca: [...document.querySelectorAll('#appMain span')].filter(e => e.textContent === 'Baca juga:').length }; });
       if (ref.want && !ref.has) fail(`${cur}: bagian Referensi tidak tampil`);
       if (!ref.want && ref.has) fail(`${cur}: bagian Referensi tampil di tab yang salah`);
       if (ref.has && ref.links !== ref.urls) fail(`${cur}: ${ref.links} dari ${ref.urls} link referensi tampil`);
