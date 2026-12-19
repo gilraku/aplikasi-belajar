@@ -587,4 +587,170 @@ const LAB_BEDAH = {
   }
 };
 
-const LABS = { 'lab-5k': LAB_5K, 'lab-imbuhan': LAB_IMBUHAN, 'lab-kalimat': LAB_KALIMAT, 'lab-kalimat-en': LAB_SENTENCE, 'lab-jam': LAB_CLOCK, 'lab-rute': LAB_ROUTE, 'lab-bedah': LAB_BEDAH };
+// ---------------------------------------------------------------------
+//  Bahasa Indonesia P7: pemeriksa Tugas 1 (aturan dari catatan koreksi dosen)
+//  Hanya menandai; tidak menulis ulang teks. Semua berjalan di browser, teks tidak disimpan.
+// ---------------------------------------------------------------------
+const ptRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const PT_NO_SPLIT = /(?:^|\s)(?:dr|prof|ir|h|hj|no|jl|st|dkk|hlm|a\.n|u\.p|s\.kom|m\.kom|s\.t|m\.t|s\.pd|m\.pd)\.$/i;
+function ptKalimat(par) {
+  // Memecah paragraf menjadi kalimat; singkatan gelar/nomor (Dr., No., dkk.) tidak dianggap akhir kalimat
+  const out = []; let start = 0;
+  const re = /[.!?]+["”’)]*\s+(?=["“(]?[A-Z0-9])/g; let m;
+  while ((m = re.exec(par))) {
+    const end = m.index + m[0].trimEnd().length;
+    const piece = par.slice(start, end);
+    if (PT_NO_SPLIT.test(piece)) continue;
+    out.push({ t: piece.trim(), at: start }); start = m.index + m[0].length;
+  }
+  const rest = par.slice(start).trim(); if (rest) out.push({ t: rest, at: start });
+  return out;
+}
+const ptKata = s => (String(s).match(/[A-Za-zÀ-ÿ0-9]+(?:-[A-Za-zÀ-ÿ0-9]+)*/g) || []);
+function periksaTeks(d, teks) {
+  const temuan = [];
+  const add = (no, level, judul, saran, kal, idx, len, par) => temuan.push({ no, level, judul, saran, kal: kal || '', idx: idx == null ? -1 : idx, len: len || 0, par: par == null ? -1 : par });
+  const baris = String(teks || '').replace(/\r/g, '').split('\n').map(x => x.trim()).filter(Boolean);
+  // Bagian pernyataan keaslian tidak ikut diperiksa (lazim memakai "saya")
+  const iPern = baris.findIndex(x => /pernyataan\s+(keaslian|orisinalitas)|yang\s+bertanda\s+tangan/i.test(x));
+  const isi = iPern >= 0 ? baris.slice(0, iPern) : baris;
+  if (!isi.length) return { kosong: true, temuan, kata: 0, paragraf: 0, judul: '', pernyataan: iPern >= 0 };
+  // Judul: baris pertama yang pendek
+  const b0 = isi[0], k0 = ptKata(b0);
+  const capRatio = k0.filter(w => /^[A-Z]/.test(w)).length / Math.max(1, k0.length);
+  const adaJudul = k0.length <= 14 && (!/[.!]$/.test(b0) || capRatio >= 0.7) && isi.length > 1;
+  const judul = adaJudul ? b0 : '';
+  const tugas = new Set((d.kataTugas || []).map(x => x.toLowerCase()));
+  if (!adaJudul) add(9, 'cek', 'Judul belum terlihat', 'Baris pertama dianggap judul jika pendek (paling banyak 14 kata). Tulis judul yang singkat dan jelas di baris pertama.');
+  else {
+    if (k0.length > 10) add(9, 'cek', 'Judul cukup panjang', 'Judul sebaiknya singkat dan jelas. Coba ringkas menjadi intinya saja.', judul, 0, judul.length);
+    if (/\.$/.test(judul)) add(10, 'perbaiki', 'Judul diakhiri tanda titik', 'Judul tidak diakhiri tanda titik (EYD V).', judul, judul.length - 1, 1);
+    const huruf = judul.replace(/[^A-Za-z]/g, '');
+    const kapitalSemua = huruf.length > 0 && huruf === huruf.toUpperCase();
+    if (!kapitalSemua) {
+      const re = /[A-Za-zÀ-ÿ]+/g; let m, i = 0;
+      while ((m = re.exec(judul))) {
+        const w = m[0], low = w.toLowerCase();
+        if (i > 0 && tugas.has(low) && /^[A-Z]/.test(w)) add(11, 'perbaiki', `Kata tugas “${w}” di judul`, `Kata tugas seperti di, ke, dari, dan, yang, untuk, bagi ditulis huruf kecil jika tidak di awal judul: “${low}”. (Jika seluruh judul ditulis kapital, kata tugas ikut kapital.)`, judul, m.index, w.length);
+        else if ((i === 0 || !tugas.has(low)) && /^[a-z]/.test(w)) add(10, 'perbaiki', `“${w}” di judul tidak diawali kapital`, 'Setiap kata di judul diawali huruf kapital, kecuali kata tugas yang tidak di awal judul. Gunakan satu pola yang sama untuk seluruh judul.', judul, m.index, w.length);
+        i++;
+      }
+    }
+  }
+  const pars = isi.slice(adaJudul ? 1 : 0);
+  let kata = 0;
+  const reGanti = new RegExp(`\\b(${(d.kataGanti || []).map(ptRe).join('|')})\\b`, 'gi');
+  const kerja = new Set((d.kerjaDasar || []).map(x => x.toLowerCase()));
+  const awalK = d.awalKalimat || {};
+  const reAwalK = new RegExp(`^["“(]?(${Object.keys(awalK).map(ptRe).join('|')})\\b`, 'i');
+  const reAwalP = new RegExp(`^["“(]?(${(d.awalParagraf || []).map(ptRe).join('|')})\\b`, 'i');
+  const reKoma = new RegExp(`,\\s*(${(d.tanpaKoma || []).map(ptRe).join('|')})\\b(?!\\s+(demikian|itu)\\b)`, 'gi');
+  const baku = d.tidakBaku || {}, asing = d.asing || {};
+  const reDiPisah = new RegExp(`\\bdi(${(d.diTempat || []).map(ptRe).join('|')})\\b`, 'gi');
+  const reDiGabung = new RegExp(`\\bdi\\s+(${(d.kerjaDasar || []).concat(['cadangkan', 'perbarui', 'sebut', 'kenal', 'proses', 'terima', 'beri', 'berikan', 'baca', 'tulis', 'jual', 'beli', 'bayar', 'curi', 'retas', 'hapus', 'sebar', 'sebarkan', 'atur', 'awasi']).map(ptRe).join('|')})\\b`, 'gi');
+  const singkatanAda = new Set();
+  pars.forEach((p, pi) => {
+    kata += ptKata(p).length;
+    if (/^([-•*▪●◦]|\d+[.)])\s+/.test(p)) { add(15, 'perbaiki', 'Ditulis sebagai poin/nomor', 'Teks argumentasi ditulis dalam paragraf, bukan daftar poin. Ubah poin menjadi kalimat yang saling berhubungan di dalam paragraf.', p, 0, (p.match(/^\S+/) || [''])[0].length, pi); return; }
+    const kal = ptKalimat(p);
+    if (kal.length < 3) add(5, 'perbaiki', `Paragraf hanya ${kal.length} kalimat`, 'Satu paragraf minimal 3 kalimat: kalimat utama, kalimat penjelas, dan kalimat penegas.', p.length > 160 ? p.slice(0, 157) + '…' : p, -1, 0, pi);
+    const mP = p.match(reAwalP);
+    if (mP) add(13, 'perbaiki', `Paragraf dibuka dengan “${mP[1]}”`, `“${mP[1]}” menghubungkan dengan kalimat sebelumnya di paragraf yang sama, jadi tidak dipakai di awal paragraf. Buka paragraf dengan kalimat utama; konjungsi ini boleh dipakai di awal kalimat berikutnya di tengah paragraf.`, kal[0] ? kal[0].t : p, p.indexOf(mP[1]), mP[1].length, pi);
+    kal.forEach((k, ki) => {
+      const s = k.t; let m;
+      const mk = s.match(reAwalK);
+      if (mk) add(8, 'perbaiki', `Kalimat diawali “${mk[1]}”`, awalK[mk[1].toLowerCase()] || '', s, s.indexOf(mk[1]), mk[1].length, pi);
+      if (/^["“(]?\d/.test(s)) add(7, 'perbaiki', 'Kalimat diawali angka', 'Bilangan di awal kalimat ditulis dengan huruf, misalnya “Tiga mahasiswa …”, atau susun ulang kalimatnya.', s, 0, (s.match(/^["“(]?\d+/) || [''])[0].length, pi);
+      reGanti.lastIndex = 0;
+      while ((m = reGanti.exec(s))) {
+        const sesudah = (s.slice(m.index + m[0].length).match(/^\s+([a-z]+)/i) || [])[1];
+        if (sesudah && kerja.has(sesudah.toLowerCase())) add(4, 'perbaiki', `“${m[0]} ${sesudah}”`, `Ganti gabungan kata ganti + kata kerja dengan bentuk di-: “di${sesudah.toLowerCase()}”.`, s, m.index, m[0].length + 1 + sesudah.length, pi);
+        else add(3, 'perbaiki', `Kata ganti orang “${m[0]}”`, 'Teks argumentasi akademik tidak memakai kata ganti orang. Ganti dengan “seseorang”, “masyarakat”, atau subjek yang jelas (pengguna, mahasiswa), atau ubah ke bentuk di-. “Menurut saya” cukup dihapus: nyatakan pendapat langsung.', s, m.index, m[0].length, pi);
+      }
+      reKoma.lastIndex = 0;
+      while ((m = reKoma.exec(s))) add(19, 'perbaiki', `Koma sebelum “${m[1]}”`, `Di tengah kalimat, “${m[1]}” tidak didahului koma. (Koma tetap dipakai jika anak kalimat ada di depan: “Karena …, …”.)${m[1].toLowerCase() === 'maka' ? ' Pada pola “Jika …, maka …”, kata “maka” sebaiknya dihapus.' : ''}`, s, m.index, m[0].length, pi);
+      if (/\b(tidak|tak|bukan)\s+hanya\b/i.test(s) && !/\b(tetapi|melainkan)\b/i.test(s)) {
+        const i = s.search(/\b(tidak|tak|bukan)\s+hanya\b/i);
+        add(18, 'perbaiki', '“tidak hanya” tanpa pasangan', '“tidak hanya …” dilanjutkan “tetapi (juga) …”, misalnya “tidak hanya murah, tetapi juga cepat”.', s, i, (s.slice(i).match(/^\S+\s+hanya/) || [''])[0].length, pi);
+      }
+      const mb = s.match(/(^|[^A-Za-z])(baik)\s+(?:\S+\s+){0,3}?(atau|dan)\b/i);
+      if (mb && !/\bmaupun\b/i.test(s) && !/\b(yang|secara|dengan|lebih|sangat|cukup|kurang|paling|amat)\s+baik\s/i.test(s)) {
+        const i = mb.index + mb[1].length;
+        add(17, 'cek', `“baik … ${mb[3]}”`, 'Jika “baik” di sini kata hubung berpasangan, pasangannya “maupun”: “baik dosen maupun mahasiswa”.', s, i, 4, pi);
+      }
+      const reW = /[A-Za-z]+/g;
+      while ((m = reW.exec(s))) {
+        const w = m[0], low = w.toLowerCase();
+        if (temuan.some(t => t.kal === s && t.idx === m.index && t.no === 8)) continue;
+        if (Object.prototype.hasOwnProperty.call(baku, low)) add(low.length <= 3 && /^(yg|dgn|krn|tdk|utk|dlm|sdh|blm|jg|tsb)$/.test(low) ? 20 : 6, 'perbaiki', `“${w}” tidak baku`, `Bentuk baku: “${baku[low]}”.`, s, m.index, w.length, pi);
+        else if (Object.prototype.hasOwnProperty.call(asing, low)) add(14, 'cek', `Kata asing “${w}”`, `Pakai padanannya: “${asing[low]}”. Jika tetap memakai kata asing, cetak miring.`, s, m.index, w.length, pi);
+      }
+      reDiPisah.lastIndex = 0;
+      while ((m = reDiPisah.exec(s))) add(16, 'perbaiki', `“${m[0]}” ditulis serangkai`, `“di” sebagai kata depan ditulis terpisah dari kata tempat: “di ${m[1]}”.`, s, m.index, m[0].length, pi);
+      reDiGabung.lastIndex = 0;
+      while ((m = reDiGabung.exec(s))) add(16, 'perbaiki', `“${m[0]}” ditulis terpisah`, `“di-” sebagai imbuhan pada kata kerja ditulis serangkai: “di${m[1].toLowerCase()}”.`, s, m.index, m[0].length, pi);
+      const reS = /\b[A-Z][A-Z0-9]{1,6}\b/g;
+      while ((m = reS.exec(s))) {
+        const w = m[0]; if (/^[IVXLCDM]+$/.test(w) || singkatanAda.has(w)) continue;
+        singkatanAda.add(w);
+        const dalamKurung = s[m.index - 1] === '(' && s[m.index + w.length] === ')';
+        if (!dalamKurung) add(20, 'cek', `Singkatan “${w}”`, `Saat pertama muncul, tulis kepanjangannya dulu, lalu singkatan dalam kurung, misalnya “Usaha Mikro, Kecil, dan Menengah (UMKM)”. Setelah itu cukup singkatannya.`, s, m.index, w.length, pi);
+      }
+    });
+  });
+  if (pars.length && kata < (d.minKata || 350)) add(23, 'cek', `Baru ${kata} kata`, `Tugas minimal 1 halaman. Sebagai perkiraan kasar, satu halaman A4 (huruf 12, spasi 1,5) memuat sekitar ${d.minKata || 350}–400 kata. Kembangkan penjelasan argumennya, bukan mengulang kalimat.`);
+  return { kosong: false, temuan, kata, paragraf: pars.length, judul, pernyataan: iPern >= 0 };
+}
+function ptKutip(t) {
+  if (!t.kal) return '';
+  let s = t.kal, a = t.idx, L = t.len, pre = '';
+  if (a >= 0 && s.length > 170) { const from = Math.max(0, a - 60); if (from > 0) { pre = '…'; s = s.slice(from); a -= from; } if (s.length > 170) s = s.slice(0, Math.max(170, a + L + 20)) + '…'; }
+  const body = a < 0 ? esc(s) : esc(s.slice(0, a)) + `<mark class="bg-[#fff2a8] text-ink rounded px-0.5">${esc(s.slice(a, a + L))}</mark>` + esc(s.slice(a + L));
+  return `<div class="mt-1 text-sm text-slate-700 break-words">${pre}${body}</div>`;
+}
+const LAB_PERIKSA = {
+  init: () => ({ values: { teks: '' }, cek: {}, saring: 'semua' }),
+  live(d, s) {
+    const r = periksaTeks(d, s.values.teks);
+    if (r.kosong) return `<p class="text-sm text-slate-600">${r.pernyataan ? 'Hanya bagian pernyataan keaslian yang terbaca. Tempel juga isi tulisannya.' : 'Tempel tulisanmu di kotak di atas, atau tekan “Coba teks latihan” untuk melihat cara kerjanya.'}</p>`;
+    const perbaiki = r.temuan.filter(t => t.level === 'perbaiki'), cek = r.temuan.filter(t => t.level === 'cek');
+    const list = s.saring === 'perbaiki' ? perbaiki : s.saring === 'cek' ? cek : r.temuan;
+    const ord = list.slice().sort((a, b) => a.par - b.par);
+    const MAX = 60;
+    const kartu = ord.slice(0, MAX).map(t => `<li class="rounded-xl border ${t.level === 'perbaiki' ? 'border-rose-200 bg-rose-50/60' : 'border-amber-200 bg-amber-50/60'} p-3">
+        <div class="flex flex-wrap items-center gap-2"><span class="px-2 py-0.5 rounded-md bg-ink text-white text-[11px] font-bold">Catatan no. ${t.no}</span><span class="text-[11px] font-bold ${t.level === 'perbaiki' ? 'text-rose-700' : 'text-amber-800'}">${t.level === 'perbaiki' ? 'Perlu diperbaiki' : 'Perlu dicek'}</span>${t.par >= 0 ? `<span class="text-[11px] text-slate-500">Paragraf ${t.par + 1}</span>` : t.kal ? '<span class="text-[11px] text-slate-500">Judul</span>' : ''}</div>
+        <p class="mt-1 text-sm font-bold text-slate-900">${esc(t.judul)}</p>${ptKutip(t)}<p class="mt-1 text-xs sm:text-sm text-slate-700">${esc(t.saran)}</p></li>`).join('');
+    return `<div class="flex flex-wrap gap-2 text-xs sm:text-sm">
+        <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 font-bold">${perbaiki.length} perlu diperbaiki</span>
+        <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold">${cek.length} perlu dicek</span>
+        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">${r.kata} kata • ${r.paragraf} paragraf${r.judul ? ' • judul terdeteksi' : ''}</span>
+      </div>
+      ${r.pernyataan ? '<p class="text-xs text-slate-500">Bagian pernyataan keaslian dan sesudahnya tidak ikut diperiksa.</p>' : ''}
+      ${r.temuan.length ? '' : '<p class="text-sm font-bold text-emerald-800">✓ Tidak ada pelanggaran yang bisa dikenali otomatis. Lanjutkan dengan daftar cek manual di bawah.</p>'}
+      ${ord.length ? `<ul class="space-y-2">${kartu}</ul>` : ''}${ord.length > MAX ? `<p class="text-xs text-slate-500">Menampilkan ${MAX} dari ${ord.length} temuan. Perbaiki yang ini dulu, lalu periksa lagi.</p>` : ''}`;
+  },
+  render(d, s, n) {
+    const manual = d.manual || [];
+    const done = manual.filter((x, i) => s.cek[i]).length;
+    return `<label class="block"><span class="text-xs font-bold uppercase tracking-wider text-slate-500">Tulisanmu</span>
+        <textarea data-live="${n}" data-key="teks" rows="10" spellcheck="true" lang="id" placeholder="Baris pertama: judul. Baris berikutnya: satu paragraf per baris." class="mt-1 block w-full px-3 py-2.5 rounded-xl border-[1.5px] border-ink bg-white text-sm sm:text-base leading-relaxed outline-none focus:ring-2 focus:ring-indigo-300">${esc(s.values.teks)}</textarea></label>
+      <div class="mt-2 flex flex-wrap items-center gap-2">
+        ${labBtn(n, 'contoh', '', 'Coba teks latihan', false)}${labBtn(n, 'clear', '', 'Kosongkan', false)}
+        <span class="ml-auto flex flex-wrap gap-1.5" role="group" aria-label="Saring temuan">${[['semua', 'Semua'], ['perbaiki', 'Perlu diperbaiki'], ['cek', 'Perlu dicek']].map(([k, l]) => labBtn(n, 'saring', k, l, s.saring === k)).join('')}</span>
+      </div>
+      <p class="mt-1 text-xs text-slate-500">Teks latihan sengaja dibuat penuh kesalahan, bukan contoh tulisan.</p>
+      <div id="lab-live-${n}" class="mt-3 rounded-xl border-[1.5px] border-ink bg-white p-3 sm:p-4 space-y-3 min-w-0" aria-live="polite">${LAB_PERIKSA.live(d, s)}</div>
+      <div class="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
+        ${labCap(`Tidak bisa dicek otomatis • ${done}/${manual.length} sudah`)}
+        <div class="mt-2 grid gap-1.5 sm:grid-cols-2">${manual.map((x, i) => `<button ${act(n, 'cek', i)} aria-pressed="${!!s.cek[i]}" class="text-left flex gap-2 items-start p-2 rounded-lg border transition ${s.cek[i] ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-700 hover:border-ink'}"><span class="font-bold shrink-0">${s.cek[i] ? '☑' : '☐'}</span><span class="text-sm"><span class="text-[11px] font-bold text-slate-500">No. ${x.no}</span> ${esc(x.t)}</span></button>`).join('')}</div>
+      </div>`;
+  },
+  on: {
+    contoh(d, s) { s.values.teks = d.contoh || ''; },
+    clear(d, s) { s.values.teks = ''; },
+    saring(d, s, k) { s.saring = k; },
+    cek(d, s, i) { s.cek[i] = !s.cek[i]; }
+  }
+};
+
+const LABS = { 'lab-5k': LAB_5K, 'lab-imbuhan': LAB_IMBUHAN, 'lab-kalimat': LAB_KALIMAT, 'lab-kalimat-en': LAB_SENTENCE, 'lab-jam': LAB_CLOCK, 'lab-rute': LAB_ROUTE, 'lab-bedah': LAB_BEDAH, 'lab-periksa': LAB_PERIKSA };
