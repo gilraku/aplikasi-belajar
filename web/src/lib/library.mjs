@@ -43,7 +43,7 @@ export const semester = semesters[semesters.length - 1] || DEFAULT_SEMESTER;
 
 // Sama dengan aturan di mesin (availableTabs & countInteractive), supaya % kesiapan di beranda tetap benar
 const arr = x => (Array.isArray(x) ? x : []);
-const INTERACTIVE = new Set(['say', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'table', 'choices', 'reveal', 'tabs', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'penelusur', 'exercise', 'playground']);
+const INTERACTIVE = new Set(['say', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'table', 'choices', 'reveal', 'tabs', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'penelusur', 'exercise', 'playground']);
 function countInteractive(m) {
   let n = 0;
   const walk = list => arr(list).forEach(b => {

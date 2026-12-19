@@ -299,6 +299,27 @@ try {
     if (await main.getByText('Kata ganti orang “Kita”').count()) fail('lab-periksa BIndo P7 saringan “Perlu dicek” tidak bekerja');
   }
 
+  {
+    // BIndo P9–P11: kalimat utama paragraf, perapi judul, penyusun daftar pustaka
+    const main = page.locator('#appMain');
+    const btn = t => main.getByRole('button', { name: t, exact: true });
+    await visit('bahasa-indonesia', 'p9', 'simulator');
+    await main.getByRole('button', { name: /Manfaat daun kelor bagi kesehatan/ }).first().click();
+    await btn('Periksa pilihanku').click();
+    await btn('Deduktif (awal)').click();
+    if (!(await main.getByText('✓ Paragraf deduktif').count())) fail('lab-paragraf BIndo P9 tidak menyelesaikan paragraf deduktif');
+    await visit('bahasa-indonesia', 'p10', 'simulator');
+    const inp = main.locator('input[data-key="judul"]');
+    await inp.fill('Analisa Pengaruh Promosi Terhadap Penjualan pada Pt. Maju.');
+    if (!(await main.getByText('Analisis Pengaruh Promosi terhadap Penjualan pada PT Maju', { exact: true }).count())) fail('lab-judul BIndo P10 tidak merapikan judul');
+    if (!(await inp.evaluate(el => document.activeElement === el))) fail('lab-judul BIndo P10 kehilangan fokus saat mengetik');
+    await visit('bahasa-indonesia', 'p11', 'simulator');
+    const pen = main.locator('textarea[data-key="penulis"]');
+    await pen.fill('Prof. Dr. Imam Suyitno, M.Pd.');
+    if (!(await main.getByText('Suyitno, Imam', { exact: true }).count())) fail('lab-pustaka BIndo P11 tidak membalik nama penulis');
+    if (!(await pen.evaluate(el => document.activeElement === el))) fail('lab-pustaka BIndo P11 kehilangan fokus saat mengetik');
+  }
+
   await visit('bahasa-inggris', 'p3', 'simulator');
   await page.locator('#appMain').getByRole('button', { name: 'She', exact: true }).click();
   await page.locator('#appMain').getByRole('button', { name: 'study English', exact: true }).click();
