@@ -753,4 +753,270 @@ const LAB_PERIKSA = {
   }
 };
 
-const LABS = { 'lab-5k': LAB_5K, 'lab-imbuhan': LAB_IMBUHAN, 'lab-kalimat': LAB_KALIMAT, 'lab-kalimat-en': LAB_SENTENCE, 'lab-jam': LAB_CLOCK, 'lab-rute': LAB_ROUTE, 'lab-bedah': LAB_BEDAH, 'lab-periksa': LAB_PERIKSA };
+// ---------------------------------------------------------------------
+//  Bahasa Indonesia P9: cari kalimat utama → tentukan jenis paragraf menurut letaknya
+// ---------------------------------------------------------------------
+// Jenis paragraf ditentukan dari posisi kalimat utama (indeks) di antara n kalimat.
+function paragrafJenis(utama, n) {
+  const u = [...new Set(utama || [])].sort((a, b) => a - b);
+  if (!u.length) return 'deskriptif';
+  if (u.length === 2 && u[0] === 0 && u[1] === n - 1 && n > 2) return 'campuran';
+  if (u.length !== 1) return '';
+  if (u[0] === 0) return 'deduktif';
+  if (u[0] === n - 1) return 'induktif';
+  return 'ineratif';
+}
+const PG_JENIS = [['deduktif', 'Deduktif (awal)'], ['induktif', 'Induktif (akhir)'], ['ineratif', 'Ineratif (tengah)'], ['campuran', 'Campuran (awal + akhir)'], ['deskriptif', 'Deskriptif (tanpa kalimat utama)']];
+const pgSt = (s, i) => s.st[i] || (s.st[i] = { sel: [], tidak: false, ok: false, nyerah: false, jenis: '', msg: null });
+const LAB_PARAGRAF = {
+  init: () => ({ c: 0, st: {} }),
+  render(d, s, n) {
+    const items = d.items || [], it = items[s.c]; if (!it) return '';
+    const st = pgSt(s, s.c), kal = it.kal || [], benar = paragrafJenis(it.utama, kal.length);
+    const selesai = st.ok && st.jenis === benar;
+    const tabs = items.length > 1 ? `<div class="flex flex-wrap gap-2 mb-3" role="group" aria-label="Pilih paragraf">${items.map((x, i) => { const t = s.st[i]; return labBtn(n, 'pick', i, `${t && t.ok && t.jenis === paragrafJenis(x.utama, (x.kal || []).length) ? '✓ ' : ''}${i + 1}`, i === s.c, 'min-w-[2.5rem]'); }).join('')}</div>` : '';
+    const langkah = `<ol class="flex flex-wrap gap-1.5 mb-3 text-xs font-bold">${[['1. Klik kalimat utama', !st.ok], ['2. Tentukan jenisnya', st.ok && !selesai]].map(([l, on], i) => `<li class="px-2.5 py-1 rounded-full border ${on ? 'border-ink bg-indigo-100 text-ink' : (i === 0 ? st.ok : selesai) ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-500'}">${(i === 0 ? st.ok : selesai) ? '✓ ' : ''}${l}</li>`).join('')}</ol>`;
+    const utama = new Set(it.utama || []);
+    const chips = kal.map((k, i) => {
+      const pilih = st.sel.includes(i), tampil = st.ok || st.nyerah;
+      const cls = tampil ? (utama.has(i) ? 'bg-[#fff2a8] border-ink' : 'bg-white border-slate-200 text-slate-600') : pilih ? 'bg-indigo-100 border-ink ring-2 ring-ink' : 'bg-white border-slate-300 hover:border-ink';
+      const tag = tampil ? `<span class="block text-[11px] font-bold uppercase tracking-wide ${utama.has(i) ? 'text-ink' : 'text-slate-400'}">${utama.has(i) ? 'Kalimat utama' : 'Kalimat penjelas'}</span>` : `<span class="block text-[11px] text-slate-400">Kalimat ${i + 1}</span>`;
+      return `<button ${act(n, 'sel', i)} aria-pressed="${pilih}" ${st.ok ? 'disabled' : ''} class="block w-full text-left px-3 py-2 rounded-lg border-[1.5px] transition ${cls}">${tag}<span class="block text-sm sm:text-base">${esc(k)}</span></button>`;
+    }).join('');
+    const msg = st.msg ? `<p class="mt-3 text-sm font-bold ${st.msg.ok ? 'text-emerald-800' : 'text-amber-800'}" aria-live="polite">${rich(st.msg.text)}</p>` : '';
+    const aksi = st.ok ? '' : `<div class="mt-3 flex flex-wrap gap-2">
+        <button ${act(n, 'cek')} class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-ink text-white">Periksa pilihanku</button>
+        ${labBtn(n, 'tidak', '', 'Tidak ada kalimat utama', st.tidak)}
+        ${st.salah >= 2 && !st.nyerah ? labBtn(n, 'nyerah', '', 'Tunjukkan jawabannya', false) : ''}</div>`;
+    const jenis = st.ok ? `<div class="mt-3 space-y-1.5">${labCap('Paragraf ini termasuk…')}<div class="flex flex-wrap gap-1.5">${PG_JENIS.map(([k, l]) => labBtn(n, 'jenis', k, l, st.jenis === k)).join('')}</div></div>` : '';
+    const done = selesai ? `<div class="mt-3 rounded-xl border-[1.5px] border-ink bg-emerald-50 p-3 sm:p-4 space-y-1.5">
+        <div class="font-display text-lg font-extrabold text-emerald-800">✓ Paragraf ${esc(benar)}</div>
+        ${it.teknik ? `<p class="text-sm"><strong>Teknik pengembangannya:</strong> ${rich(it.teknik)}</p>` : ''}
+        ${it.note ? `<p class="text-sm text-slate-700 rich">${rich(it.note)}</p>` : ''}</div>` : '';
+    return `${tabs}${langkah}
+      <p class="text-sm text-slate-700 mb-2">${st.ok ? 'Kalimat utama sudah ditemukan. Sekarang lihat <strong>letaknya</strong>.' : 'Klik kalimat yang memuat <strong>gagasan umum</strong> paragraf (boleh lebih dari satu). Kalimat lain hanya merinci, memberi contoh, atau alasan.'}</p>
+      <div class="space-y-1.5 rounded-xl border border-slate-200 p-2 sm:p-3">${chips}</div>${msg}${aksi}${jenis}${done}
+      ${it.src ? `<p class="mt-2 text-xs text-slate-500">${esc(it.src)}</p>` : ''}
+      <div class="mt-3 flex flex-wrap gap-2"><button ${act(n, 'reset')} class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-indigo-100">↺ Ulang paragraf ini</button>
+        ${s.c < items.length - 1 && selesai ? `<button ${act(n, 'pick', s.c + 1)} class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-ink text-white">Paragraf berikutnya →</button>` : ''}</div>`;
+  },
+  on: {
+    pick(d, s, i) { s.c = +i; },
+    reset(d, s) { s.st[s.c] = null; },
+    sel(d, s, i) {
+      const st = pgSt(s, s.c); if (st.ok) return; i = +i;
+      st.tidak = false; st.msg = null;
+      st.sel = st.sel.includes(i) ? st.sel.filter(x => x !== i) : st.sel.concat(i);
+    },
+    tidak(d, s) { const st = pgSt(s, s.c); if (st.ok) return; st.tidak = !st.tidak; if (st.tidak) st.sel = []; st.msg = null; },
+    cek(d, s) {
+      const it = d.items[s.c], st = pgSt(s, s.c), u = [...(it.utama || [])].sort((a, b) => a - b), p = st.sel.slice().sort((a, b) => a - b);
+      if (!p.length && !st.tidak) { st.msg = { ok: false, text: 'Klik dulu kalimat yang menurutmu kalimat utama, atau pilih “Tidak ada kalimat utama”.' }; return; }
+      if (p.length === u.length && p.every((x, k) => x === u[k])) { st.ok = true; st.msg = { ok: true, text: it.why || (u.length ? '✓ Tepat. Kalimat itu membawahi kalimat lain.' : '✓ Tepat. Semua kalimat sama penting; tidak ada yang membawahi yang lain.') }; return; }
+      st.salah = (st.salah || 0) + 1;
+      const lebih = p.filter(x => !u.includes(x)), kurang = u.filter(x => !p.includes(x));
+      st.msg = { ok: false, text: !u.length ? 'Belum tepat. Coba cek: apakah ada kalimat yang benar-benar merangkum semua kalimat lain? Jika semua kalimat sama-sama merinci (misalnya ciri-ciri benda), paragraf ini tidak punya kalimat utama.'
+        : st.tidak ? 'Belum tepat. Ada kalimat yang merangkum isi paragraf. Cari kalimat yang paling umum.'
+        : kurang.length && !lebih.length ? 'Sudah benar sebagian. Masih ada kalimat utama lain: perhatikan juga kalimat yang menyimpulkan (jadi, dengan demikian, tak dapat dipungkiri …).'
+        : lebih.length && !kurang.length ? `Kalimat ${lebih.map(x => x + 1).join(', ')} masih merinci atau memberi contoh, jadi termasuk kalimat penjelas.`
+        : 'Belum tepat. Tanyakan pada setiap kalimat: apakah kalimat lain menjelaskan kalimat ini? Kalimat utama yang “dijelaskan”, bukan yang “menjelaskan”.' };
+    },
+    nyerah(d, s) { const st = pgSt(s, s.c); st.nyerah = true; st.ok = true; st.sel = (d.items[s.c].utama || []).slice(); st.msg = { ok: true, text: 'Kalimat utama ditandai kuning. Baca lagi dan perhatikan mengapa kalimat itu lebih umum dari yang lain.' }; },
+    jenis(d, s, k) {
+      const it = d.items[s.c], st = pgSt(s, s.c), benar = paragrafJenis(it.utama, (it.kal || []).length);
+      st.jenis = k;
+      st.msg = k === benar ? null : { ok: false, text: { deduktif: 'Deduktif berarti kalimat utama di <strong>awal</strong> saja.', induktif: 'Induktif berarti kalimat utama di <strong>akhir</strong> saja (biasanya diawali jadi, dengan demikian, oleh karena itu).', ineratif: 'Ineratif berarti kalimat utama di <strong>tengah</strong>.', campuran: 'Campuran (variatif) berarti kalimat utama di <strong>awal dan akhir</strong>.', deskriptif: 'Deskriptif berarti <strong>tidak ada</strong> kalimat utama.' }[k] + ' Lihat lagi posisi kalimat yang ditandai kuning.' };
+    }
+  }
+};
+
+// ---------------------------------------------------------------------
+//  Bahasa Indonesia P10: pemeriksa judul karya tulis ilmiah (huruf kapital EYD V, kata baku, bentuk terikat)
+// ---------------------------------------------------------------------
+function judulPerbaiki(d, teks) {
+  const catat = [];
+  let t = String(teks || '').replace(/\s+/g, ' ').trim();
+  if (!t) return { kosong: true, hasil: '', catat };
+  const tugas = new Set((d.kataTugas || []).map(x => x.toLowerCase()));
+  const baku = d.tidakBaku || {}, asing = new Set((d.asing || []).map(x => x.toLowerCase()));
+  const terikat = d.terikat || [];
+  const huruf = t.replace(/[^A-Za-z]/g, '');
+  const kapitalSemua = huruf.length > 3 && huruf === huruf.toUpperCase();
+  if (/[.]$/.test(t)) { t = t.replace(/\.+$/, ''); catat.push({ jenis: 'titik', t: 'Judul tidak diakhiri tanda titik.' }); }
+  if (/^["“].*["”]$/.test(t)) { t = t.slice(1, -1); catat.push({ jenis: 'kutip', t: 'Judul yang berdiri sendiri (sampul, kepala bab) tidak diapit tanda petik. Tanda petik dipakai jika judul disebut di dalam kalimat.' }); }
+  // bentuk terikat: "non kolesterol" → "nonkolesterol", "swa sembada" → "swasembada"
+  const reT = new RegExp(`\\b(${terikat.join('|')})[\\s-]+([A-Za-z]{3,})`, 'gi');
+  t = t.replace(reT, (m, a, b) => {
+    if (/^[A-Z]{2,}$/.test(b) || (/^[A-Z][a-z]/.test(b) && d.namaDiri && d.namaDiri.includes(b.toLowerCase()))) return m;
+    const gabung = (kapitalSemua ? (a + b).toUpperCase() : a + b.toLowerCase());
+    catat.push({ jenis: 'terikat', t: `“${m}” → “${gabung}”: bentuk terikat (${a.toLowerCase()}-) ditulis serangkai dengan kata yang mengikutinya.` });
+    return gabung;
+  });
+  const kata = t.split(' ');
+  const out = kata.map((w, i) => {
+    const m = w.match(/^([("“']*)(.*?)([)"”',:;!?]*)$/); let [, pre, inti, post] = m;
+    if (!inti) return w;
+    const low = inti.toLowerCase();
+    const bersih = low.replace(/\.$/, '');
+    // kata tidak baku
+    if (Object.prototype.hasOwnProperty.call(baku, bersih)) {
+      const ganti = baku[bersih];
+      catat.push({ jenis: 'baku', t: `“${inti}” tidak baku → “${ganti}”.` });
+      inti = /^[A-Z]/.test(inti) ? ganti[0].toUpperCase() + ganti.slice(1) : ganti;
+    }
+    // singkatan badan usaha/lembaga: PT, CV, UD (tanpa titik, kapital semua)
+    const sk = (d.singkatan || []).find(x => x.toLowerCase() === bersih);
+    if (sk) { if (inti !== sk) catat.push({ jenis: 'singkatan', t: `“${inti}” → “${sk}”: singkatan nama badan/lembaga ditulis kapital semua tanpa titik.` }); return pre + sk + post; }
+    if (/^[A-Z0-9]{2,}$/.test(inti) && !kapitalSemua) return pre + inti + post; // akronim/singkatan lain dibiarkan
+    if (asing.has(bersih)) catat.push({ jenis: 'asing', t: `“${inti}” istilah asing: cetak miring di dokumen, atau pakai padanannya jika ada. Contoh:`, miring: inti });
+    if (kapitalSemua) return pre + inti.toUpperCase() + post;
+    let jadi;
+    if (i > 0 && tugas.has(bersih)) jadi = inti.toLowerCase();
+    else jadi = inti.split('-').map(p => p ? p[0].toUpperCase() + p.slice(1) : p).join('-');
+    if (jadi !== inti) {
+      if (i > 0 && tugas.has(bersih)) catat.push({ jenis: 'tugas', t: `“${inti}” → “${jadi}”: kata tugas (kata depan/kata hubung) ditulis huruf kecil jika tidak di awal judul.` });
+      else if (inti.includes('-')) catat.push({ jenis: 'hubung', t: `“${inti}” → “${jadi}”: setiap unsur kata bertanda hubung di judul diawali kapital.` });
+      else catat.push({ jenis: 'kapital', t: `“${inti}” → “${jadi}”: kata selain kata tugas diawali huruf kapital.` });
+    }
+    return pre + jadi + post;
+  });
+  const hasil = out.join(' ');
+  if (kata.length > (d.maksKata || 15)) catat.push({ jenis: 'panjang', t: `Judul ${kata.length} kata. Judul karya tulis sebaiknya ringkas dan langsung menyebut variabel/objek utamanya.` });
+  return { kosong: false, hasil, catat, kapitalSemua };
+}
+const LAB_JUDUL = {
+  init: () => ({ values: { judul: '' } }),
+  live(d, s) {
+    const r = judulPerbaiki(d, s.values.judul);
+    if (r.kosong) return '<p class="text-sm text-slate-600">Ketik judul, atau pilih salah satu judul dari latihan soal modul di atas.</p>';
+    const aman = !r.catat.some(c => c.jenis !== 'asing' && c.jenis !== 'panjang');
+    return `<div class="space-y-2">${labCap('Judul setelah dirapikan')}
+        <p class="font-display text-lg sm:text-xl font-extrabold text-ink break-words">${esc(r.hasil)}</p>
+        ${r.kapitalSemua ? '<p class="text-xs text-slate-500">Judul ditulis kapital semua: ini boleh (mis. di sampul), asalkan seluruh katanya kapital, termasuk kata tugas, dan tanpa titik.</p>' : ''}
+        ${aman ? '<p class="text-sm font-bold text-emerald-800">✓ Huruf kapital, kata tugas, titik, bentuk terikat, dan kata baku sudah sesuai aturan yang bisa dicek otomatis.</p>' : ''}
+        ${r.catat.length ? `<ul class="space-y-1.5">${r.catat.map(c => `<li class="rounded-lg border ${c.jenis === 'asing' || c.jenis === 'panjang' ? 'border-amber-200 bg-amber-50/60' : 'border-rose-200 bg-rose-50/60'} px-3 py-2 text-sm">${esc(c.t)}${c.miring ? ` <em>${esc(c.miring)}</em>` : ''}</li>`).join('')}</ul>` : ''}
+      </div>`;
+  },
+  render(d, s, n) {
+    return `<label class="block"><span class="text-xs font-bold uppercase tracking-wider text-slate-500">Judul</span>
+        <input data-live="${n}" data-key="judul" type="text" lang="id" spellcheck="true" value="${esc(s.values.judul)}" placeholder="mis. Analisa Pengaruh Promosi Terhadap Penjualan pada Pt. Maju" class="mt-1 block w-full px-3 py-2.5 rounded-xl border-[1.5px] border-ink bg-white text-sm sm:text-base outline-none focus:ring-2 focus:ring-indigo-300"></label>
+      ${(d.contoh || []).length ? `<div class="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Contoh judul">${d.contoh.map((c, i) => labBtn(n, 'contoh', i, c.label, s.values.judul === c.t)).join('')}</div>` : ''}
+      <div id="lab-live-${n}" class="mt-3 rounded-xl border-[1.5px] border-ink bg-white p-3 sm:p-4 min-w-0" aria-live="polite">${LAB_JUDUL.live(d, s)}</div>
+      <p class="mt-2 text-xs text-slate-500">Yang dicek: huruf kapital tiap kata, kata tugas huruf kecil, titik di akhir, bentuk terikat (non-, swa-, pasca-, …), beberapa kata tidak baku, dan singkatan PT/CV. Pilihan kata dan kesesuaian dengan tema tetap harus dinilai sendiri.</p>`;
+  },
+  on: {
+    contoh(d, s, i) { s.values.judul = (d.contoh[+i] || {}).t || ''; }
+  }
+};
+
+// ---------------------------------------------------------------------
+//  Bahasa Indonesia P11: penyusun daftar pustaka, kutipan (bodynote), dan catatan kaki
+// ---------------------------------------------------------------------
+const PUS_GELAR_DEPAN = /^(prof|dr|drs|dra|ir|h|hj|kh|apt|ns)\.?$/i;
+const PUS_GELAR = /^(?:[A-Z][a-z]{0,4}\.){2,3}$|^(?:ph\.?d|mba|mm|ma|msc|bsc|se|sh|st|mt|mpd|spd|mhum|skom|mkom|csa)\.?$/i;
+function pustakaNama(raw) {
+  // "Prof. Dr. H. Imam Suyitno, M.Pd." → { lengkap: "Imam Suyitno", balik: "Suyitno, Imam", belakang: "Suyitno", apa: "Suyitno, I." }
+  let s = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!s) return null;
+  const bagian = s.split(',').map(x => x.trim()).filter(x => /[\p{L}\d]/u.test(x));
+  if (!bagian.length) return null;
+  // Gelar belakang ditulis sesudah koma. Jika sesudah koma bukan gelar ("Rokhman, Fathur"), nama sudah dibalik: kembalikan dulu.
+  const sesudah = bagian.slice(1).filter(x => !x.split(' ').every(w => PUS_GELAR.test(w)));
+  s = sesudah.length ? `${sesudah.join(' ')} ${bagian[0]}` : bagian[0];
+  let tok = s.split(' ').filter(w => /[\p{L}\d]/u.test(w));
+  if (!tok.length) return null;
+  while (tok.length > 1 && PUS_GELAR_DEPAN.test(tok[0])) tok.shift();
+  while (tok.length > 1 && PUS_GELAR.test(tok[tok.length - 1])) tok.pop();
+  const lengkap = tok.join(' ');
+  if (tok.length === 1) return { lengkap, balik: lengkap, belakang: lengkap, apa: lengkap, tunggal: true };
+  const belakang = tok[tok.length - 1], depan = tok.slice(0, -1);
+  const ini = depan.map(w => (w.match(/[\p{L}\d]/u) || [w])[0].toUpperCase() + '.').join(' ');
+  return { lengkap, balik: `${belakang}, ${depan.join(' ')}`, belakang, apa: `${belakang}, ${ini}`, tunggal: false };
+}
+const pusDaftar = (arr, sambung) => arr.length < 2 ? arr.join('') : arr.length === 2 ? `${arr[0]} ${sambung} ${arr[1]}` : `${arr.slice(0, -1).join(', ')}, ${sambung} ${arr[arr.length - 1]}`;
+function pustakaSusun(v) {
+  const orang = String(v.penulis || '').split(/\n|;/).map(pustakaNama).filter(Boolean);
+  const jenis = v.jenis || 'buku';
+  const th = String(v.tahun || '').trim() || 't.t.', jd = String(v.judul || '').trim(), kota = String(v.kota || '').trim(), pnb = String(v.penerbit || '').trim();
+  const hlm = String(v.hlm || '').trim();
+  const titik = s => s && !/[.?!]$/.test(s) ? s + '.' : s;
+  const kurang = [];
+  if (!orang.length) kurang.push('nama penulis');
+  if (!jd) kurang.push('judul');
+  if (jenis === 'buku' && (!kota || !pnb)) kurang.push('kota dan penerbit');
+  if (jenis === 'jurnal' && !String(v.jurnal || '').trim()) kurang.push('nama jurnal');
+  if (jenis === 'internet' && !String(v.url || '').trim()) kurang.push('alamat (URL)');
+  // nama di daftar pustaka: semua penulis dibalik, dipisah "dan" (gaya modul)
+  const namaDP = orang.length ? titik(pusDaftar(orang.map(o => o.balik), 'dan')) : '';
+  const miring = s => `<em>${esc(s)}</em>`;
+  let dp = '', apa = '';
+  const namaAPA = orang.length ? (orang.length === 1 ? orang[0].apa : `${orang.slice(0, -1).map(o => o.apa).join(', ')}, & ${orang[orang.length - 1].apa}`) : '';
+  if (jenis === 'buku') {
+    dp = `${esc(namaDP)} ${esc(th)}. ${miring(titik(jd))} ${esc(kota)}: ${esc(pnb)}.`;
+    apa = `${esc(titik(namaAPA))} (${esc(th)}). ${miring(titik(jd))} ${esc(pnb)}.`;
+  } else if (jenis === 'jurnal') {
+    const vol = String(v.vol || '').trim(), no = String(v.no || '').trim(), hl = String(v.hlmJurnal || '').trim(), jr = String(v.jurnal || '').trim();
+    dp = `${esc(namaDP)} ${esc(th)}. ${esc(titik(jd))} ${miring(jr)}${vol ? `, Vol. ${esc(vol)}` : ''}${no ? `, No. ${esc(no)}` : ''}${hl ? `, hlm. ${esc(hl)}` : ''}.`;
+    apa = `${esc(titik(namaAPA))} (${esc(th)}). ${esc(titik(jd))} ${miring(jr)}${vol ? `, ${miring(vol)}` : ''}${no ? `(${esc(no)})` : ''}${hl ? `, ${esc(hl)}` : ''}.`;
+  } else {
+    const url = String(v.url || '').trim(), akses = String(v.akses || '').trim();
+    dp = `${esc(namaDP)} ${esc(th)}. ${miring(titik(jd))} Diakses dari ${esc(url)}${akses ? ` pada ${esc(akses)}` : ''}.`;
+    apa = `${esc(titik(namaAPA))} (${esc(th)}). ${miring(titik(jd))} ${esc(url)}`;
+  }
+  // kutipan di dalam teks (bodynote): nama belakang saja
+  const bel = orang.map(o => o.belakang);
+  const namaKutip = bel.length > 2 ? `${bel[0]} dkk.` : pusDaftar(bel, 'dan');
+  const ket = `${th}${hlm ? ': ' + hlm : ''}`;
+  const asli = pustakaNama(v.asli);
+  const awal = asli ? `${asli.belakang} (dalam ${namaKutip}, ${ket})` : `${namaKutip} (${ket})`;
+  const bodynote = [
+    { pola: 'Menurut …', t: `Menurut ${awal}, …` },
+    { pola: 'Nama di awal kalimat', t: `${awal} menjelaskan bahwa …` },
+    { pola: 'Di akhir kalimat', t: `… (${asli ? `${asli.belakang} dalam ` : ''}${namaKutip}, ${ket}).` }
+  ];
+  // catatan kaki: nama lengkap tidak dibalik
+  const namaFN = pusDaftar(orang.map(o => o.lengkap), 'dan');
+  const fn = jenis === 'internet'
+    ? `${esc(namaFN)}, ${miring(jd)}, diakses dari ${esc(String(v.url || '').trim())}, ${esc(th)}${String(v.akses || '').trim() ? `, pada ${esc(String(v.akses).trim())}` : ''}.`
+    : jenis === 'jurnal'
+      ? `${esc(namaFN)}, “${esc(jd)}”, ${miring(String(v.jurnal || '').trim())}${String(v.vol || '').trim() ? `, Vol. ${esc(String(v.vol).trim())}` : ''} (${esc(th)})${hlm ? `, hlm. ${esc(hlm)}` : ''}.`
+      : `${esc(namaFN)}, ${miring(jd)}, (${esc(kota)}: ${esc(pnb)}, ${esc(th)})${hlm ? `, hlm. ${esc(hlm)}` : ''}.`;
+  return { orang, kurang, dp, apa, bodynote, fn, namaKutip, dkk: orang.length > 2 };
+}
+const PUS_JENIS = [['buku', 'Buku'], ['jurnal', 'Jurnal'], ['internet', 'Internet']];
+const PUS_FIELDS = {
+  buku: [['penulis', 'Penulis (satu per baris, gelar boleh ikut)', 'area'], ['tahun', 'Tahun terbit'], ['judul', 'Judul buku'], ['kota', 'Kota terbit'], ['penerbit', 'Penerbit']],
+  jurnal: [['penulis', 'Penulis (satu per baris)', 'area'], ['tahun', 'Tahun'], ['judul', 'Judul artikel'], ['jurnal', 'Nama jurnal'], ['vol', 'Volume'], ['no', 'Nomor'], ['hlmJurnal', 'Halaman artikel (mis. 81–100)']],
+  internet: [['penulis', 'Penulis (satu per baris)', 'area'], ['tahun', 'Tahun'], ['judul', 'Judul tulisan'], ['url', 'Alamat (URL)'], ['akses', 'Tanggal (dan jam) diakses']]
+};
+const LAB_PUSTAKA = {
+  init: (d) => { const p = (d.presets || [])[0]; return { values: Object.assign({ jenis: 'buku', hlm: '', asli: '' }, p ? p.v : {}), preset: p ? 0 : -1 }; },
+  live(d, s) {
+    const r = pustakaSusun(s.values);
+    const kotak = (judul, isi, note) => `<div class="rounded-xl border border-slate-200 p-3 space-y-1">${labCap(judul)}<div class="text-sm sm:text-base leading-relaxed break-words">${isi}</div>${note ? `<p class="text-xs text-slate-500">${note}</p>` : ''}</div>`;
+    const langkah = r.orang.length ? `<ul class="text-xs sm:text-sm text-slate-700 space-y-0.5">${r.orang.map(o => `<li>${esc(o.lengkap)} → <strong>${esc(o.balik)}</strong>${o.tunggal ? ' (nama satu kata, tidak dibalik)' : ''}</li>`).join('')}</ul>` : '';
+    return `${r.kurang.length ? `<p class="text-sm font-bold text-amber-800">Masih kosong: ${esc(r.kurang.join(', '))}.</p>` : ''}
+      ${kotak('1. Balik nama penulis (gelar dibuang)', langkah || '<span class="text-slate-500">Isi nama penulis.</span>')}
+      ${kotak('2. Daftar pustaka • gaya modul', r.dp, 'Urutan: nama (dibalik). tahun. judul (miring). kota: penerbit. Diurutkan menurut abjad nama belakang di halaman Daftar Pustaka.' + (r.dkk ? ' Semua penulis ditulis; contoh modul P10 memakai “dkk.”, sedangkan uraian modul dan P11 menulis semua nama.' : ''))}
+      ${kotak('3. Kutipan dalam teks (bodynote)', `<ul class="space-y-1">${r.bodynote.map(b => `<li><span class="text-xs font-bold text-slate-500">${esc(b.pola)}:</span> ${esc(b.t)}</li>`).join('')}</ul>`, `Cukup nama belakang + tahun${s.values.hlm ? ' + halaman' : ' (+ halaman jika ada)'}.${r.dkk ? ' Lebih dari dua penulis: nama pertama + dkk.' : ''}${s.values.asli ? ' Sumber kedua: nama penulis asli, lalu “dalam” + sumber yang benar-benar dibaca.' : ''}`)}
+      ${kotak('4. Catatan kaki (footnote)', `<sup>1</sup> ${r.fn}`, 'Nama lengkap tidak dibalik. Sumber yang sama persis dengan catatan tepat di atasnya cukup ditulis <em>Ibid.</em>')}
+      ${kotak('➕ Gaya APA (dipakai Mendeley/Zotero/Word)', r.apa, 'Bentuk yang keluar otomatis dari manajer referensi. Pakai satu gaya saja dalam satu tulisan, sesuai pedoman dosen/lembaga.')}`;
+  },
+  render(d, s, n) {
+    const j = s.values.jenis || 'buku';
+    const field = ([k, l, t]) => `<label class="block min-w-0"><span class="text-xs font-bold text-slate-600">${esc(l)}</span>${t === 'area'
+      ? `<textarea data-live="${n}" data-key="${k}" rows="2" class="mt-1 block w-full px-3 py-2 rounded-lg border-[1.5px] border-slate-300 focus:border-ink bg-white text-sm outline-none">${esc(s.values[k] || '')}</textarea>`
+      : `<input data-live="${n}" data-key="${k}" type="text" value="${esc(s.values[k] || '')}" class="mt-1 block w-full px-3 py-2 rounded-lg border-[1.5px] border-slate-300 focus:border-ink bg-white text-sm outline-none">`}</label>`;
+    return `${(d.presets || []).length ? `<div class="mb-3 space-y-1.5">${labCap('Contoh dari modul dan latihan')}<div class="flex flex-wrap gap-1.5">${d.presets.map((p, i) => labBtn(n, 'preset', i, p.label, s.preset === i)).join('')}${labBtn(n, 'kosong', '', 'Kosongkan', false)}</div></div>` : ''}
+      <div class="flex flex-wrap gap-1.5 mb-3" role="group" aria-label="Jenis sumber">${PUS_JENIS.map(([k, l]) => labBtn(n, 'jenis', k, l, j === k)).join('')}</div>
+      <div class="grid gap-2 sm:grid-cols-2">${PUS_FIELDS[j].map(field).join('')}${field(['hlm', 'Halaman yang dikutip (untuk kutipan)'])}${field(['asli', 'Penulis asli, jika mengutip dari sumber kedua'])}</div>
+      <div id="lab-live-${n}" class="mt-3 space-y-2 min-w-0" aria-live="polite">${LAB_PUSTAKA.live(d, s)}</div>`;
+  },
+  on: {
+    preset(d, s, i) { const p = d.presets[+i]; if (!p) return; s.values = Object.assign({ jenis: 'buku', hlm: '', asli: '' }, p.v); s.preset = +i; },
+    kosong(d, s) { s.values = { jenis: s.values.jenis || 'buku', hlm: '', asli: '' }; s.preset = -1; },
+    jenis(d, s, k) { s.values.jenis = k; s.preset = -1; }
+  }
+};
+
+const LABS = { 'lab-5k': LAB_5K, 'lab-imbuhan': LAB_IMBUHAN, 'lab-kalimat': LAB_KALIMAT, 'lab-kalimat-en': LAB_SENTENCE, 'lab-jam': LAB_CLOCK, 'lab-rute': LAB_ROUTE, 'lab-bedah': LAB_BEDAH, 'lab-periksa': LAB_PERIKSA, 'lab-paragraf': LAB_PARAGRAF, 'lab-judul': LAB_JUDUL, 'lab-pustaka': LAB_PUSTAKA };

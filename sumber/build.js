@@ -26,6 +26,8 @@ const lib=[BD, {
 }];
 // Algoritma dan Pemrograman P9–P15 (menuju UAS)
 {const ALP=lib.find(c=>c.id==='algoritma-pemrograman');[[9,1],[10,4],[11,7],[12,0],[13,3],[14,6],[15,9]].forEach(([n,sd])=>ALP.meetings.push(spread(require('./data_alp_p'+n+'.js'),sd)));}
+// Bahasa Indonesia P9–P11 (menuju UAS)
+{const BI=lib.find(c=>c.id==='bahasa-indonesia');[[9,4],[10,7],[11,0]].forEach(([n,sd])=>BI.meetings.push(spread(require('./data_bindo_p'+n+'.js'),sd)));}
 // Section mandiri di luar jadwal kuliah (tidak ikut peta P1–P16)
 {const SDA=require('./sda.js');SDA.meetings.forEach((m,i)=>spread(m,(i*3)%10));lib.push(SDA);}
 {const DG=require('./diagram.js');DG.meetings.forEach((m,i)=>spread(m,(i*3+1)%10));lib.push(DG);}
@@ -43,6 +45,8 @@ MAT['algoritma-pemrograman']=Object.assign({},MAT['algoritma-pemrograman'],requi
 MAT['sif002-basis-data']=Object.assign({},MAT['sif002-basis-data'],require('./materi_bd_uas.js'));
 // DSI P9–P15 (menuju UAS) juga di berkas materi terpisah
 MAT['dasar-sistem-informasi']=Object.assign({},MAT['dasar-sistem-informasi'],require('./materi_dsi_uas.js'));
+// Bahasa Indonesia P9–P11 (menuju UAS) juga di berkas materi terpisah
+MAT['bahasa-indonesia']=Object.assign({},MAT['bahasa-indonesia'],require('./materi_bindo_uas.js'));
 Object.entries(MAT).forEach(([cid,mm])=>{const c=lib.find(x=>x.id===cid);Object.entries(mm).forEach(([mid,blocks])=>{const m=c.meetings.find(x=>x.id===mid);if(!m)throw new Error('materi '+cid+'/'+mid);m.materi=blocks;});});
 // ➕ Materi tambahan di luar modul
 const T=require('./tambahan.js');
