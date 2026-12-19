@@ -8,13 +8,13 @@ import crypto from 'node:crypto';
 import { transform } from 'esbuild';
 
 const SCRIPTS_DIR = path.resolve(process.cwd(), 'src/scripts');
-const ALL_SCRIPTS = ['stick.js', 'adegan.js', 'bertahap.js', 'sql-lab.js', 'trace-lab.js', 'algo-lab.js', 'algo-lab-linear.js', 'algo-lab-dasar.js', 'algo-lab-cabang.js', 'algo-lab-strategi.js', 'diagram-lab.js', 'web-lab.js', 'labs.js', 'playground-assessment.js', 'engine.js'];
+const ALL_SCRIPTS = ['stick.js', 'adegan.js', 'bertahap.js', 'sql-lab.js', 'trace-lab.js', 'algo-lab.js', 'algo-lab-linear.js', 'algo-lab-dasar.js', 'algo-lab-cabang.js', 'algo-lab-strategi.js', 'algo-kompleks.js', 'diagram-lab.js', 'web-lab.js', 'labs.js', 'playground-assessment.js', 'engine.js'];
 
 export const CHUNK_DEFS = {
   algo: {
-    files: ['algo-lab.js', 'algo-lab-linear.js', 'algo-lab-dasar.js', 'algo-lab-cabang.js', 'algo-lab-strategi.js'],
-    blocks: ['algo-lab'],
-    register: 'Object.assign(R,{"algo-lab":ALGO_LAB});'
+    files: ['algo-lab.js', 'algo-lab-linear.js', 'algo-lab-dasar.js', 'algo-lab-cabang.js', 'algo-lab-strategi.js', 'algo-kompleks.js'],
+    blocks: ['algo-lab', 'kompleksitas'],
+    register: 'Object.assign(R,{"algo-lab":ALGO_LAB,kompleksitas:KOMPLEKS_BLOCK});'
   },
   adegan: {
     files: ['stick.js', 'adegan.js'],
