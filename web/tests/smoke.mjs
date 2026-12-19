@@ -284,6 +284,21 @@ try {
     if (!(await page.locator('#appMain').getByText('K-S-P-O-Pel-K').count())) fail('lab-bedah BIndo P5 tidak menyelesaikan bedah kalimat');
   }
 
+  {
+    // Pemeriksa Tugas 1 (BIndo P7): teks latihan → temuan bernomor; teks diketik → hasil berubah tanpa kehilangan kursor
+    await visit('bahasa-indonesia', 'p7', 'simulator');
+    const main = page.locator('#appMain');
+    await main.getByRole('button', { name: 'Coba teks latihan', exact: true }).click();
+    if (!(await main.getByText('Kalimat diawali “Sehingga”').count())) fail('lab-periksa BIndo P7 tidak menandai kata hubung di awal kalimat');
+    if (!(await main.getByText('“kita buat”').count())) fail('lab-periksa BIndo P7 tidak menandai “kita buat”');
+    const ta = main.locator('textarea[data-key="teks"]');
+    await ta.fill('Judul Uji\nKita harus menjaga data. Dua kalimat. Tiga kalimat.');
+    if (!(await main.getByText('Kata ganti orang “Kita”').count())) fail('lab-periksa BIndo P7 tidak memperbarui hasil saat mengetik');
+    if (!(await ta.evaluate(el => document.activeElement === el))) fail('lab-periksa BIndo P7 kehilangan fokus saat mengetik');
+    await main.getByRole('button', { name: 'Perlu dicek', exact: true }).click();
+    if (await main.getByText('Kata ganti orang “Kita”').count()) fail('lab-periksa BIndo P7 saringan “Perlu dicek” tidak bekerja');
+  }
+
   await visit('bahasa-inggris', 'p3', 'simulator');
   await page.locator('#appMain').getByRole('button', { name: 'She', exact: true }).click();
   await page.locator('#appMain').getByRole('button', { name: 'study English', exact: true }).click();

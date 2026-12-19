@@ -9,7 +9,7 @@ const IMG = /^materi\/[a-z0-9/_-]+\.(webp|png|jpg)$/;
 const imgOk = src => IMG.test(String(src)) && fs.existsSync(path.resolve(process.cwd(), 'public', String(src)));
 
 // Jenis blok yang dikenali mesin (objek R di src/scripts/engine.js)
-export const BLOCK_TYPES = ['text', 'article', 'ayat', 'code', 'playground', 'callout', 'cards', 'list', 'flow', 'row', 'tabs', 'choices', 'table', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'reveal', 'say', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'adegan', 'penelusur', 'bertahap', 'kode-jelas', 'exercise'];
+export const BLOCK_TYPES = ['text', 'article', 'ayat', 'code', 'playground', 'callout', 'cards', 'list', 'flow', 'row', 'tabs', 'choices', 'table', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'reveal', 'say', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'adegan', 'penelusur', 'bertahap', 'kode-jelas', 'exercise'];
 
 const str = z.string().trim().min(1, 'tidak boleh kosong');
 const optValue = o => (o && typeof o === 'object' ? o.value : o);
@@ -189,6 +189,11 @@ const Block = z.lazy(() => z.looseObject({
         ctx.addIssue({ code: 'custom', path: ['urut'], message: `urut berisi nomor langkah 1–${b.urutan.length} (mulai dari 1, sesuai urutan[])` });
     }
     if (!b.inti || typeof b.inti !== 'object') ctx.addIssue({ code: 'custom', path: ['inti'], message: 'kode-jelas butuh inti { judul, html } (tampil sebelum ada baris yang diklik)' });
+  }
+  if (b.type === 'lab-periksa') {
+    ['kataGanti', 'awalParagraf', 'tanpaKoma', 'diTempat', 'kataTugas', 'manual'].forEach(k => { if (!Array.isArray(b[k]) || !b[k].length) ctx.addIssue({ code: 'custom', path: [k], message: `lab-periksa butuh ${k}[]` }); });
+    ['awalKalimat', 'tidakBaku', 'asing'].forEach(k => { const o = b[k]; if (!o || typeof o !== 'object' || !Object.keys(o).length || Object.values(o).some(v => typeof v !== 'string' || !v.trim())) ctx.addIssue({ code: 'custom', path: [k], message: `lab-periksa butuh ${k} {kata: saran} tanpa saran kosong` }); });
+    (b.manual || []).forEach((x, i) => { if (!x || !Number.isInteger(x.no) || typeof x.t !== 'string') ctx.addIssue({ code: 'custom', path: ['manual', i], message: 'item manual butuh { no, t }' }); });
   }
   if (b.type === 'lab-bedah') {
     if (!Array.isArray(b.items) || !b.items.length) ctx.addIssue({ code: 'custom', path: ['items'], message: 'lab-bedah butuh minimal 1 kalimat di items[]' });
