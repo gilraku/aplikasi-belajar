@@ -432,7 +432,7 @@ const defaultTab = m => { const t = availableTabs(m); return t.length ? t[0].id 
 // =====================================================================
 //  BLOK MATERI — setiap jenis blok punya fungsi render & aksi
 // =====================================================================
-const INTERACTIVE = new Set(['say', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'table', 'choices', 'reveal', 'tabs', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'penelusur', 'exercise', 'playground']);
+const INTERACTIVE = new Set(['say', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'table', 'choices', 'reveal', 'tabs', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'kompleksitas', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'penelusur', 'exercise', 'playground']);
 function countInteractive(m) {
   let n = 0;
   const walk = list => (list || []).forEach(b => {
@@ -952,6 +952,7 @@ ${cpp ? `<p class="text-xs text-slate-500">💡 C++ tidak bisa dijalankan di apl
 
   ...(typeof TRACE_LAB !== 'undefined' ? { 'trace-lab': TRACE_LAB } : {}),
   ...(typeof ALGO_LAB !== 'undefined' ? { 'algo-lab': ALGO_LAB } : {}),
+  ...(typeof KOMPLEKS_BLOCK !== 'undefined' ? { kompleksitas: KOMPLEKS_BLOCK } : {}),
   ...(typeof DG_LAB !== 'undefined' ? { 'dg-lab': DG_LAB } : {}),
   ...(typeof HTTP_LAB !== 'undefined' ? { 'http-lab': HTTP_LAB } : {}),
   ...(typeof DEVTOOLS_LAB !== 'undefined' ? { 'devtools-lab': DEVTOOLS_LAB } : {}),
@@ -1986,7 +1987,7 @@ function jumpTo(j) {
     let changed = false;
     // Blok yang hanya menampilkan satu bagian sekaligus: [daftar di data, kunci status, nilai status untuk bagian ke-i]
     const ONES = { tabs: ['tabs', 'active'], choices: ['options', 'sel'], steps: ['items', 'open'], symbols: ['groups', 'tab'], cara: ['tabs', 'tab'],
-      terminal: ['scenarios', 'sel'], table: ['modes', 'mode'], say: ['items', 'last'], diagram: ['parts', 'sel', it => it.id], shot: ['parts', 'sel', it => it.id] };
+      terminal: ['scenarios', 'sel'], table: ['modes', 'mode'], kompleksitas: ['kasus', 'sel'], say: ['items', 'last'], diagram: ['parts', 'sel', it => it.id], shot: ['parts', 'sel', it => it.id] };
     // Buka bagian yang cocok, termasuk blok di dalam baris (row) dan di dalam tab yang terpilih
     const open = k => {
       const bk = BLOCKS[k]; if (!bk) return;

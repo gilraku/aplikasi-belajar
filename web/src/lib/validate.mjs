@@ -9,7 +9,7 @@ const IMG = /^materi\/[a-z0-9/_-]+\.(webp|png|jpg)$/;
 const imgOk = src => IMG.test(String(src)) && fs.existsSync(path.resolve(process.cwd(), 'public', String(src)));
 
 // Jenis blok yang dikenali mesin (objek R di src/scripts/engine.js)
-export const BLOCK_TYPES = ['text', 'article', 'ayat', 'code', 'playground', 'callout', 'cards', 'list', 'flow', 'row', 'tabs', 'choices', 'table', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'reveal', 'say', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'adegan', 'penelusur', 'bertahap', 'kode-jelas', 'exercise'];
+export const BLOCK_TYPES = ['text', 'article', 'ayat', 'code', 'playground', 'callout', 'cards', 'list', 'flow', 'row', 'tabs', 'choices', 'table', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'reveal', 'say', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'kompleksitas', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'adegan', 'penelusur', 'bertahap', 'kode-jelas', 'exercise'];
 
 const str = z.string().trim().min(1, 'tidak boleh kosong');
 const optValue = o => (o && typeof o === 'object' ? o.value : o);
@@ -101,6 +101,24 @@ const Block = z.lazy(() => z.looseObject({
     } else if (!Array.isArray(d) || d.length < 3 || d.length > 8 || !d.every(int)) ctx.addIssue({ code: 'custom', path: ['data'], message: 'algo-lab butuh data 3–8 bilangan bulat 0–99' });
     else if (ALGO[b.algo] === 'cari-urut' && d.some((v, i) => i && d[i - 1] > v)) ctx.addIssue({ code: 'custom', path: ['data'], message: 'data pencarian biner harus sudah urut naik' });
     if ((kind === 'cari' || kind === 'cari-urut') && !int(b.target)) ctx.addIssue({ code: 'custom', path: ['target'], message: 'algoritma pencarian butuh target (bilangan bulat 0–99)' });
+  }
+  if (b.type === 'kompleksitas') {
+    const ALGOS = ['linear', 'biner', 'bubble', 'selection', 'insertion', 'merge', 'quick', 'stack', 'queue', 'linked', 'bigo', 'array1d', 'array2d', 'rekursi', 'perulangan', 'kembar', 'bst', 'hash', 'bfs', 'dfs', 'pointer', 'structsort', 'traversal', 'bsthapus', 'kurung', 'postfix', 'heap', 'dijkstra', 'greedy', 'koindp', 'ransel', 'cocok'];
+    const okUkur = (u, path) => {
+      if (u == null) return;
+      if (!Array.isArray(u) || u.length < 2 || u.some(x => !x || !Array.isArray(x.data) || !x.data.length)) ctx.addIssue({ code: 'custom', path, message: 'ukur butuh minimal 2 masukan { data: [...] }' });
+      else if (u.some((x, i) => i && x.data.length <= u[i - 1].data.length)) ctx.addIssue({ code: 'custom', path, message: 'ukur harus urut dari n kecil ke besar' });
+    };
+    if (b.banding) {
+      if (!Array.isArray(b.banding) || !b.banding.length || b.banding.some(a => !ALGOS.includes(a.algo) || typeof a.hitung !== 'string' || !a.nama)) ctx.addIssue({ code: 'custom', path: ['banding'], message: 'banding butuh [{ algo, hitung, nama }] dengan algo yang dikenal' });
+      if (!Array.isArray(b.set) || !b.set.length) ctx.addIssue({ code: 'custom', path: ['set'], message: 'banding butuh set [{ nama, ukur }]' });
+      else b.set.forEach((x, i) => { if (!x.nama) ctx.addIssue({ code: 'custom', path: ['set', i, 'nama'], message: 'set butuh nama' }); okUkur(x.ukur || [], ['set', i, 'ukur']); });
+    } else {
+      if (!ALGOS.includes(b.algo)) ctx.addIssue({ code: 'custom', path: ['algo'], message: `algo "${b.algo}" tidak dikenal` });
+      if (!Array.isArray(b.kasus) || !b.kasus.length || b.kasus.some(c => !c || !c.nama || !c.o || !c.kapan || !c.alasan)) ctx.addIssue({ code: 'custom', path: ['kasus'], message: 'kasus butuh [{ nama, o, kapan, alasan }]' });
+      else b.kasus.forEach((c, i) => { okUkur(c.ukur, ['kasus', i, 'ukur']); if (c.ukur && typeof b.hitung !== 'string') ctx.addIssue({ code: 'custom', path: ['hitung'], message: 'pengukuran butuh hitung (nama penghitung di lab)' }); });
+      if (b.memori && (!b.memori.o || !b.memori.kapan)) ctx.addIssue({ code: 'custom', path: ['memori'], message: 'memori butuh { o, kapan }' });
+    }
   }
   if (b.type === 'dg-lab') {
     const issue = (path, message) => ctx.addIssue({ code: 'custom', path, message });

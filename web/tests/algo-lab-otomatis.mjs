@@ -30,6 +30,8 @@ const server = http.createServer((req, res) => {
 const URL0 = `http://127.0.0.1:${server.address().port}${BASE}`;
 const { lib } = createRequire(path.resolve('../sumber/build.js'))('./build.js');
 const sda = lib.find(c => c.id === 'struktur-data-algoritma');
+// Pelajaran tanpa lab (mis. "Memilih Algoritma") dilewati di tes lab
+const adaLab = m => m.materi.some(b => b.type === 'algo-lab');
 
 const MIN = 1200, MAX = 1600; // batas lama satu langkah (AL_DWELL)
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
@@ -40,7 +42,7 @@ try {
     const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     await page.clock.install();
     // Di HP cukup beberapa pelajaran (tata letak tombol); di desktop semua pelajaran
-    const daftar = nama === 'HP' ? sda.meetings.filter((_, i) => i % 6 === 0) : sda.meetings;
+    const daftar = nama === 'HP' ? sda.meetings.filter(adaLab).filter((_, i) => i % 6 === 0) : sda.meetings.filter(adaLab);
     for (const m of daftar) {
       await page.goto(URL0 + `#/c/${sda.id}/m/${m.id}`); await page.waitForSelector('.al');
       const labs = page.locator('.al'), nLab = await labs.count();
@@ -145,7 +147,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
     const page = await ctx.newPage();
     const errs = []; page.on('pageerror', e => errs.push(e.message));
-    for (const m of sda.meetings) {
+    for (const m of sda.meetings.filter(adaLab)) {
       await page.goto(URL0 + `#/c/${sda.id}/m/${m.id}`); await page.waitForSelector('.al');
       const labs = page.locator('.al');
       for (let li = 0; li < await labs.count(); li++) {

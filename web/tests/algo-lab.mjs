@@ -17,7 +17,7 @@ const bad = (...m) => { fail++; if (fail < 20) console.error('✗', ...m); };
 // ---------- 1. Jejak ----------
 const ctx = { esc: s => String(s), hlCpp: s => s, document: { addEventListener() {} }, Math, JSON };
 vm.createContext(ctx);
-vm.runInContext(['algo-lab.js', 'algo-lab-linear.js', 'algo-lab-dasar.js', 'algo-lab-cabang.js', 'algo-lab-strategi.js'].map(f => fs.readFileSync(path.resolve('src/scripts', f), 'utf8')).join('\n') + ';this.AL = AL_ALGO; this.alProgram = alProgram; this.alSvg = alSvg;', ctx);
+vm.runInContext(['algo-lab.js', 'algo-lab-linear.js', 'algo-lab-dasar.js', 'algo-lab-cabang.js', 'algo-lab-strategi.js', 'algo-kompleks.js'].map(f => fs.readFileSync(path.resolve('src/scripts', f), 'utf8')).join('\n') + ';this.AL = AL_ALGO; this.alProgram = alProgram; this.alSvg = alSvg;', ctx);
 const AL = ctx.AL;
 const SORTS = ['bubble', 'selection', 'insertion', 'merge', 'quick'];
 let seed = 7; const rnd = k => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % k; };
@@ -434,6 +434,8 @@ const server = http.createServer((req, res) => {
 const URL0 = `http://127.0.0.1:${server.address().port}${BASE}`;
 const { lib } = createRequire(path.resolve('../sumber/build.js'))('./build.js');
 const sda = lib.find(c => c.id === 'struktur-data-algoritma');
+// Pelajaran tanpa lab (mis. "Memilih Algoritma") dilewati di tes lab
+const adaLab = m => m.materi.some(b => b.type === 'algo-lab');
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
@@ -442,7 +444,7 @@ try {
   const rows = await page.$$eval(`#mk-${sda.id} li`, l => l.length);
   if (rows !== sda.meetings.length) bad('beranda: jumlah pelajaran', rows);
   if (await page.$(`.peta th button:text("${sda.nama}")`)) bad('section ikut peta P1–P16');
-  for (const m of sda.meetings) {
+  for (const m of sda.meetings.filter(adaLab)) {
     await page.goto(URL0 + `#/c/${sda.id}/m/${m.id}`); await page.waitForSelector('.al');
     const step = () => page.$eval('.al .tabular-nums', e => e.textContent);
     await page.click('.al [data-act="next"]');
@@ -593,7 +595,7 @@ try {
   for (const [nama, vp] of [['HP', { width: 360, height: 800 }], ['desktop', { width: 1280, height: 900 }]]) {
     const ctxG = await browser.newContext({ viewport: vp, reducedMotion: 'reduce' }), pg = await ctxG.newPage();
     pg.on('pageerror', e => errs.push(e.message));
-    for (const m of sda.meetings) {
+    for (const m of sda.meetings.filter(adaLab)) {
       await pg.goto(URL0 + `#/c/${sda.id}/m/${m.id}`); await pg.waitForSelector('.al'); await pg.evaluate(() => document.fonts.ready);
       if (nama === 'HP') { const w = await pg.evaluate(() => document.documentElement.scrollWidth); if (w > vp.width) bad(m.id, 'HP melebar', w); }
       const temu = new Set(), labs = pg.locator('.al'), algos = m.materi.filter(b => b.type === 'algo-lab').map(b => b.algo);

@@ -74,6 +74,13 @@ const SDA = {
 <p><b>Kapan penting:</b> saat datanya besar. Untuk 10 data semua algoritma terasa cepat, tetapi untuk 1 juta data O(n²) bisa butuh berjam-jam sementara O(n log n) selesai dalam sekejap.</p>`),
       lab('bigo', [4, 8, 16, 32], undefined, 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Tebak berapa langkah yang dijalankan tiap fungsi, lalu lihat grafiknya untuk beberapa nilai n. Isi nilai n sendiri di bawah.'),
       OH,
+      A('Terbaik, rata-rata, dan terburuk', `<p>Untuk n yang <b>sama</b>, sebuah algoritma bisa butuh langkah yang berbeda, tergantung <b>susunan datanya</b>. Karena itu kompleksitas biasanya ditulis untuk tiga kasus:</p>
+<ul><li><b>Kasus terbaik</b> (<i>best case</i>): masukan yang paling menguntungkan. Pencarian linear: x ada di indeks 0, cukup 1 perbandingan, O(1).</li>
+<li><b>Kasus rata-rata</b> (<i>average case</i>): rata-rata dari semua kemungkinan masukan, biasanya data acak. Pencarian linear: rata-rata memeriksa sekitar n/2 data, O(n).</li>
+<li><b>Kasus terburuk</b> (<i>worst case</i>): masukan yang paling merugikan. Pencarian linear: x di indeks terakhir atau tidak ada, n perbandingan, O(n).</li></ul>
+<p><b>Yang paling sering dipakai adalah kasus terburuk</b>, karena memberi jaminan: algoritma tidak akan lebih lambat dari itu. Kasus rata-rata menggambarkan pemakaian sehari-hari. Kasus terbaik jarang dijadikan pegangan, tapi berguna untuk mengenali data yang membuat sebuah algoritma sangat cepat, misalnya insertion sort pada data yang sudah urut.</p>
+<p>Selain waktu, ada <b>kompleksitas memori</b> (<i>space complexity</i>): berapa memori <b>tambahan</b> yang dibutuhkan selain data itu sendiri. Bubble sort hanya butuh variabel tmp, jadi O(1). Merge sort butuh array bantu sebesar data, jadi O(n). Rekursi juga memakai memori, satu kotak call stack per pemanggilan yang belum selesai.</p>
+<p>Setiap pelajaran algoritma punya kotak <b>Kompleksitas</b> berisi ketiga kasus, memorinya, dan contoh masukan yang memicunya. Angkanya diukur langsung dari kode lab. Perbandingan semua algoritma ada di <a href="#/c/struktur-data-algoritma/m/memilih-algoritma">Memilih Algoritma</a>.</p>`, 'Tiga kasus'),
       salah(`<ul><li><b>Menganggap dua perulangan berurutan sebagai O(n²).</b> Perulangan yang berurutan (satu selesai, lalu yang lain) dijumlah: n + n = 2n, tetap O(n). O(n²) hanya kalau perulangannya <b>di dalam</b> perulangan lain.</li>
 <li><b>Ikut menulis konstanta.</b> O(2n) dan O(n + 5) ditulis O(n), karena yang dilihat hanya bagian yang paling cepat tumbuh.</li>
 <li><b>Mengira O(1) berarti satu baris kode.</b> O(1) berarti banyak langkahnya tidak bergantung pada n. Sepuluh baris tanpa perulangan tetap O(1).</li></ul>`)
@@ -189,11 +196,6 @@ const SDA = {
 <li><b>Keluaran:</b> indeks tempat <code>x</code> ditemukan, atau <code>-1</code> kalau tidak ada.</li></ul>
 <p><b>Kapan dipakai:</b> data tidak urut, datanya sedikit, atau data hanya dicari sekali. Kelebihannya, data tidak perlu diurutkan dulu dan kodenya pendek.</p>`),
       lab('linear', [12, 7, 25, 3, 18, 9], 3, DESC),
-      tbl('Berapa langkah yang dibutuhkan?', ['Kasus', 'Kapan terjadi', 'Perbandingan'], [
-        ['Terbaik', 'x ada di indeks 0', '1'],
-        ['Terburuk', 'x ada di indeks terakhir, atau tidak ada sama sekali', 'n'],
-        ['Rata-rata', 'x ada di posisi acak', 'sekitar n/2']
-      ]),
       OH,
       salah(`<ul><li><b>Menulis <code>return -1</code> di dalam perulangan</b> (misalnya di bagian <code>else</code>). Akibatnya fungsi berhenti setelah memeriksa a[0] saja. <code>return -1</code> harus di luar <code>for</code>, setelah semua data diperiksa.</li>
 <li><b>Batas perulangan <code>i &lt;= n</code></b>. Indeks terakhir adalah n-1, jadi a[n] sudah di luar array.</li>
@@ -269,11 +271,6 @@ const SDA = {
 <ul><li><code>key</code> = angka yang sedang disisipkan. Disimpan dulu karena posisinya akan ditimpa saat menggeser.</li><li><code>j</code> = posisi yang dibandingkan dengan key, berjalan ke kiri.</li><li><b>Menggeser</b> (<code>a[j + 1] = a[j]</code>) berbeda dengan menukar: hanya menyalin satu arah.</li></ul>
 <p><b>Kapan dipakai:</b> data sedikit atau <b>hampir urut</b>. Pada data yang sudah urut, insertion sort hanya butuh sekitar n perbandingan.</p>`),
       lab('insertion', [12, 11, 13, 5, 6], undefined, DESC),
-      tbl('Berapa langkah yang dibutuhkan?', ['Keadaan data', 'Perbandingan', 'Contoh'], [
-        ['Sudah urut', 'n - 1 (O(n))', '1, 2, 3, 4, 5'],
-        ['Acak', 'sekitar n²/4', '3, 5, 1, 4, 2'],
-        ['Urut terbalik', 'n(n-1)/2 (O(n²))', '5, 4, 3, 2, 1']
-      ]),
       salah(`<ul><li><b>Urutan kondisi <code>a[j] &gt; key &amp;&amp; j &gt;= 0</code></b>. Saat j = -1, a[-1] dibaca dulu sebelum j dicek. Tulis <code>j &gt;= 0</code> lebih dulu, karena <code>&amp;&amp;</code> berhenti begitu bagian kiri false.</li>
 <li><b>Menyisipkan di <code>a[j]</code></b>. Setelah perulangan, j menunjuk angka yang <b>tidak</b> lebih besar dari key, jadi key masuk ke <code>a[j + 1]</code>.</li>
 <li><b>Tidak menyimpan key</b> dan memakai a[i] langsung. Setelah digeser, a[i] sudah tertimpa.</li></ul>`)
@@ -757,5 +754,6 @@ const SDA = {
   ]
 };
 // Nomor pelajaran mengikuti urutan di atas (Dasar dulu), supaya menyisipkan pelajaran baru tidak perlu menomori ulang.
+require('./sda_kompleksitas.js')(SDA);
 SDA.meetings.forEach((m, i) => { m.nomor = i + 1; });
 module.exports = SDA;
