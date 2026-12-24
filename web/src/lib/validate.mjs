@@ -9,7 +9,7 @@ const IMG = /^materi\/[a-z0-9/_-]+\.(webp|png|jpg)$/;
 const imgOk = src => IMG.test(String(src)) && fs.existsSync(path.resolve(process.cwd(), 'public', String(src)));
 
 // Jenis blok yang dikenali mesin (objek R di src/scripts/engine.js)
-export const BLOCK_TYPES = ['text', 'article', 'ayat', 'code', 'playground', 'callout', 'cards', 'list', 'flow', 'row', 'tabs', 'choices', 'table', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'reveal', 'say', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'kompleksitas', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'adegan', 'penelusur', 'bertahap', 'kode-jelas', 'exercise'];
+export const BLOCK_TYPES = ['text', 'article', 'ayat', 'code', 'playground', 'callout', 'cards', 'list', 'flow', 'row', 'tabs', 'choices', 'table', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'reveal', 'say', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'kompleksitas', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'adegan', 'penelusur', 'bertahap', 'kode-jelas', 'tebak', 'duel', 'balapan', 'exercise'];
 
 const str = z.string().trim().min(1, 'tidak boleh kosong');
 const optValue = o => (o && typeof o === 'object' ? o.value : o);
@@ -207,6 +207,31 @@ const Block = z.lazy(() => z.looseObject({
         ctx.addIssue({ code: 'custom', path: ['urut'], message: `urut berisi nomor langkah 1–${b.urutan.length} (mulai dari 1, sesuai urutan[])` });
     }
     if (!b.inti || typeof b.inti !== 'object') ctx.addIssue({ code: 'custom', path: ['inti'], message: 'kode-jelas butuh inti { judul, html } (tampil sebelum ada baris yang diklik)' });
+  }
+  if (b.type === 'tebak' || b.type === 'duel') {
+    const issue = (path, message) => ctx.addIssue({ code: 'custom', path, message }), teks = x => typeof x === 'string' && x.trim() !== '';
+    const L = Array.isArray(b.langkah) ? b.langkah : [];
+    if (!teks(b.title) || !teks(b.q) || !teks(b.why)) issue(['q'], `${b.type} butuh title, q, dan why`);
+    if (!Array.isArray(b.opts) || b.opts.length < 2 || !b.opts.every(teks) || !Number.isInteger(b.ans) || !b.opts[b.ans]) issue(['ans'], `${b.type} butuh opts[] (minimal 2) dan ans (indeks pilihan yang benar)`);
+    if (!b.sort && (L.length < 2 || !L.every(x => x && teks(x.say)))) issue(['langkah'], `${b.type} butuh minimal 2 langkah { say }`);
+    else if (b.type === 'tebak') {
+      const isi = b.array || (b.tabel && b.tabel.baris) || b.kandidat || [];
+      if (b.tabel && (!Array.isArray(b.tabel.kolom) || !Array.isArray(b.tabel.baris) || b.tabel.baris.some(r => !Array.isArray(r) || r.length !== b.tabel.kolom.length))) issue(['tabel'], 'tabel butuh { kolom, baris } dengan banyak sel yang sama');
+      if ([b.array, b.tabel, b.kandidat].filter(Boolean).length > 1) issue(['array'], 'pilih salah satu: array, tabel, atau kandidat (indeks on/ok/off menunjuk ke situ)');
+      L.forEach((x, i) => {
+        if (['on', 'ok', 'off'].some(k => (x[k] || []).some(v => !Number.isInteger(v) || v < 0 || v >= isi.length))) issue(['langkah', i], 'on/ok/off menunjuk indeks yang tidak ada');
+        if ((x.baris || []).some(v => !Number.isInteger(v) || !(b.kode || [])[v])) issue(['langkah', i, 'baris'], 'baris menunjuk baris kode yang tidak ada');
+        if (x.kartu && (!Array.isArray(x.kartu) || x.kartu.length !== 2)) issue(['langkah', i, 'kartu'], 'kartu butuh [judul, teks]');
+      });
+      if (L.some(x => x.out != null) !== teks(b.keluaran)) issue(['keluaran'], 'keluaran (judul kotak) dan out di salah satu langkah harus dipakai berpasangan');
+    } else {
+      if (!Array.isArray(b.nama) || b.nama.length !== 2 || !b.nama.every(teks)) issue(['nama'], 'duel butuh nama: [kiri, kanan]');
+      if (b.menang != null && b.menang !== 0 && b.menang !== 1) issue(['menang'], 'menang berisi 0 (kiri) atau 1 (kanan)');
+      const sorts = ['bubble', 'selection', 'insertion', 'merge', 'quick'];
+      if (b.sort) { if (!Array.isArray(b.sort.algo) || b.sort.algo.length !== 2 || !b.sort.algo.every(a => sorts.includes(a)) || !Array.isArray(b.sort.data) || b.sort.data.length < 3 || !b.sort.data.every(v => Number.isInteger(v) && v > 0)) issue(['sort'], `sort butuh algo: [dua dari ${sorts.join(', ')}] dan data (minimal 3 bilangan bulat positif)`); }
+      else if (b.kolom) L.forEach((x, i) => { if ([x.kiri, x.kanan].some(r => !Array.isArray(r) || r.some(v => !Array.isArray(v) || v.length !== b.kolom.length))) issue(['langkah', i], 'langkah tabel butuh kiri dan kanan berupa baris sepanjang kolom[]'); });
+      else L.forEach((x, i) => { if (!teks(x.a) || !teks(x.kiri) || !teks(x.kanan)) issue(['langkah', i], 'langkah duel butuh a (sisi yang dibandingkan), kiri, dan kanan'); });
+    }
   }
   if (b.type === 'lab-periksa') {
     ['kataGanti', 'awalParagraf', 'tanpaKoma', 'diTempat', 'kataTugas', 'manual'].forEach(k => { if (!Array.isArray(b[k]) || !b[k].length) ctx.addIssue({ code: 'custom', path: [k], message: `lab-periksa butuh ${k}[]` }); });

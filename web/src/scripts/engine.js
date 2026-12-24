@@ -432,7 +432,7 @@ const defaultTab = m => { const t = availableTabs(m); return t.length ? t[0].id 
 // =====================================================================
 //  BLOK MATERI — setiap jenis blok punya fungsi render & aksi
 // =====================================================================
-const INTERACTIVE = new Set(['say', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'table', 'choices', 'reveal', 'tabs', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'kompleksitas', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'penelusur', 'exercise', 'playground']);
+const INTERACTIVE = new Set(['say', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'table', 'choices', 'reveal', 'tabs', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'kompleksitas', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'penelusur', 'tebak', 'duel', 'balapan', 'exercise', 'playground']);
 function countInteractive(m) {
   let n = 0;
   const walk = list => (list || []).forEach(b => {
@@ -960,6 +960,7 @@ ${cpp ? `<p class="text-xs text-slate-500">💡 C++ tidak bisa dijalankan di apl
   ...(typeof ADEGAN_BLOCK !== 'undefined' ? { adegan: ADEGAN_BLOCK } : {}),
   ...(typeof PENELUSUR_BLOCK !== 'undefined' ? { penelusur: PENELUSUR_BLOCK } : {}),
   ...(typeof BERTAHAP_BLOCK !== 'undefined' ? { bertahap: BERTAHAP_BLOCK } : {}),
+  ...(typeof TEBAK_BLOCK !== 'undefined' ? { tebak: TEBAK_BLOCK, duel: DUEL_BLOCK, balapan: BALAPAN_BLOCK } : {}),
   ...(typeof KODE_JELAS_BLOCK !== 'undefined' ? { 'kode-jelas': KODE_JELAS_BLOCK } : {}),
   ...(typeof LABS !== 'undefined' ? LABS : {}),
 
