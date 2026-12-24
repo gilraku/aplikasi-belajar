@@ -441,4 +441,28 @@ module.exports = {
     R('Contraction hierarchies', 'https://en.wikipedia.org/wiki/Contraction_hierarchies', WIKI_EN, 'EN', 'Cara mempercepat pencarian rute di peta besar dengan jalan pintas yang dihitung lebih dulu.', 'Dari sini ke aplikasi peta'),
     R('Traffic prediction with advanced Graph Neural Networks', 'https://deepmind.google/blog/traffic-prediction-with-advanced-graph-neural-networks/', 'Google DeepMind', 'EN', 'Cara Google Maps memperkirakan waktu tempuh.', 'Dari sini ke aplikasi peta'),
   ],
+
+  // ===================== SYSTEM DESIGN =====================
+  'system-design/satu-ke-banyak-server': [
+    R('Scalability', 'https://en.wikipedia.org/wiki/Scalability', WIKI_EN, 'EN', 'Perbedaan vertical scaling dan horizontal scaling.', 'Dua cara menambah kapasitas'),
+    R('Single point of failure', 'https://en.wikipedia.org/wiki/Single_point_of_failure', WIKI_EN, 'EN', 'Bagian yang menghentikan seluruh sistem kalau rusak.', 'Dua cara menambah kapasitas'),
+  ],
+  'system-design/load-balancer': [
+    R('HTTP Load Balancing', 'https://docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/', 'Dokumentasi NGINX', 'EN', 'Cara membagi permintaan di Nginx, termasuk round robin dan least connections.', 'Tugas load balancer'),
+    R('HTTP Health Checks', 'https://docs.nginx.com/nginx/admin-guide/load-balancer/http-health-check/', 'Dokumentasi NGINX', 'EN', 'Pemeriksaan pasif dan aktif, serta arti max_fails dan fail_timeout.', 'Membaca pengaturannya'),
+  ],
+  'system-design/cache': [
+    R('Cache-Aside pattern', 'https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside', 'Microsoft Learn', 'EN', 'Pola cache-aside, dan alasan basis data diubah dulu sebelum isi cache dihapus.', 'Mengapa salinannya dihapus saat data berubah'),
+  ],
+  'system-design/basis-data-ramai': [
+    R('How MySQL Uses Indexes', 'https://dev.mysql.com/doc/refman/8.4/en/mysql-indexes.html', MYSQL, 'EN', 'Cara index dipakai untuk menghindari pembacaan seluruh tabel.', 'Urutan yang masuk akal'),
+    R('Replication', 'https://dev.mysql.com/doc/refman/8.4/en/replication.html', MYSQL, 'EN', 'Replikasi asinkron, dan membagi pekerjaan membaca ke replika.', 'Harga yang dibayar'),
+    R('Sharding pattern', 'https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding', 'Microsoft Learn', 'EN', 'Cara memecah data dan hal yang perlu dipertimbangkan.', 'Harga yang dibayar'),
+  ],
+  'system-design/antrean-pesan': [
+    R('Work Queues', 'https://www.rabbitmq.com/tutorials/tutorial-two-python', 'Dokumentasi RabbitMQ', 'EN', 'Membagi pekerjaan ke beberapa worker, dan apa yang terjadi kalau worker mati.', 'Mengapa perlu antrean'),
+  ],
+  'system-design/studi-kasus-krs': [
+    R('Race condition', 'https://en.wikipedia.org/wiki/Race_condition', WIKI_EN, 'EN', 'Kesalahan yang muncul karena urutan kejadian.', 'Cache tidak boleh memutuskan'),
+  ],
 };

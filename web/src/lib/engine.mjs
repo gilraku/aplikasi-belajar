@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import { transform } from 'esbuild';
 
 const SCRIPTS_DIR = path.resolve(process.cwd(), 'src/scripts');
-const ALL_SCRIPTS = ['stick.js', 'adegan.js', 'bertahap.js', 'duel.js', 'balapan.js', 'sql-lab.js', 'trace-lab.js', 'algo-lab.js', 'algo-lab-linear.js', 'algo-lab-dasar.js', 'algo-lab-cabang.js', 'algo-lab-strategi.js', 'algo-kompleks.js', 'diagram-lab.js', 'web-lab.js', 'labs.js', 'playground-assessment.js', 'engine.js'];
+const ALL_SCRIPTS = ['stick.js', 'adegan.js', 'bertahap.js', 'duel.js', 'balapan.js', 'sistem.js', 'sql-lab.js', 'trace-lab.js', 'algo-lab.js', 'algo-lab-linear.js', 'algo-lab-dasar.js', 'algo-lab-cabang.js', 'algo-lab-strategi.js', 'algo-kompleks.js', 'diagram-lab.js', 'web-lab.js', 'labs.js', 'playground-assessment.js', 'engine.js'];
 
 export const CHUNK_DEFS = {
   algo: {
@@ -47,7 +47,7 @@ export const CHUNK_DEFS = {
     register: 'Object.assign(R,{bertahap:BERTAHAP_BLOCK,"kode-jelas":KODE_JELAS_BLOCK});'
   },
   tebak: {
-    files: ['duel.js', 'balapan.js'],
+    files: ['duel.js', 'balapan.js', 'sistem.js'],
     blocks: ['tebak', 'duel', 'balapan'],
     register: 'Object.assign(R,{tebak:TEBAK_BLOCK,duel:DUEL_BLOCK,balapan:BALAPAN_BLOCK});'
   },

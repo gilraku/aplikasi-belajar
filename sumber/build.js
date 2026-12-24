@@ -33,6 +33,7 @@ const lib=[BD, {
 {const DG=require('./diagram.js');DG.meetings.forEach((m,i)=>spread(m,(i*3+1)%10));lib.push(DG);}
 {const AW=require('./alat_web.js');AW.meetings.forEach((m,i)=>spread(m,(i*3+2)%10));lib.push(AW);}
 {const JKW=require('./jaringan_web.js');JKW.meetings.forEach((m,i)=>spread(m,(i*3+1)%10));lib.push(JKW);}
+{const SD=require('./sistem_design.js');SD.meetings.forEach((m,i)=>spread(m,(i*3+2)%10));lib.push(SD);}
 // 📖 Materi lengkap per pertemuan
 const MAT={'dasar-sistem-informasi':require('./materi_dsi.js'),'bahasa-indonesia':require('./materi_bindo.js'),'aik':require('./materi_aik.js'),'pemrograman-web-dinamis':require('./materi_pwd.js'),'sif002-basis-data':require('./materi_bd.js'),'algoritma-pemrograman':require('./materi_alp.js'),'bahasa-inggris':require('./materi_bing.js')};
 // AIK P9–P14 (menuju UAS) ada di berkas materi terpisah
@@ -60,7 +61,7 @@ const enc=o=>JSON.stringify(o).replace(/</g,'\\u003c');
 // Template HTML mandiri dengan data penuh dan mesin browser yang sama dengan Astro.
 const render = ({ library = lib, css, code } = {}) => {
   const web = path.join(__dirname, '../web/src/scripts');
-  const script = code ?? ['stick.js', 'adegan.js', 'bertahap.js', 'duel.js', 'balapan.js', 'sql-lab.js', 'trace-lab.js', 'algo-lab.js', 'algo-lab-linear.js', 'algo-lab-dasar.js', 'algo-lab-cabang.js', 'algo-lab-strategi.js', 'algo-kompleks.js', 'diagram-lab.js', 'web-lab.js', 'labs.js', 'playground-assessment.js', 'engine.js'].map(name => fs.readFileSync(path.join(web, name), 'utf8')).join('\n');
+  const script = code ?? ['stick.js', 'adegan.js', 'bertahap.js', 'duel.js', 'balapan.js', 'sistem.js', 'sql-lab.js', 'trace-lab.js', 'algo-lab.js', 'algo-lab-linear.js', 'algo-lab-dasar.js', 'algo-lab-cabang.js', 'algo-lab-strategi.js', 'algo-kompleks.js', 'diagram-lab.js', 'web-lab.js', 'labs.js', 'playground-assessment.js', 'engine.js'].map(name => fs.readFileSync(path.join(web, name), 'utf8')).join('\n');
   const semOrd = s => { const m = /(\d+)/.exec(String(s || '')); return m ? Number(m[1]) : 999; };
   const sems = [...new Set(library.filter(c => !c.jalur).map(c => (c.semester && String(c.semester).trim()) || 'Semester 1'))].sort((a, b) => (semOrd(a) - semOrd(b)) || a.localeCompare(b));
   const sem = sems[sems.length - 1] || 'Semester 1';

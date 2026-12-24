@@ -160,7 +160,7 @@ const periksaTeks = (jenis, q) => {
 cariSoal.filter((_, i) => i % 6 === 0).forEach(s => periksaTeks('cari', s.q)); grafSoal.filter((_, i) => i % 6 === 0).forEach(s => periksaTeks('graf', s.q)); ruteSoal.filter((_, i) => i % 12 === 0).forEach(s => periksaTeks('rute', s.q));
 Object.keys(BP_KOIN).forEach(koin => { for (let J = BP_MIN; J <= BP_MAX; J++) periksaTeks('koin', BP.koin.soal({ koin, J })); });
 
-const found = lib.flatMap(c => c.meetings.flatMap(m => (m.materi || []).filter(b => b && b.type === 'balapan' && b.jenis).map(b => ({ c: c.id, m: m.id, b }))));
+const found = lib.flatMap(c => c.meetings.flatMap(m => (m.materi || []).filter(b => b && b.type === 'balapan' && ['cari', 'graf', 'koin', 'rute'].includes(b.jenis)).map(b => ({ c: c.id, m: m.id, b }))));
 ok(found.map(f => f.b.jenis).join() === 'cari,graf,rute,koin', 'balapan yang terpasang', found.map(f => f.b.jenis));
 console.log(`balapan: ${cek} pemeriksaan hitungan selesai`);
 
