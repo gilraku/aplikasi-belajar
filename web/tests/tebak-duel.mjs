@@ -12,6 +12,7 @@ import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
+import { paralel } from './bantu/paralel.mjs';
 
 let cek = 0;
 const fails = [];
@@ -96,20 +97,66 @@ for (const { c, m, b } of found) {
     ok(b.ans === (x === y ? 2 : x < y ? 0 : 1) && b.menang === (x === y ? undefined : +(x > y)), di, 'pemenang tidak sesuai hitungan', x, y);
     [x, y].forEach(v => ok(b.why.includes(`<strong>${v}</strong>`), di, 'alasan tidak menyebut', v));
   }
-  if (b.type === 'duel' && b.kolom) {
-    const [ki, ka] = ['kiri', 'kanan'].map(k => b.langkah.flatMap(x => x[k]));
-    ok(depan(benar) === ka.length, di, `jawaban ${benar}, tabel berisi ${ka.length} baris`);
-    ok(ka.filter(r => !r.includes('NULL')).join(';') === ki.join(';'), di, 'LEFT JOIN tanpa baris NULL harus sama dengan INNER JOIN');
-  }
-  if (b.tabel) {
-    const lolos = b.tabel.baris.map((r, i) => r[1] >= 2020 || r[2] >= 3 ? i : -1).filter(i => i >= 0);
-    ok(b.langkah.flatMap(x => x.ok || []).join() === lolos.join() && depan(benar) === lolos.length && b.langkah.at(-1).out.startsWith(lolos.length + ' '), di, 'baris yang lolos tidak sesuai syarat');
-    ok(b.tabel.baris.filter(r => r[1] >= 2020 && r[2] >= 3).length === 2, di, 'hasil AND harus 2 baris');
-  }
-  if (b.array) {
-    const K = depan(b.desc.match(/K = \d+/)[0]), at = b.array.indexOf(K);
-    ok(depan(benar) === at + 1 && b.langkah.at(-1).out === String(at) && b.langkah.filter(x => (x.on || []).length).length === at + 1, di, 'banyak perbandingan tidak sesuai data');
-  }
+  if (b.type === 'duel') ok(b.sort || b.menang == null || b.ans === b.menang || /Berapa/.test(b.q), di, 'jawaban dan pemenang tidak sejalan');
+  if (b.type === 'duel' && b.kolom && /Berapa/.test(b.q)) ok(depan(benar) === b.langkah.flatMap(x => x.kanan).length, di, `jawaban ${benar} tidak sama dengan isi tabel kanan`);
+}
+// Setiap jawaban yang bisa dihitung dijalankan ulang: C++ lewat g++, SQL lewat lab SQL Sinau (dialek MariaDB)
+const ambil = judul => { const x = found.filter(f => f.b.title === judul); ok(x.length === 1, `blok "${judul}" ada ${x.length}`); return x[0].b; };
+const jawab = b => b.opts[b.ans];
+{
+  const cpp = (isi, atas = '') => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tebak-'));
+    fs.writeFileSync(path.join(dir, 'u.cpp'), `#include <iostream>\n#include <string>\nusing namespace std;\n${atas}\nint main() {\n${isi}\n}`);
+    execFileSync('g++', ['-std=c++11', '-o', path.join(dir, 'u'), path.join(dir, 'u.cpp')], { stdio: 'pipe' });
+    const o = execFileSync(path.join(dir, 'u')).toString().trim(); fs.rmSync(dir, { recursive: true }); return o;
+  };
+  let b = ambil('Isi Elemen Terakhir');
+  ok(cpp(b.kode.join('\n')) === jawab(b) && b.langkah.at(-1).out === jawab(b), b.title, 'keluaran C++ berbeda');
+  ok(cpp(b.kode.slice(0, 3).join('\n') + 'for (int i = 0; i < 5; i++) cout << a[i] << " ";') === '10 30 60 60 60', b.title, 'isi akhir array');
+  b = ambil('Nilai Siapa yang Berubah?');
+  ok(cpp(b.kode.join('\n') + 'cout << " " << tono.no_induk;', 'struct siswa { int no_induk; string nama; float nilai; };') === jawab(b) + ' 1', b.title, 'keluaran C++ berbeda');
+  b = ambil('Fibonacci dengan Loop vs Rekursi');
+  const n = b.langkah.map(x => depan(x.a));
+  const fib = cpp(n.map(k => `P = T = 0; if (fibonacci(${k}) != loop(${k})) cout << "beda"; cout << T << " " << P << ";";`).join('\n'), 'long P, T; int fibonacci(int n) { P++; if (n <= 1) return n; return fibonacci(n - 1) + fibonacci(n - 2); }\nint loop(int n) { int a = 0, b = 1; for (int i = 2; i <= n; i++) { int c = a + b; T++; a = b; b = c; } return b; }');
+  ok(fib === b.langkah.map(x => `${depan(x.kiri)} ${depan(x.kanan)};`).join('') && depan(jawab(b)) === depan(b.langkah[n.indexOf(5)].kanan), b.title, 'hitungan berbeda', fib);
+  b = ambil('Variabel Lokal vs Static');
+  ok(cpp('for (int i = 0; i < 3; i++) cout << A() << B();', b.nama.map((d, i) => `int ${'AB'[i]}() { ${d} n++; return n; }`).join('\n')) === '111213' && jawab(b) === '3', b.title, 'keluaran C++ berbeda');
+  b = ambil('Tanpa Sentinel vs Dengan Sentinel');
+  const data = b.desc.match(/<code>([\d ]+)<\/code>/)[1].split(' '), K = b.langkah.map(x => depan(x.a));
+  // Banding() menghitung setiap perbandingan i < n dan A[i] != K, termasuk satu pemeriksaan sesudah loop
+  const sen = cpp(`int n = ${data.length}; int A[${data.length + 1}] = {${data}}; int cari[] = {${K}}; for (int K : cari) { C = 0; int i = 0; while (H(i < n) && H(A[i] != K)) i++; H(i < n); cout << C << " "; int p = i; A[n] = K; C = 0; i = 0; while (H(A[i] != K)) i++; H(i < n); cout << C << (p == i ? ";" : "beda"); }`, 'int C; bool H(bool x) { C++; return x; }');
+  ok(sen === b.langkah.map(x => `${depan(x.kiri)} ${depan(x.kanan)};`).join('') && depan(jawab(b)) === depan(b.langkah.at(-1).kanan) && !data.includes(String(K.at(-1))), b.title, 'hitungan berbeda', sen);
+}
+{
+  const sql = { }; vm.createContext(sql); vm.runInContext(baca('sql-lab.js') + '\nthis.jalan = runSqlLab; this.sesi = sqlSession;', sql);
+  const butuh = createRequire(path.resolve('../sumber/build.js')), { SEED } = butuh('./bd_uas_util.js'), { PERINTAH_FK } = butuh('./tebak_duel_bd.js'), { PERINTAH_AUTO, MHS3 } = butuh('./tebak_duel_pwd.js');
+  const db = seed => { const d = sql.sesi(); d.dialect = 'mariadb'; const r = sql.jalan(d, seed); ok(r.ok, 'seed SQL gagal', r.text); return q => sql.jalan(d, q); };
+  const baris = t => t.trim().split('\n').slice(1, -1).map(l => l.split('|').map(x => x.trim()));
+  const teks = r => r.map(x => x.map(String).join('|')).sort().join(';');
+  const lima = db(SEED.lima), sepuluh = db(SEED.sepuluh), lengkap = db(SEED.lengkap);
+  let b = ambil('AND Diganti OR'), h = baris(lima(b.kode.join('\n')).text);
+  const lolos = x => [...new Set(x.langkah.flatMap(l => l.ok || []))].map(i => x.tabel.baris[i]);
+  ok(teks(h) === teks(lolos(b)) && depan(jawab(b)) === h.length && b.langkah.at(-1).out.startsWith(h.length + ' '), b.title, 'hasil SQL berbeda', teks(h));
+  ok(baris(lima(b.kode.join('\n').replace(' OR ', ' AND ')).text).length === 2, b.title, 'hasil AND harus 2 baris');
+  b = ambil('Berapa Rows Affected?'); h = lima(b.kode.join('\n')).text.replace(/\s+/g, ' ');
+  const [aff, , match, chg] = [/(\d+) rows? affected/, /x?/, /matched: (\d+)/, /Changed: (\d+)/].map(r => (h.match(r) || [])[1]);
+  ok(+aff === depan(jawab(b)) && aff === chg && lolos(b).length === +aff && b.langkah.at(-1).out === `${aff} rows affected · Rows matched: ${match} Changed: ${chg}`, b.title, 'pesan SQL berbeda', h);
+  b = ambil("LIKE 'S%' vs LIKE '%s%'");
+  ['kiri', 'kanan'].forEach((s, i) => { const g = baris(lima(`SELECT judul FROM buku WHERE judul ${b.nama[i]};`).text); ok(teks(g) === teks(b.langkah.flatMap(x => x[s])), b.title, s, 'hasil SQL berbeda', teks(g)); });
+  b = ambil('Syarat di WHERE vs di HAVING');
+  const [w, v] = ['WHERE stok >= 3 GROUP BY pengarang', 'GROUP BY pengarang HAVING SUM(stok) >= 3'].map((q, i) => { ok(b.desc.includes(q.replace('>', '&gt;')), b.title, 'kueri di deskripsi berubah'); const g = baris(sepuluh(`SELECT pengarang, SUM(stok) FROM buku ${q};`).text); ok(teks(g) === teks(b.langkah.flatMap(x => x[['kiri', 'kanan'][i]])), b.title, 'hasil SQL berbeda', teks(g)); return g.map(x => x[0]); });
+  ok(v.filter(x => !w.includes(x)).join() === jawab(b), b.title, 'pengarang yang hanya lolos HAVING');
+  b = ambil('➕ INNER JOIN vs LEFT JOIN');
+  ['INNER', 'LEFT'].forEach((j, i) => { const g = baris(lengkap(`SELECT b.id_buku, p.id_pinjam FROM buku b ${j} JOIN peminjaman p ON p.id_buku = b.id_buku;`).text); ok(teks(g) === teks(b.langkah.flatMap(x => x[['kiri', 'kanan'][i]])), b.title, j, 'hasil SQL berbeda', teks(g)); });
+  b = ambil('Perintah Mana yang Ditolak?');
+  PERINTAH_FK.forEach((q, i) => { const r = lengkap(q), o = b.langkah[i].out; ok(r.ok === o.includes('Query OK') && (r.ok ? /1 row affected/.test(r.text) : r.text.includes('ERROR 1451')), b.title, `perintah ${i + 1}`, r.text); if (!r.ok) ok(jawab(b).startsWith(`Perintah ${i + 1},`), b.title, 'jawaban bukan perintah yang ditolak'); });
+  const p12 = lib.find(c => c.id === 'pemrograman-web-dinamis').meetings.find(m => m.id === 'p12').materi, tabel = p12.map(x => x.code || '').find(x => /CREATE TABLE mahasiswa/.test(x));
+  const mhs = db('CREATE DATABASE db_mahasiswa; USE db_mahasiswa;\n' + tabel);
+  b = ambil('Nomor id Setelah Dihapus'); PERINTAH_AUTO.forEach(q => ok(mhs(q).ok, b.title, 'perintah gagal', q));
+  h = baris(mhs("SELECT id FROM mahasiswa WHERE nama = 'Dewi';").text); ok(teks(h) === jawab(b) && b.langkah.at(-1).out === jawab(b), b.title, 'id berbeda', teks(h));
+  b = ambil('SQL Disambung vs Prepared Statement');
+  const sisa = syarat => { const d = db('CREATE DATABASE x; USE x; CREATE TABLE mahasiswa (id INT PRIMARY KEY, nama VARCHAR(20));\n' + MHS3.map(r => `INSERT INTO mahasiswa VALUES (${r[0]}, '${r[1]}');`).join('\n')); const r = d(`DELETE FROM mahasiswa WHERE id = ${syarat};`); ok(r.ok, b.title, r.text); return depan(r.text.match(/(\d+) rows? affected/)[0]); };
+  ok(sisa('1 OR 1=1') === 3 && sisa('1') === depan(jawab(b)), b.title, 'banyak baris terhapus berbeda');
 }
 
 // ---------- 3. Di browser ----------
@@ -132,27 +179,30 @@ const FOTO = process.env.FOTO; // folder untuk menyimpan tangkapan layar (opsion
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 try {
   for (const [nama, vw, diam, gelap] of [['hp', 360, false, false], ['desktop', 1280, true, true], ['desktop-gerak', 1280, false, false]]) {
-    const c = await browser.newContext({ viewport: { width: vw, height: 844 }, deviceScaleFactor: FOTO ? 2 : 1, reducedMotion: diam ? 'reduce' : 'no-preference' });
-    await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
-    const page = await c.newPage(); let cur = '';
-    // HP memakai huruf cadangan yang lebar: tampilan tetap harus muat saat font situs belum atau gagal dimuat
-    if (nama === 'hp') await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { const x = document.createElement('style'); x.textContent = '.td *, .bl * { font-family: "DejaVu Sans", Verdana, sans-serif !important; letter-spacing: .02em !important; }'; document.head.append(x); }));
-    page.on('pageerror', e => ok(false, `${cur}: error JS: ${e.message}`));
-    for (const { c: cid, m, b } of found) {
-      cur = `${cid}/${m} "${b.title}" @${nama}`;
+    const buka = async () => {
+      const c = await browser.newContext({ viewport: { width: vw, height: 844 }, deviceScaleFactor: FOTO ? 2 : 1, reducedMotion: diam ? 'reduce' : 'no-preference' });
+      await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+      const page = await c.newPage(); page.kini = '';
+      // HP memakai huruf cadangan yang lebar: tampilan tetap harus muat saat font situs belum atau gagal dimuat
+      if (nama === 'hp') await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { const x = document.createElement('style'); x.textContent = '.td *, .bl * { font-family: "DejaVu Sans", Verdana, sans-serif !important; letter-spacing: .02em !important; }'; document.head.append(x); }));
+      page.on('pageerror', e => ok(false, `${page.kini}: error JS: ${e.message}`));
+      return page;
+    };
+    await paralel(found, { buka, tutup: p => p.context().close(), kerja: async (page, { c: cid, m, b }) => {
+      const cur = page.kini = `${cid}/${m} "${b.title}" @${nama}`;
       await page.goto(`${URL0}#/c/${cid}/m/${m}/materi`);
       await page.waitForFunction(() => document.querySelector('#appMain') && !document.querySelector('#appMain .animate-spin'), null, { timeout: 15000 });
       if (gelap) await page.evaluate(() => document.documentElement.classList.add('dark'));
       const blk = page.locator('#appMain [id^="blk-"]').filter({ has: page.locator('h3', { hasText: b.title }) }).filter({ has: page.locator('.td, .bl') });
-      if (await blk.count() !== 1) { ok(false, `${cur}: blok tidak ditemukan (${await blk.count()})`); continue; }
-      const foto = async k => { if (FOTO) await blk.screenshot({ path: path.join(FOTO, `${nama}-${m}-${b.type}-${k}.png`) }); };
+      if (await blk.count() !== 1) { ok(false, `${cur}: blok tidak ditemukan (${await blk.count()})`); return; }
+      const foto = async k => { if (FOTO) await blk.screenshot({ path: path.join(FOTO, `${nama}-${cid.slice(0, 3)}-${m}-${b.type}-${k}.png`) }); };
       const lebar = async k => {
-        const w = await blk.evaluate(el => ({ hal: document.documentElement.scrollWidth - innerWidth, luber: [...el.querySelectorAll('*')].filter(x => x.getClientRects().length && !x.closest('svg') && x.getBoundingClientRect().right > el.getBoundingClientRect().right + 1).map(x => x.className).slice(0, 3), geser: [...el.querySelectorAll('.td-tw, .td-kode, .bl-lane, .bl-box')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.className) }));
+        const w = await blk.evaluate(el => ({ hal: document.documentElement.scrollWidth - innerWidth, luber: [...el.querySelectorAll('*')].filter(x => x.getClientRects().length && !x.closest('svg') && x.getBoundingClientRect().right > el.getBoundingClientRect().right + 1).map(x => x.className).slice(0, 3), geser: [...el.querySelectorAll('.td-tw, .td-kode, .td-aspek > div, .td-cards > div, .bl-lane, .bl-box')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.className) }));
         ok(w.hal <= 0 && !w.luber.length && !w.geser.length, cur, k, 'keluar dari layar', JSON.stringify(w));
         const kecil = await blk.evaluate(el => [...el.querySelectorAll('.td button, .td-btn, .bl button, .bl select')].filter(x => x.getClientRects().length && x.getBoundingClientRect().height < 43.5).map(x => x.textContent));
         ok(!kecil.length, cur, k, 'tombol lebih pendek dari 44px', kecil.join('|'));
       };
-      if (b.type === 'balapan') { await balapan(page, blk, cur, diam, foto, lebar); continue; }
+      if (b.type === 'balapan') { await balapan(page, blk, cur, diam, foto, lebar); return; }
       const opsi = blk.locator('[data-act="pilih"]'), why = blk.locator('.td-why'), say = blk.locator('.td-say'), klik = a => blk.locator(`[data-act="${a}"]`).click();
       ok(await opsi.count() === b.opts.length && !await why.count() && !await blk.locator('.td-foot').isVisible(), cur, 'keadaan awal');
       ok(!(await blk.innerText()).includes(b.langkah ? String(b.langkah.at(-1).say).replace(/<[^>]+>/g, '').slice(0, 30) : '39 langkah'), cur, 'jawaban sudah terlihat sebelum menebak');
@@ -173,8 +223,10 @@ try {
       ok(await why.count() === 1 && (await why.textContent()).startsWith('Belum tepat'), cur, 'tebakan salah');
       ok(await opsi.nth(b.ans).evaluate(e => e.classList.contains('is-ok')) && await opsi.nth(salah).evaluate(e => e.classList.contains('is-no')), cur, 'tanda pilihan');
       await lebar('hasil'); await foto('3hasil');
+      const atas = await blk.locator('.td-out').evaluateAll(l => l.map(x => Math.round(x.getBoundingClientRect().top)));
+      ok(new Set(atas).size === atas.length, cur, 'keluaran beberapa langkah menempel di satu baris');
       if (b.type === 'duel') ok(await blk.locator('.is-win').count() === (b.menang == null ? 0 : 1), cur, 'tanda pemenang');
-      if (b.kolom) ok(await blk.locator('.td-sisi').last().locator('tbody tr:not(.is-kosong)').count() === depan(b.opts[b.ans]), cur, 'baris tabel kanan');
+      if (b.kolom) ok(await blk.locator('.td-sisi').last().locator('tbody tr:not(.is-kosong)').count() === b.langkah.flatMap(x => x.kanan).length, cur, 'baris tabel kanan');
       // Mundur sampai awal, lalu ulangi dan tebak benar
       const total = b.sort ? 5 : b.langkah.length + 1;
       for (let i = 0; i < total; i++) await blk.locator('[data-act="geser"]').first().click({ force: true });
@@ -185,8 +237,7 @@ try {
       await opsi.nth(b.ans).click(); if (!diam) await klik('hasil');
       ok((await why.textContent()).startsWith('Tepat'), cur, 'tebakan benar');
       ok(await page.evaluate(id => { const x = BLOCKS[+id.slice(4)]; return S.prog.interacted.has(x.path); }, await blk.getAttribute('id')), cur, 'tidak tercatat sebagai dikerjakan');
-    }
-    await c.close();
+    } });
   }
 } finally { await browser.close(); server.close(); }
 
