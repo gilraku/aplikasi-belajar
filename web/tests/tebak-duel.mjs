@@ -135,6 +135,8 @@ try {
     const c = await browser.newContext({ viewport: { width: vw, height: 844 }, deviceScaleFactor: FOTO ? 2 : 1, reducedMotion: diam ? 'reduce' : 'no-preference' });
     await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
     const page = await c.newPage(); let cur = '';
+    // HP memakai huruf cadangan yang lebar: tampilan tetap harus muat saat font situs belum atau gagal dimuat
+    if (nama === 'hp') await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { const x = document.createElement('style'); x.textContent = '.td *, .bl * { font-family: "DejaVu Sans", Verdana, sans-serif !important; letter-spacing: .02em !important; }'; document.head.append(x); }));
     page.on('pageerror', e => ok(false, `${cur}: error JS: ${e.message}`));
     for (const { c: cid, m, b } of found) {
       cur = `${cid}/${m} "${b.title}" @${nama}`;
