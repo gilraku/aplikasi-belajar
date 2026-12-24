@@ -85,9 +85,13 @@ try {
     await waitReady(page);
     check(requestedChunks.length === 0, `beranda tidak memuat chunk lab (dimuat: ${requestedChunks.length})`);
 
+    await page.goto(`${URL0}#/c/dasar-sistem-informasi/m/p3/materi`);
+    await waitReady(page);
+    check(requestedChunks.length === 0, `DSI P3 (tanpa blok interaktif besar) tidak memuat chunk (dimuat: ${requestedChunks.join(', ') || 0})`);
+
     await page.goto(`${URL0}#/c/dasar-sistem-informasi/m/p15/materi`);
     await waitReady(page);
-    check(requestedChunks.length === 0, `DSI P15 (tanpa lab berat) tidak memuat chunk lab (dimuat: ${requestedChunks.length})`);
+    check(requestedChunks.length === 1 && requestedChunks[0].startsWith('tebak-'), `DSI P15 (punya duel) hanya memuat chunk tebak-* (dimuat: ${requestedChunks.join(', ') || 0})`);
 
     await page.goto(`${URL0}#/c/sif002-basis-data/m/p6/simulator`);
     await waitReady(page);
