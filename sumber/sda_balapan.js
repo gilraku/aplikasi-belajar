@@ -125,8 +125,8 @@ const rute = L('balapan-rute', 'Bercabang', 'Balapan Rute: BFS, Dijkstra, A*', '
     ['Dijkstra', 'bobot yang tidak negatif', 'selalu', 'jarak ke banyak tujuan sekaligus'],
     ['A*', 'bobot dan perkiraan yang tidak terlalu besar', 'selalu, kalau syaratnya dipenuhi', 'satu tujuan yang letaknya diketahui']
   ]),
-  { type: 'article', title: 'Dari sini ke aplikasi peta', html: `<p>Peta sebuah kota jauh lebih besar dari 20 simpul, jadi algoritma yang sama harus dibantu cara lain supaya cepat.</p>
-<ul><li>Uber menjelaskan bahwa Dijkstra terlalu lambat untuk peta sebesar itu, dan A* masih lambat untuk rute yang panjang. Mesin rutenya <b>membagi peta menjadi beberapa bagian</b> dan menghitung sebagian jarak lebih dulu.</li>
+  { type: 'article', title: 'Dari sini ke aplikasi peta', html: `<p>Peta di atas hanya punya 20 simpul. Untuk peta sungguhan, algoritmanya perlu dibantu cara lain supaya cepat.</p>
+<ul><li>Jaringan jalan sungguhan bisa berisi puluhan juta simpul, sehingga Dijkstra saja terlalu lambat. Salah satu cara yang dipakai mesin rute adalah <b>contraction hierarchies</b>: jarak antara persimpangan penting dihitung <b>sebelum</b> ada yang mencari rute, lalu disimpan sebagai jalan pintas.</li>
 <li>Untuk rute <b>tercepat</b>, bobotnya diganti dari km menjadi waktu tempuh, dan nilainya berubah mengikuti lalu lintas. Google Maps memakai machine learning untuk memperkirakan waktu tempuh itu.</li></ul>` },
   salah(`<ul><li><b>Menyamakan jalan paling sedikit dengan rute terdekat.</b> Satu jalan 12 km lebih jauh daripada dua jalan 4 km dan 5 km.</li>
 <li><b>Selalu mengambil jalan terpendek dari tempat sekarang.</b> Cara ini ${ke('greedy', 'greedy')} dan bisa berakhir di jalan buntu atau rute yang lebih jauh.</li>

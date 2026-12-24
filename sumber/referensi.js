@@ -438,7 +438,7 @@ module.exports = {
 
   // ===================== STRUKTUR DATA & ALGORITMA =====================
   'struktur-data-algoritma/balapan-rute': [
-    R('Engineering Uber’s Routing Engine', 'https://www.uber.com/en-US/blog/engineering-routing-engine/', 'Uber Engineering', 'EN', 'Mengapa Dijkstra dan A* saja belum cukup untuk peta sebesar kota sungguhan.', 'Dari sini ke aplikasi peta'),
+    R('Contraction hierarchies', 'https://en.wikipedia.org/wiki/Contraction_hierarchies', WIKI_EN, 'EN', 'Cara mempercepat pencarian rute di peta besar dengan jalan pintas yang dihitung lebih dulu.', 'Dari sini ke aplikasi peta'),
     R('Traffic prediction with advanced Graph Neural Networks', 'https://deepmind.google/blog/traffic-prediction-with-advanced-graph-neural-networks/', 'Google DeepMind', 'EN', 'Cara Google Maps memperkirakan waktu tempuh.', 'Dari sini ke aplikasi peta'),
   ],
 };
