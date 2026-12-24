@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
+import { paralel } from './bantu/paralel.mjs';
 
 let fail = 0;
 const bad = (...a) => { fail++; console.log('  ✗', ...a); };
@@ -37,13 +38,19 @@ const MIN = 1200, MAX = 1600; // batas lama satu langkah (AL_DWELL)
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 try {
   for (const [nama, vp] of [['desktop', { width: 1280, height: 900 }], ['HP', { width: 360, height: 800 }]]) {
-    const ctx = await browser.newContext({ viewport: vp });
-    const page = await ctx.newPage();
-    const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-    await page.clock.install();
+    const errs = [];
+    const buka = async () => {
+      const page = await browser.newPage({ viewport: vp });
+      page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+      // Jam palsu yang diam: hanya maju lewat runFor, jadi hasilnya tidak bergantung pada cepat lambatnya mesin
+      await page.clock.install({ time: 0 });
+      await page.goto(URL0 + '#/'); await page.waitForSelector('#mk-' + sda.id);
+      await page.clock.pauseAt(3600e3);
+      return page;
+    };
     // Di HP cukup beberapa pelajaran (tata letak tombol); di desktop semua pelajaran
     const daftar = nama === 'HP' ? sda.meetings.filter(adaLab).filter((_, i) => i % 6 === 0) : sda.meetings.filter(adaLab);
-    for (const m of daftar) {
+    await paralel(daftar, { buka, tutup: p => p.close(), kerja: async (page, m) => {
       await page.goto(URL0 + `#/c/${sda.id}/m/${m.id}`); await page.waitForSelector('.al');
       const labs = page.locator('.al'), nLab = await labs.count();
       for (let li = 0; li < nLab; li++) {
@@ -66,8 +73,7 @@ try {
         const { n } = await info();
         const t1 = await wait();
         if (t1 < 0) bad(who, 'tidak maju sendiri');
-        // Jam palsu tetap ikut berjalan dengan waktu nyata selama tes bekerja, jadi beri kelonggaran 250 ms
-        else if (t1 < MIN - 250) bad(who, 'maju terlalu cepat', t1);
+        else if (t1 < MIN) bad(who, 'maju terlalu cepat', t1);
         if ((await info()).k !== 2) bad(who, 'maju lebih dari satu langkah', (await info()).k);
         // 2. Lanjut manual saat berputar: tetap berputar
         if (n > 3) {
@@ -131,43 +137,51 @@ try {
       }
       // 10. Pindah halaman saat berputar: timer lama tidak error dan halaman baru tidak berputar
       await labs.first().locator('[data-act="auto"]').click();
-    }
+      await page.goto(URL0 + '#/'); await page.clock.runFor(MAX * 3);
+    } });
+    const page = await buka(), m0 = daftar[0];
+    await page.goto(URL0 + `#/c/${sda.id}/m/${m0.id}`); await page.waitForSelector('.al');
+    await page.locator('.al [data-act="auto"]').first().click();
     await page.goto(URL0 + '#/'); await page.clock.runFor(MAX * 3);
-    const m0 = daftar[0];
     await page.goto(URL0 + `#/c/${sda.id}/m/${m0.id}`); await page.waitForSelector('.al');
     if ((await page.locator('.al [data-act="auto"]').first().getAttribute('aria-pressed')) === 'true') bad(nama, 'masih berputar setelah pindah halaman');
     await page.clock.runFor(MAX * 2);
     if (!/Langkah 1 dari/.test(await page.locator('.al .tabular-nums').first().textContent())) bad(nama, 'halaman baru maju sendiri');
     if (errs.length) bad(nama, 'galat di browser', errs.slice(0, 5));
-    await ctx.close();
+    await page.close();
   }
   // 11. Gambar benar-benar bergerak saat pindah langkah (semua lab), bayangan benda yang hilang dibersihkan,
   //     dan dengan "kurangi gerakan" tidak ada animasi sorot sama sekali.
   for (const reduced of [false, true]) {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
-    const page = await ctx.newPage();
-    const errs = []; page.on('pageerror', e => errs.push(e.message));
-    for (const m of sda.meetings.filter(adaLab)) {
+    const errs = [];
+    const buka = async () => { const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: reduced ? 'reduce' : 'no-preference' }); page.on('pageerror', e => errs.push(e.message)); return page; };
+    await paralel(sda.meetings.filter(adaLab), { buka, tutup: p => p.close(), kerja: async (page, m) => {
       await page.goto(URL0 + `#/c/${sda.id}/m/${m.id}`); await page.waitForSelector('.al');
       const labs = page.locator('.al');
       for (let li = 0; li < await labs.count(); li++) {
-        const L = labs.nth(li); let gerak = 0, tot = 0, sorot = 0;
-        for (let i = 0; i < 40; i++) { // 40 langkah pertama tiap lab cukup
-          const nx = L.locator('[data-act="next"]'); if (await nx.isDisabled()) break;
-          await nx.click(); await page.waitForTimeout(40);
-          const a = await L.locator('.al-stage').evaluate(st => st.getAnimations({ subtree: true }).map(x => x.constructor.name));
-          tot++; if (a.length) gerak++; sorot += a.filter(x => x !== 'CSSTransition').length;
-          await page.waitForTimeout(reduced ? 0 : 60);
-        }
+        const L = labs.nth(li);
+        // 40 langkah pertama tiap lab cukup; diklik dari dalam halaman supaya jeda per langkah hanya untuk animasinya
+        const { gerak, tot, sorot } = await page.evaluate(async ({ li, reduced }) => {
+          const lab = () => document.querySelectorAll('.al')[li], bingkai = () => new Promise(requestAnimationFrame);
+          let gerak = 0, tot = 0, sorot = 0;
+          for (let i = 0; i < 40; i++) {
+            const nx = lab().querySelector('[data-act="next"]'); if (nx.disabled) break;
+            nx.click(); await bingkai(); await bingkai(); await bingkai(); // animasi dipasang alSettle setelah 2 bingkai
+            const a = lab().querySelector('.al-stage').getAnimations({ subtree: true }).map(x => x.constructor.name);
+            tot++; if (a.length) gerak++; sorot += a.filter(x => x !== 'CSSTransition').length;
+            if (!reduced) await new Promise(r => setTimeout(r, 60));
+          }
+          return { gerak, tot, sorot };
+        }, { li, reduced });
+        if (!tot) bad(m.id, `lab ${li + 1}: tidak ada langkah yang diperiksa`);
         const who = `${m.id} lab ${li + 1}${reduced ? ' (kurangi gerakan)' : ''}`;
         if (!reduced && gerak < tot * 0.8) bad(who, `hanya ${gerak}/${tot} langkah yang bergerak`);
         if (reduced && sorot) bad(who, `${sorot} animasi masih jalan`);
         await page.waitForTimeout(400);
         const sisa = await L.locator('.al-ghost').count(); if (sisa) bad(who, `${sisa} bayangan tertinggal`);
       }
-    }
+    } });
     if (errs.length) bad('gerak', 'galat di browser', errs.slice(0, 5));
-    await ctx.close();
   }
 } finally { await browser.close(); server.close(); }
 if (fail) { console.error(`algo-lab-otomatis: ${fail} masalah`); process.exit(1); }

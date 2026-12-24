@@ -10,6 +10,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
+import { paralel } from './bantu/paralel.mjs';
 
 let fail = 0;
 const bad = (...m) => { fail++; if (fail < 20) console.error('✗', ...m); };
@@ -357,13 +358,14 @@ console.log(`bercabang: ${cab} jejak BST/hash/BFS/DFS cocok dengan simulasi`);
 
 // ---------- 1b. Program lengkap: dikompilasi g++ dan output-nya dicocokkan ----------
 {
-  const { execFileSync } = await import('node:child_process');
+  const { execFile, execFileSync } = await import('node:child_process');
+  const jalankan = (await import('node:util')).promisify(execFile);
   const os = await import('node:os');
   let gpp = true; try { execFileSync('g++', ['--version'], { stdio: 'ignore' }); } catch (e) { gpp = false; }
   if (!gpp) console.log('program lengkap: g++ tidak ada, kompilasi dilewati');
   else {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'al-cpp-'));
-    let runs = 0;
+    const tugas = [];
     const OWN = { stack: [['5, 3, -, 8', ''], ['1, 2, 3, 4, 5, 6, -, -', ''], ['-, 4, -, -', '']], queue: [['4, 9, -, 2', ''], ['1, 2, 3, 4, 5, 6, -, 7, 8', ''], ['-, 4, -, -', '']],
       linked: [['12, 7, 25', '7'], ['12, 7', '12'], ['3, 3, 9', '42'], ['8, 1', '1']],
       bigo: [['1, 2, 64', ''], ['4, 8, 16, 32', '']], perulangan: [['0', ''], ['1', ''], ['6', '']], array2d: [['3 5 1; 2 8 4', ''], ['0 99; 99 0; 5 5; 1 2', ''], ['1 2 3 4 5; 6 7 8 9 10', '']], rekursi: [['1', ''], ['7', ''], ['4', '']], pointer: [['7, 3', ''], ['0, 98', ''], ['5, 5', '']], structsort: [['72, 90, 65, 88, 79', ''], ['50, 50, 50', ''], ['0, 100, 7, 7, 3, 99', '']],
@@ -386,22 +388,21 @@ console.log(`bercabang: ${cab} jejak BST/hash/BFS/DFS cocok dengan simulasi`);
       });
       for (const { data, target, err } of sample) {
         if (err) { bad(k, 'contoh program tidak sah', err); continue; }
-        {
-          const P = ctx.alProgram(AL[k], { data, target });
-          if (!/^#include <iostream>/.test(P.code) || !/int main\(\)/.test(P.code)) bad(k, 'program lengkap tanpa include/main');
-          const src = path.join(dir, `${k}.cpp`), bin = path.join(dir, k);
-          fs.writeFileSync(src, P.code);
-          try {
-            execFileSync('g++', ['-std=c++11', '-Wall', '-Werror', '-o', bin, src], { stdio: 'pipe' });
-            const out = execFileSync(bin, { encoding: 'utf8' }).split('\n').map(l => l.trimEnd()).join('\n').trim();
-            if (out !== P.out) bad(k, 'output program beda', JSON.stringify(out), '≠', JSON.stringify(P.out));
-          } catch (e) { bad(k, 'gagal kompilasi', String(e.stderr || e.message).slice(0, 400)); }
-          runs++;
-        }
+        tugas.push({ k, P: ctx.alProgram(AL[k], { data, target }) });
       }
     }
+    await paralel(tugas, { buka: async () => {}, kerja: async (_, { k, P }, i) => {
+      if (!/^#include <iostream>/.test(P.code) || !/int main\(\)/.test(P.code)) bad(k, 'program lengkap tanpa include/main');
+      const src = path.join(dir, `${k}-${i}.cpp`), bin = path.join(dir, `${k}-${i}`);
+      fs.writeFileSync(src, P.code);
+      try {
+        await jalankan('g++', ['-std=c++11', '-Wall', '-Werror', '-o', bin, src]);
+        const out = (await jalankan(bin)).stdout.split('\n').map(l => l.trimEnd()).join('\n').trim();
+        if (out !== P.out) bad(k, 'output program beda', JSON.stringify(out), '≠', JSON.stringify(P.out));
+      } catch (e) { bad(k, 'gagal kompilasi', String(e.stderr || e.message).slice(0, 400)); }
+    } });
     fs.rmSync(dir, { recursive: true, force: true });
-    console.log(`program lengkap: ${runs} program dikompilasi g++ dan output-nya cocok`);
+    console.log(`program lengkap: ${tugas.length} program dikompilasi g++ dan output-nya cocok`);
   }
 }
 
@@ -438,13 +439,15 @@ const sda = lib.find(c => c.id === 'struktur-data-algoritma');
 const adaLab = m => m.materi.some(b => b.type === 'algo-lab');
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  const errs = [];
+  const bukaDesktop = async () => { const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); return p; };
+  const page = await bukaDesktop();
   await page.goto(URL0 + '#/'); await page.waitForSelector('#mk-' + sda.id);
   const rows = await page.$$eval(`#mk-${sda.id} li`, l => l.length);
   if (rows !== sda.meetings.length) bad('beranda: jumlah pelajaran', rows);
   if (await page.$(`.peta th button:text("${sda.nama}")`)) bad('section ikut peta P1–P16');
-  for (const m of sda.meetings.filter(adaLab)) {
+  await paralel(sda.meetings.filter(adaLab), { buka: bukaDesktop, tutup: p => p.close(), kerja: async (page, m) => {
     await page.goto(URL0 + `#/c/${sda.id}/m/${m.id}`); await page.waitForSelector('.al');
     const step = () => page.$eval('.al .tabular-nums', e => e.textContent);
     await page.click('.al [data-act="next"]');
@@ -530,9 +533,11 @@ try {
     // Acak menghasilkan data yang sah
     await page.click('.al [data-act="acak"]');
     if (await page.$('.al [role="alert"]') || !/Langkah 1 dari/.test(await step())) bad(m.id, 'Acak gagal');
-    // Sampai selesai
-    for (let i = 0; i < 400 && !(await page.$eval('.al [data-act="next"]', e => e.disabled)); i++) await page.click('.al [data-act="next"]');
-  }
+    // Sampai selesai (diklik dari dalam halaman; klik sungguhan sudah diuji di atas)
+    await page.evaluate(async () => {
+      for (let i = 0; i < 400; i++) { const nx = document.querySelector('.al [data-act="next"]'); if (nx.disabled) break; nx.click(); await new Promise(requestAnimationFrame); }
+    });
+  } });
   // Pelajaran dengan dua lab (Perulangan): lab kedua juga harus bisa dipakai, dan tautan internal ke ALP P6/P7 tampil sebagai tautan
   {
     const m = sda.meetings.find(x => x.materi.filter(b => b.type === 'algo-lab').length > 1);
@@ -571,19 +576,39 @@ try {
   }
   // Keterbacaan gambar: teks tidak bergaris tepi (tebal menggumpal), tidak terlalu kecil, tidak keluar gambar,
   // dan tidak saling menumpuk. Diperiksa di setiap langkah, di HP (gambar mengecil) dan di desktop.
-  const gambar = () => [...document.querySelectorAll('.al-stage svg')].flatMap((s, li) => {
-    const o = [], sb = s.getBoundingClientRect(), sc = sb.width / s.viewBox.baseVal.width;
-    const ts = [...s.querySelectorAll('text')].filter(t => t.textContent.trim() && t.getBoundingClientRect().width)
-      .map(t => ({ t: t.textContent.trim(), b: t.getBoundingClientRect(), px: parseFloat(getComputedStyle(t).fontSize) * sc, st: getComputedStyle(t).stroke }));
-    ts.forEach(x => {
-      if (x.st !== 'none') o.push(`teks bergaris tepi "${x.t}"`);
-      if (x.px < 8.9) o.push(`teks terlalu kecil ${x.px.toFixed(1)}px "${x.t}"`);
-      if (x.b.left < sb.left - 1 || x.b.right > sb.right + 1 || x.b.top < sb.top - 1 || x.b.bottom > sb.bottom + 1) o.push(`teks keluar gambar "${x.t}"`);
+  // Seluruh langkah ditelusuri dari dalam halaman: per langkah hanya menunggu gambarnya selesai ditata, bukan bolak-balik ke Playwright.
+  const telusur = async ({ li, desktop }) => {
+    const bingkai = async n => { for (; n; n--) await new Promise(requestAnimationFrame); };
+    const temu = new Set(), lab = () => document.querySelectorAll('.al')[li];
+    const gambar = () => [...document.querySelectorAll('.al-stage svg')].flatMap((s, li) => {
+      const o = [], sb = s.getBoundingClientRect(), sc = sb.width / s.viewBox.baseVal.width;
+      const ts = [...s.querySelectorAll('text')].filter(t => t.textContent.trim() && t.getBoundingClientRect().width)
+        .map(t => ({ t: t.textContent.trim(), b: t.getBoundingClientRect(), px: parseFloat(getComputedStyle(t).fontSize) * sc, st: getComputedStyle(t).stroke }));
+      ts.forEach(x => {
+        if (x.st !== 'none') o.push(`teks bergaris tepi "${x.t}"`);
+        if (x.px < 8.9) o.push(`teks terlalu kecil ${x.px.toFixed(1)}px "${x.t}"`);
+        if (x.b.left < sb.left - 1 || x.b.right > sb.right + 1 || x.b.top < sb.top - 1 || x.b.bottom > sb.bottom + 1) o.push(`teks keluar gambar "${x.t}"`);
+      });
+      for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) { const p = ts[i].b, q = ts[j].b;
+        if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) o.push(`teks menumpuk "${ts[i].t}" / "${ts[j].t}"`); }
+      return o.map(x => `lab ${li + 1}: ${x}`);
     });
-    for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) { const p = ts[i].b, q = ts[j].b;
-      if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) o.push(`teks menumpuk "${ts[i].t}" / "${ts[j].t}"`); }
-    return o.map(x => `lab ${li + 1}: ${x}`);
-  });
+    let langkah = 0;
+    for (let k = 0; k < 400; k++) {
+      await bingkai(3); // alCodeFocus menunggu 1 bingkai, alSettle 2 bingkai
+      gambar().forEach(x => temu.add(x)); langkah++;
+      // Nama dan isi kartu variabel tidak terpotong
+      [...document.querySelectorAll('.al-var-k, .al-var-v')].filter(e => e.scrollWidth > e.clientWidth + 1).forEach(e => temu.add(`kartu variabel terpotong: ${e.textContent}`));
+      if (desktop) {
+        // Panel kode yang dibatasi tingginya harus memperlihatkan (baris pertama dari) baris yang sedang jalan
+        const pre = lab().querySelector('.al-code'), on = pre.querySelector('.trc-cur');
+        if (on) { const a = pre.getBoundingClientRect(), b = on.getBoundingClientRect(); if (b.top < a.top - 1 || b.bottom > a.bottom + 1) temu.add(`lab ${li + 1}: baris kode yang jalan tersembunyi di panel kode`); }
+      }
+      const nx = lab().querySelector('[data-act="next"]'); if (nx.disabled) break; nx.click();
+    }
+    const [, k, n] = /Langkah (\d+) dari (\d+)/.exec(lab().querySelector('.tabular-nums').textContent);
+    return { temu: [...temu], langkah, k: +k, n: +n };
+  };
   const N8 = '99, 1, 98, 2, 97, 3, 96, 4';
   const XL = { linear: [N8, '4'], biner: [N8, '4'], bubble: [N8], selection: [N8], insertion: [N8], merge: [N8], quick: [N8], array1d: [N8], kembar: [N8],
     stack: ['1, 2, 3, 4, 5, 6, pop, pop, pop, pop'], queue: ['1, 2, 3, 4, 5, 6, deq, 7, 8, deq'], linked: ['99, 98, 97, 96, 95, 94', '94'],
@@ -592,38 +617,34 @@ try {
     traversal: ['1, 2, 3, 4, 5, 6, 7, 8'], bsthapus: ['8, 7, 6, 5, 4, 3, 2, 1', '1'], kurung: ['(((((((((((((((('], postfix: ['1 2 3 4 5 6 + + + + +'],
     heap: ['99, 98, 97, 96, 95, 94, 93, 92, 91, 90'], greedy: ['99, 98, 97, 96, 95, 1', '60'], koindp: ['12, 11, 10, 9', '12'], ransel: ['1:99, 2:98, 3:97, 4:96', '8'], cocok: ['ABCDEFGHIJKLMNOP', 'ABCDE'], dijkstra: ['A-B:20, A-C:20, A-D:20, A-E:20, A-F:20, B-C:20, B-D:20, C-E:20, D-F:20, E-F:20', 'A'] };
   const lupa = Object.keys(AL).filter(k => !XL[k]); if (lupa.length) bad('data terpanjang belum didaftarkan untuk', lupa.join(', '));
-  for (const [nama, vp] of [['HP', { width: 360, height: 800 }], ['desktop', { width: 1280, height: 900 }]]) {
-    const ctxG = await browser.newContext({ viewport: vp, reducedMotion: 'reduce' }), pg = await ctxG.newPage();
-    pg.on('pageerror', e => errs.push(e.message));
-    for (const m of sda.meetings.filter(adaLab)) {
+  const UKURAN = [['HP', { width: 360, height: 800 }], ['desktop', { width: 1280, height: 900 }]];
+  let total = 0;
+  for (const [nama, vp] of UKURAN) await paralel(sda.meetings.filter(adaLab), {
+    buka: async () => { const pg = await browser.newPage({ viewport: vp, reducedMotion: 'reduce' }); pg.on('pageerror', e => errs.push(e.message)); return pg; },
+    tutup: pg => pg.close(),
+    kerja: async (pg, m) => {
       await pg.goto(URL0 + `#/c/${sda.id}/m/${m.id}`); await pg.waitForSelector('.al'); await pg.evaluate(() => document.fonts.ready);
       if (nama === 'HP') { const w = await pg.evaluate(() => document.documentElement.scrollWidth); if (w > vp.width) bad(m.id, 'HP melebar', w); }
       const temu = new Set(), labs = pg.locator('.al'), algos = m.materi.filter(b => b.type === 'algo-lab').map(b => b.algo);
-      for (let li = 0; li < await labs.count(); li++) for (const xl of [null, XL[algos[li]]]) {
+      if (await labs.count() !== algos.length) bad(m.id, nama, 'jumlah lab', await labs.count());
+      for (let li = 0; li < algos.length; li++) for (const xl of [null, XL[algos[li]]]) {
         const L = labs.nth(li);
         if (xl === undefined) continue;
         // Putaran kedua: data terpanjang/terbesar yang masih diterima, supaya gambar tetap muat untuk isian pengguna
         if (xl) { await L.locator('input[data-key="data"]').fill(xl[0]); if (xl[1] != null) await L.locator('input[data-key="target"]').fill(xl[1]); await L.locator('button[type="submit"]').click();
           if (await L.locator('[role="alert"]').count()) { temu.add(`lab ${li + 1}: data terpanjang ditolak ${xl[0]}`); continue; } }
-        for (let k = 0; k < 400; k++) {
-          await pg.waitForTimeout(40); (await pg.evaluate(gambar)).forEach(x => temu.add(x));
-          // Nama dan isi kartu variabel tidak terpotong
-          (await pg.evaluate(() => [...document.querySelectorAll('.al-var-k, .al-var-v')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent))).forEach(x => temu.add(`kartu variabel terpotong: ${x}`));
-          if (nama === 'desktop') {
-            // Panel kode yang dibatasi tingginya harus memperlihatkan (baris pertama dari) baris yang sedang jalan
-            const ok = await L.locator('.al-code').evaluate(pre => { const on = pre.querySelector('.trc-cur'); if (!on) return true; const a = pre.getBoundingClientRect(), b = on.getBoundingClientRect(); return b.top >= a.top - 1 && b.bottom <= a.bottom + 1; });
-            if (!ok) temu.add(`lab ${li + 1}: baris kode yang jalan tersembunyi di panel kode`);
-          }
-          const nx = L.locator('[data-act="next"]'); if (await nx.isDisabled()) break; await nx.click();
-        }
+        // Satu klik sungguhan per lab memastikan tombolnya bisa ditekan di ukuran layar ini; sisanya ditelusuri dari dalam halaman
+        else { await L.locator('[data-act="next"]').click(); await L.locator('[data-act="prev"]').click(); }
+        const h = await pg.evaluate(telusur, { li, desktop: nama === 'desktop' });
+        h.temu.forEach(x => temu.add(x)); total += h.langkah;
+        if (h.k !== h.n || h.langkah !== h.n) bad(m.id, nama, `lab ${li + 1}: hanya ${h.langkah} dari ${h.n} langkah diperiksa`);
       }
       // Catatan: hanya judulnya yang huruf besar dan berdiri sendiri; teks tebal di isinya tetap sebaris.
       const nb = await pg.evaluate(() => [...document.querySelectorAll('.al-note .rich b')].filter(b => getComputedStyle(b).display !== 'inline').length);
       if (nb) temu.add(`${nb} teks tebal di catatan tidak sebaris`);
       [...temu].slice(0, 6).forEach(x => bad(m.id, nama, x));
-    }
-    await ctxG.close();
-  }
+    } });
+  console.log(`gambar lab: ${total} langkah diperiksa di HP dan desktop`);
   if (errs.length) bad('galat di browser', errs.slice(0, 5));
 } finally { await browser.close(); server.close(); }
 if (fail) { console.error(`algo-lab: ${fail} masalah`); process.exit(1); }

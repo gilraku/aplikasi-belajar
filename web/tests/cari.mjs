@@ -6,6 +6,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { paralel } from './bantu/paralel.mjs';
 
 const DIST = path.resolve(process.cwd(), process.env.ASTRO_OUT || 'dist');
 const BASE = (process.env.ASTRO_BASE || (process.env.VERCEL ? '/' : '/aplikasi-belajar/')).replace(/\/?$/, '/');
@@ -30,11 +31,15 @@ const fails = [];
 let total = 0;
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 try {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
-  const page = await ctx.newPage();
-  page.on('pageerror', e => fails.push(`error JS: ${e.message}`));
-  await page.goto(URL0);
+  const buka = async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    page.on('pageerror', e => fails.push(`error JS: ${e.message}`));
+    await page.goto(URL0);
+    return page;
+  };
+  const page = await buka();
+  const tugas = [], gagalPer = {};
   const only = process.env.CARI_COURSE;
   for (const file of fs.readdirSync(CARI).filter(f => f.endsWith('.json'))) {
     const cid = file.replace(/\.json$/, '');
@@ -43,62 +48,63 @@ try {
     // Kelompokkan per pertemuan + tab supaya halaman cukup dibuka sekali
     const groups = new Map();
     ix.e.forEach(e => { const k = e[0] + '|' + e[1]; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); });
-    let cf = 0;
-    for (const [k, list] of groups) {
-      const [mi, tab] = k.split('|'), mid = ix.m[mi][0];
-      await page.goto(`${URL0}#/c/${encodeURIComponent(cid)}/m/${encodeURIComponent(mid)}/${TAB[tab]}`);
-      await page.waitForFunction(() => !document.querySelector('#appMain .animate-spin') && document.querySelector('#appMain'), null, { timeout: 15000 });
-      await page.waitForTimeout(150);
-      const bad = await page.evaluate(({ list, tabName }) => {
-        const sq = x => fold(String(x)).replace(/[^\p{L}\p{N}]+/gu, '');
-        const shown = x => { const d = document.createElement('div'); d.innerHTML = rich(x || ''); return d.textContent; };
-        const out = [];
-        const orig = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function () {};
-        for (const e of list) {
-          const text = e[3], words = fold(text).match(/[\p{L}\p{N}_]{4,}/gu) || [];
-          // Kata kunci dari bagian akhir teks: paling mungkin hanya ada di sisi tersembunyi
-          const terms = words.slice(-2);
-          let el = null;
-          if (e[1] === 'q') el = document.getElementById('qz-' + e[2]);
-          else if (e[1] === 'f') el = document.getElementById('fc-' + e[2]);
-          else { const ids = S.blockIds && S.blockIds[tabName], n = ids && ids[e[2]]; el = n != null ? document.getElementById('blk-' + n) : null; }
-          if (!el) { out.push([e[2], 'tujuan tidak ada', text]); continue; }
-          if (e[1] === 'f') el.classList.remove('flipped');
-          jumpTo({ tab: tabName, kind: e[1], i: e[2], terms, text });
-          el = e[1] === 'q' ? document.getElementById('qz-' + e[2]) : e[1] === 'f' ? document.getElementById('fc-' + e[2]) : el;
-          let vis;
-          if (e[1] === 'f') {
-            // Kartu: sisi yang terlihat bergantung pada kelas flipped
-            const f = S.meeting.flashcards[e[2]], side = el.classList.contains('flipped') ? f.a : f.q;
-            vis = sq(shown(side));
-            // Kata yang tidak ada di pertanyaan harus terlihat di sisi yang sedang tampil
-            const fq = sq(shown(f.q));
-            const need = terms.map(sq).filter(t => t && !fq.includes(t));
-            if (need.length && !need.every(t => vis.includes(t))) out.push([e[2], 'kata kunci tidak di sisi yang tampil', text]);
-            continue;
-          }
-          vis = sq(el.innerText);
-          // Kuis: pertanyaannya harus tampil (pembahasan memang baru muncul setelah menjawab)
-          if (e[1] === 'q') { const qs = sq(shown(S.meeting.quiz[e[2]].q)).slice(0, 40); if (!vis.includes(qs)) out.push([e[2], 'pertanyaan tidak terlihat', text]); continue; }
-          // Cocokkan potongan awal ATAU akhir teks hasil (teks tabel/kode bisa dipecah berbeda di tampilan)
-          const s = sq(text), head = s.slice(0, 40), tail = s.slice(-40);
-          if (!(vis.includes(head) || vis.includes(tail))) {
-            // Sebutkan jenis blok terdalam yang memuat teks ini, supaya mudah dilacak
-            let where = e[1];
-            if (e[1] !== 'q') { const w = (d, acc) => { if (!d || typeof d !== 'object') return acc; if (d.type && sq(JSON.stringify(d)).includes(head.slice(0, 20))) acc = d.type; Object.values(d).forEach(v => { if (v && typeof v === 'object') { const r = w(v, null); if (r) acc = r; } }); return acc; };
-              const n = S.blockIds[tabName][e[2]]; where = w(BLOCKS[n].def, BLOCKS[n].def.type); }
-            out.push([e[2], 'teks tidak terlihat [' + where + ']', text]);
-          }
-        }
-        Element.prototype.scrollIntoView = orig;
-        document.querySelectorAll('.cari-mark').forEach(m => m.replaceWith(...m.childNodes));
-        return out;
-      }, { list, tabName: TAB[tab] });
-      total += list.length;
-      bad.forEach(([i, why, text]) => { cf++; fails.push(`${cid} ${mid} ${TAB[tab]} #${i}: ${why}: ${text.slice(0, 110)}`); });
-    }
-    console.log(`  ${cid}: ${ix.e.length} hasil, ${cf} gagal`);
+    gagalPer[cid] = 0;
+    for (const [k, list] of groups) tugas.push({ cid, ix, k, list });
   }
+  await paralel(tugas, { buka, tutup: p => p.close(), kerja: async (page, { cid, ix, k, list }) => {
+    const [mi, tab] = k.split('|'), mid = ix.m[mi][0];
+    await page.goto(`${URL0}#/c/${encodeURIComponent(cid)}/m/${encodeURIComponent(mid)}/${TAB[tab]}`);
+    await page.waitForFunction(mid => S.meeting && S.meeting.id === mid && !document.querySelector('#appMain .animate-spin') && document.querySelector('#appMain'), mid, { timeout: 15000 });
+    await page.waitForTimeout(150);
+    const bad = await page.evaluate(({ list, tabName }) => {
+      const sq = x => fold(String(x)).replace(/[^\p{L}\p{N}]+/gu, '');
+      const shown = x => { const d = document.createElement('div'); d.innerHTML = rich(x || ''); return d.textContent; };
+      const out = [];
+      const orig = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function () {};
+      for (const e of list) {
+        const text = e[3], words = fold(text).match(/[\p{L}\p{N}_]{4,}/gu) || [];
+        // Kata kunci dari bagian akhir teks: paling mungkin hanya ada di sisi tersembunyi
+        const terms = words.slice(-2);
+        let el = null;
+        if (e[1] === 'q') el = document.getElementById('qz-' + e[2]);
+        else if (e[1] === 'f') el = document.getElementById('fc-' + e[2]);
+        else { const ids = S.blockIds && S.blockIds[tabName], n = ids && ids[e[2]]; el = n != null ? document.getElementById('blk-' + n) : null; }
+        if (!el) { out.push([e[2], 'tujuan tidak ada', text]); continue; }
+        if (e[1] === 'f') el.classList.remove('flipped');
+        jumpTo({ tab: tabName, kind: e[1], i: e[2], terms, text });
+        el = e[1] === 'q' ? document.getElementById('qz-' + e[2]) : e[1] === 'f' ? document.getElementById('fc-' + e[2]) : el;
+        let vis;
+        if (e[1] === 'f') {
+          // Kartu: sisi yang terlihat bergantung pada kelas flipped
+          const f = S.meeting.flashcards[e[2]], side = el.classList.contains('flipped') ? f.a : f.q;
+          vis = sq(shown(side));
+          // Kata yang tidak ada di pertanyaan harus terlihat di sisi yang sedang tampil
+          const fq = sq(shown(f.q));
+          const need = terms.map(sq).filter(t => t && !fq.includes(t));
+          if (need.length && !need.every(t => vis.includes(t))) out.push([e[2], 'kata kunci tidak di sisi yang tampil', text]);
+          continue;
+        }
+        vis = sq(el.innerText);
+        // Kuis: pertanyaannya harus tampil (pembahasan memang baru muncul setelah menjawab)
+        if (e[1] === 'q') { const qs = sq(shown(S.meeting.quiz[e[2]].q)).slice(0, 40); if (!vis.includes(qs)) out.push([e[2], 'pertanyaan tidak terlihat', text]); continue; }
+        // Cocokkan potongan awal ATAU akhir teks hasil (teks tabel/kode bisa dipecah berbeda di tampilan)
+        const s = sq(text), head = s.slice(0, 40), tail = s.slice(-40);
+        if (!(vis.includes(head) || vis.includes(tail))) {
+          // Sebutkan jenis blok terdalam yang memuat teks ini, supaya mudah dilacak
+          let where = e[1];
+          if (e[1] !== 'q') { const w = (d, acc) => { if (!d || typeof d !== 'object') return acc; if (d.type && sq(JSON.stringify(d)).includes(head.slice(0, 20))) acc = d.type; Object.values(d).forEach(v => { if (v && typeof v === 'object') { const r = w(v, null); if (r) acc = r; } }); return acc; };
+            const n = S.blockIds[tabName][e[2]]; where = w(BLOCKS[n].def, BLOCKS[n].def.type); }
+          out.push([e[2], 'teks tidak terlihat [' + where + ']', text]);
+        }
+      }
+      Element.prototype.scrollIntoView = orig;
+      document.querySelectorAll('.cari-mark').forEach(m => m.replaceWith(...m.childNodes));
+      return out;
+    }, { list, tabName: TAB[tab] });
+    total += list.length;
+    bad.forEach(([i, why, text]) => { gagalPer[cid]++; fails.push(`${cid} ${mid} ${TAB[tab]} #${i}: ${why}: ${text.slice(0, 110)}`); });
+  } });
+  for (const cid of Object.keys(gagalPer)) console.log(`  ${cid}: ${tugas.filter(t => t.cid === cid).reduce((n, t) => n + t.list.length, 0)} hasil, ${gagalPer[cid]} gagal`);
   // Alur nyata lewat kotak Cari: ketik kata, pilih hasil, cek teksnya tersorot dan terlihat di layar
   const E2E = [
     ['sif002-basis-data', 'penghapus', 'P3'],
