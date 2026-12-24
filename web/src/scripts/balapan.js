@@ -8,7 +8,8 @@
 // Tiap jenis: awal = pengaturan pertama, atur(a) = tombol pengaturan, soal(a) = buat soal acak, lari(q) = rekaman tiap lajur { T, .. },
 // sel(q, r, i, t) = [kelas, teks] tiap kotak pada langkah t, info(..) = keterangan di bawah kotaknya, benar(R, s) = indeks pilihan yang tepat.
 // Opsional: rupa(q, r, i) = isi lajur selain kotak biasa (elemen [data-k] diwarnai sel), juara(R) = lajur yang ditandai menang,
-// main = pembaca menjawab dengan menggambar di peta, bukan memilih tombol (hanya "rute").
+// main = pembaca menjawab dengan menggambar di peta, bukan memilih tombol (hanya "rute"), lencana(r) = teks lencana selain banyak langkah,
+// waktu = sebutan satu langkah, kelas = kelas CSS tambahan, tetap = soalnya tidak diacak, boleh(q) = soal ini boleh dijalankan. Jenis untuk System Design ada di sistem.js.
 const bpAcak = n => Math.floor(Math.random() * n);
 const bpKoma = x => x.toFixed(1).replace('.', ',').replace(',0', '');
 
@@ -286,13 +287,13 @@ const bpInit = d => ({ a: { ...BP[d.jenis].awal }, q: null, rute: [0], ph: 'siap
 function bpRender(d, s, n) {
   const J = BP[d.jenis], g = J.geser;
   const seg = ([p, t, o]) => `<div class="bl-set"><span class="bl-lbl" id="bl-${n}-${p}">${t}</span><div class="bl-seg" role="group" aria-labelledby="bl-${n}-${p}">${o.map(([v, x]) => `<button type="button" data-set="${p}" data-v="${v}">${x}</button>`).join('')}</div></div>`;
-  return `<div class="bl is-${d.jenis}"><div class="bl-sets">${J.atur().map(seg).join('')}${g ? `<div class="bl-set"><label class="bl-lbl" for="bl-${n}-g">${g[1]}: <b data-r="gv"></b></label><input id="bl-${n}-g" type="range" data-r="g" min="${g[2]}" max="${g[3]}"></div>` : ''}</div>
+  return `<div class="bl is-${d.jenis}${J.kelas ? ' ' + J.kelas : ''}"><div class="bl-sets">${J.atur().map(seg).join('')}${g ? `<div class="bl-set"><label class="bl-lbl" for="bl-${n}-g">${g[1]}: <b data-r="gv"></b></label><input id="bl-${n}-g" type="range" data-r="g" min="${g[2]}" max="${g[3]}" step="${g[4] || 1}"></div>` : ''}</div>
     <div class="bl-arena"><p class="bp-soal" data-r="soal"></p>${J.main ? '<div class="br-main"><div class="br-peta" data-r="peta"></div><p class="br-kata" data-r="rutekata" aria-live="polite"></p></div>' : ''}<div class="bl-lanes is-${J.nama.length}">${J.nama.map((x, i) => `<div class="bl-lane" data-r="lane${i}"><div class="bl-lh"><b class="bp-nama"><i class="bl-dot is-${'abc'[i]}"></i>${x}</b><span class="bl-fin"></span></div><div class="bp-sel" role="img"></div><p class="bp-info"></p></div>`).join('')}</div>
       <div class="bl-key">${J.kunci.map(([c, t]) => `<span><i class="${c}"></i>${t}</span>`).join('')}</div>
-      <div class="bl-deck"><div data-r="tebak"><p class="td-q">${J.tanya}</p><div class="bl-row">${J.pilihan.map((x, i) => `<button type="button" class="td-btn is-main" data-g="${i}">${x}</button>`).join('')}<button type="button" class="td-btn is-teks" data-g="">Langsung jalan</button>${J.main ? '<button type="button" class="td-btn is-teks" data-do="hapus" data-r="hapus">Hapus rute</button>' : ''}${g ? '' : `<button type="button" class="td-btn is-teks" data-do="acak">${J.main ? 'Ganti peta' : 'Ganti soal'}</button>`}</div></div>
-        <div data-r="ctl" hidden><div class="bl-row"><span class="bl-clock">Langkah <b data-r="now">0</b> <small data-r="max"></small></span><div class="bl-seg is-sp" role="group" aria-label="Kecepatan">${[[0.3, 'Pelan'], [1, 'Sedang'], [3, 'Cepat']].map(([v, t]) => `<button type="button" data-sp="${v}">${t}</button>`).join('')}</div></div>
+      <div class="bl-deck"><div data-r="tebak"><p class="td-q">${J.tanya}</p><div class="bl-row">${J.pilihan.map((x, i) => `<button type="button" class="td-btn is-main" data-g="${i}">${x}</button>`).join('')}<button type="button" class="td-btn is-teks" data-g="">Langsung jalan</button>${J.main ? '<button type="button" class="td-btn is-teks" data-do="hapus" data-r="hapus">Hapus rute</button>' : ''}${g || J.tetap ? '' : `<button type="button" class="td-btn is-teks" data-do="acak">${J.main ? 'Ganti peta' : 'Ganti soal'}</button>`}</div></div>
+        <div data-r="ctl" hidden><div class="bl-row"><span class="bl-clock">${J.waktu || 'Langkah'} <b data-r="now">0</b> <small data-r="max"></small></span><div class="bl-seg is-sp" role="group" aria-label="Kecepatan">${[[0.3, 'Pelan'], [1, 'Sedang'], [3, 'Cepat']].map(([v, t]) => `<button type="button" data-sp="${v}">${t}</button>`).join('')}</div></div>
           <input type="range" data-r="scrub" min="0" value="0" step="1" aria-label="Geser ke langkah">
-          <div class="bl-row"><button type="button" class="td-btn" data-do="pp" data-r="pp"></button><button type="button" class="td-btn" data-do="bk" data-r="bk" aria-label="Mundur satu langkah">← 1</button><button type="button" class="td-btn" data-do="fw" data-r="fw" aria-label="Maju satu langkah">1 →</button><button type="button" class="td-btn" data-do="skip" data-r="skip">Ke hasil</button><button type="button" class="td-btn is-main" data-do="baru" data-r="baru">${g ? 'Tebak lagi' : 'Balapan baru'}</button></div></div></div></div>
+          <div class="bl-row"><button type="button" class="td-btn" data-do="pp" data-r="pp"></button><button type="button" class="td-btn" data-do="bk" data-r="bk" aria-label="Mundur satu langkah">← 1</button><button type="button" class="td-btn" data-do="fw" data-r="fw" aria-label="Maju satu langkah">1 →</button><button type="button" class="td-btn" data-do="skip" data-r="skip">Ke hasil</button><button type="button" class="td-btn is-main" data-do="baru" data-r="baru">${g || J.tetap ? 'Tebak lagi' : J.waktu ? 'Soal baru' : 'Balapan baru'}</button></div></div></div></div>
     <div class="bl-res" data-r="res" aria-live="polite"></div>
     <sinau-balapan data-n="${n}" hidden></sinau-balapan></div>`;
 }
@@ -307,11 +308,11 @@ function bpPasang(box, n, J, s) {
     const t = Math.floor(s.t); if (t === tampil) return; tampil = t;
     R.forEach((r, i) => {
       const { el, kotak, ingat } = L[i], usai = t >= r.T && s.ph !== 'siap', menang = J.juara ? J.juara(R)[i] : r.T === Math.min(...R.map(v => v.T));
-      J.sel(s.q, r, i, t).forEach(([c, x], k) => { const h = c + '|' + x; if (ingat[k] !== h) { ingat[k] = h; kotak[k].setAttribute('class', c); const tx = kotak[k].querySelector('b, text'); if (tx) tx.textContent = x; } });
+      J.sel(s.q, r, i, t).forEach(([c, x, , v], k) => { const h = c + '|' + x + '|' + v; if (ingat[k] !== h) { ingat[k] = h; kotak[k].setAttribute('class', c); if (v != null) kotak[k].style.setProperty('--v', v + '%'); const tx = kotak[k].querySelector('b, text'); if (tx) tx.textContent = x; } });
       el.querySelector('.bp-info').textContent = J.info(s.q, r, i, t);
-      const fin = el.querySelector('.bl-fin'); fin.textContent = usai ? `${N(r.T)} ${J.satuan}` : ''; fin.className = 'bl-fin' + (usai ? ' is-on' : '') + (menang ? ' is-win' : '');
+      const fin = el.querySelector('.bl-fin'); fin.textContent = usai ? J.lencana ? J.lencana(r) : `${N(r.T)} ${J.satuan}` : ''; fin.className = 'bl-fin' + (usai ? ' is-on' : '') + (menang ? ' is-win' : '');
     });
-    $r('now').textContent = N(t); $r('scrub').value = t; $r('scrub').setAttribute('aria-valuetext', `Langkah ${t} dari ${T}`);
+    $r('now').textContent = N(t); $r('scrub').value = t; $r('scrub').setAttribute('aria-valuetext', `${J.waktu || 'Langkah'} ${t} dari ${T}`);
   }
   function putar(now) {
     if (mati) return;
@@ -334,12 +335,13 @@ function bpPasang(box, n, J, s) {
     const siap = s.ph === 'siap', end = s.t >= T;
     box.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(String(s.a[b.dataset.set]) === b.dataset.v)));
     box.querySelectorAll('[data-sp]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.sp === s.sp)));
-    if (J.geser) { $r('g').value = s.a[J.geser[0]]; $r('gv').textContent = s.a[J.geser[0]]; }
+    if (J.geser) { $r('g').value = s.a[J.geser[0]]; $r('gv').textContent = N(s.a[J.geser[0]]); }
     $r('tebak').hidden = !siap; $r('ctl').hidden = siap;
     if (J.main) box.querySelectorAll('.bl-lanes, .bl-key').forEach(el => { el.hidden = siap; }); // selama menggambar cukup satu peta
     const res = s.seen ? s.res : ''; if ($r('res')._h !== res) $r('res').innerHTML = $r('res')._h = res;
     $r('scrub').max = T; $r('max').textContent = `dari ${N(T)}`;
     $r('pp').textContent = s.ph === 'jalan' ? 'Jeda' : end ? 'Putar ulang' : 'Lanjutkan';
+    if (J.boleh) box.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-disabled', String(!J.boleh(s.q))));
     redup('bk', s.t < 1); redup('fw', end); $r('skip').hidden = s.seen; $r('baru').hidden = !s.seen;
   }
   function bangun() {

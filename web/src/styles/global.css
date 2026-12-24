@@ -847,6 +847,39 @@
 .br-titik.is-tuju circle { fill: var(--tinta); stroke: var(--tinta); }
 .br-titik.is-tuju text { fill: var(--kertas); }
 .br-titik.is-on text, .br-titik.is-jalur text { fill: #17202a; }
+/* Simulasi System Design (src/scripts/sistem.js) */
+.bl-lanes.is-1 { grid-template-columns: minmax(0, 1fr); }
+.bl.is-sl .bl-lane { grid-template-rows: auto 1fr auto; }
+.bl.is-sl .bp-sel { display: flex; flex-direction: column; gap: .4rem; }
+.sl-baris { display: grid; grid-template-columns: 6.6rem minmax(1.5rem, 1fr) minmax(5.6rem, auto); gap: .5rem; align-items: center; min-height: 28px; }
+.bl.is-sl .sl-baris span { display: block; height: auto; border: 0; background: none; font: 700 15px/1.2 'Atkinson Hyperlegible', system-ui, sans-serif; }
+.sl-baris i { display: block; height: 16px; border: 1.5px solid var(--batangg); border-radius: 5px; background: var(--batang); overflow: hidden; }
+.sl-baris i::before { content: ''; display: block; width: var(--v, 0%); height: 100%; background: var(--beresg); transition: width .15s; }
+.sl-baris b { text-align: right; font-size: 15px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.sl-baris.is-penuh i::before { background: var(--pindahg); }
+.sl-baris.is-penuh b, .sl-baris.is-mati b { color: var(--pindahg); }
+.sl-baris.is-mati i { border-style: dashed; border-color: var(--pindahg); }
+.sl-baris.is-mati span { text-decoration: line-through; }
+.sl-baris.is-campur i::before { background: linear-gradient(90deg, var(--pb) 0 var(--r), var(--nyala) var(--r)); }
+.sl-baris.is-lb, .sl-baris.is-teks { grid-template-columns: auto minmax(0, 1fr); padding-inline: .4rem; border-radius: 6px; }
+.sl-baris.is-lb i, .sl-baris.is-teks i { display: none; }
+.sl-baris.is-tuju { background: #ffe14d; color: #17202a; }
+.sl-slot { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.sl-slot.is-cache { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bl.is-sl .sl-slot span { height: 30px; }
+.sl-kosong { padding: .5rem .6rem; border: 1.5px dashed var(--garis); border-radius: 6px; font-size: 15px; line-height: 1.45; color: var(--redup); }
+.sl-angka { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: auto; padding-top: .35rem; font-size: 14px; line-height: 1.25; color: var(--redup); }
+.sl-angka b { display: block; font: 800 1.2rem/1.15 'Bricolage Grotesque', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--tinta); }
+.sl-angka .is-buruk b { color: var(--pindahg); }
+.sl-graf { display: flex; gap: 1px; height: 56px; border-bottom: 1.5px solid var(--batangg); }
+.sl-graf i { flex: 1; opacity: 0; background: linear-gradient(to top, var(--beresg) 0 var(--h), var(--pindahg) var(--h) calc(var(--h) + var(--g)), transparent 0); }
+.sl-graf .is-on { opacity: 1; border: 0; background: linear-gradient(to top, var(--beresg) 0 var(--h), var(--pindahg) var(--h) calc(var(--h) + var(--g)), transparent 0); }
+.sl-pita { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 2px; }
+.sl-pita i { height: 14px; border: 1px solid var(--garis); border-radius: 3px; }
+.bl-key .is-layan { background: var(--beresg); border-color: var(--beresg); }
+.bl-key .is-gagal { background: var(--pindahg); border-color: var(--pindahg); }
+.bl-key .is-baca { background: var(--pb); border-color: var(--pb); }
+.bl-key .is-tulis { background: var(--nyala); border-color: var(--nyala); }
 @media (min-width: 900px) { .bl-lanes.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Tanpa ligatur: != di kode harus terbaca sebagai dua karakter (penulisan font: di atas mengembalikannya ke normal) */
 .td *, .bl * { font-variant-ligatures: none; }
