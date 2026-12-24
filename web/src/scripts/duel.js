@@ -10,7 +10,7 @@
 //   sort?: { algo: [kunci BL_ALG, kunci BL_ALG], data }                      → batang, satu langkah bersamaan
 //   kolom?: [..], langkah: [{ say, kiri: [[..]], kanan: [[..]] }]              → baris tabel bertambah (NULL disorot)
 //   langkah: [{ a: "sisi", kiri: "..", kanan: "..", nada?: [ok|bad, ok|bad], say }] → kartu dibuka satu per satu }
-// { type: "balapan", label, title, desc, a?: "bubble", b?: "insertion" }
+// { type: "balapan", label, title, desc, a?: "bubble", b?: "insertion" }  (dengan jenis: "cari" | "graf" | "koin" → balapan.js)
 
 // ---------- Pencatat langkah sorting ----------
 // Satu langkah = satu perbandingan antar angka, atau satu kali menyalin angka (menukar = 3 salinan, lewat tmp).
@@ -238,8 +238,9 @@ function blAlasan(key, r, data, kind) {
 }
 const BL_W = 480, BL_H = 196;
 const BALAPAN_BLOCK = {
-  init: d => ({ a: d.a || 'bubble', b: d.b || 'insertion', kind: 'acak', n: 16, data: null, ph: 'siap', t: 0, sp: 1, guess: null, hit: 0, tot: 0, log: {}, seen: false, own: '7, 3, 9, 1, 8, 2' }),
+  init: d => d.jenis ? bpInit(d) : ({ a: d.a || 'bubble', b: d.b || 'insertion', kind: 'acak', n: 16, data: null, ph: 'siap', t: 0, sp: 1, guess: null, hit: 0, tot: 0, log: {}, seen: false, own: '7, 3, 9, 1, 8, 2' }),
   render(d, s, n) {
+    if (d.jenis) return bpRender(d, s, n); // pencarian, graf, dan koin: balapan.js
     const opsi = Object.entries(BL_ALG).map(([k, a]) => `<option value="${k}">${a.nama}</option>`).join('');
     const seg = (p, t, o) => `<div class="bl-set" data-r="set-${p}"><span class="bl-lbl" id="bl-${n}-${p}">${t}</span><div class="bl-seg" role="group" aria-labelledby="bl-${n}-${p}">${o.map(([v, x]) => `<button type="button" data-${p}="${v}">${x}</button>`).join('')}</div></div>`;
     const lajur = (x, nama) => `<div class="bl-lane" data-r="lane${x}"><div class="bl-lh"><label class="bl-pick"><i class="bl-dot is-${x}"></i><select data-r="s${x}" aria-label="Algoritma ${nama}">${opsi}</select></label><span class="bl-fin"></span></div><svg viewBox="0 0 ${BL_W} ${BL_H}" role="img"></svg><div class="bl-cnt"></div></div>`;
@@ -260,6 +261,7 @@ const BALAPAN_BLOCK = {
 };
 // Semua perilaku balapan menempel di sini: mulai saat blok tampil, berhenti saat blok hilang dari halaman.
 function blPasang(box, n) {
+  const { def, state } = BLOCKS[n]; if (def.jenis) return bpPasang(box, n, BP[def.jenis], state);
   const s = BLOCKS[n].state, $r = k => box.querySelector(`[data-r="${k}"]`), N = tdAngka;
   let R = [], T = 1, L = [], raf = 0, last = 0, mati = false;
   const press = (k, v) => box.querySelectorAll(`[data-${k}]`).forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', String(b.dataset[k] === String(v))); });

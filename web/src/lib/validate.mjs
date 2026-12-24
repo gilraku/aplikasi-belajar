@@ -233,6 +233,7 @@ const Block = z.lazy(() => z.looseObject({
       else L.forEach((x, i) => { if (!teks(x.a) || !teks(x.kiri) || !teks(x.kanan)) issue(['langkah', i], 'langkah duel butuh a (sisi yang dibandingkan), kiri, dan kanan'); });
     }
   }
+  if (b.type === 'balapan' && b.jenis !== undefined && !['cari', 'graf', 'koin'].includes(b.jenis)) ctx.addIssue({ code: 'custom', path: ['jenis'], message: 'jenis balapan: cari, graf, atau koin (tanpa jenis = sorting)' });
   if (b.type === 'lab-periksa') {
     ['kataGanti', 'awalParagraf', 'tanpaKoma', 'diTempat', 'kataTugas', 'manual'].forEach(k => { if (!Array.isArray(b[k]) || !b[k].length) ctx.addIssue({ code: 'custom', path: [k], message: `lab-periksa butuh ${k}[]` }); });
     ['awalKalimat', 'tidakBaku', 'asing'].forEach(k => { const o = b[k]; if (!o || typeof o !== 'object' || !Object.keys(o).length || Object.values(o).some(v => typeof v !== 'string' || !v.trim())) ctx.addIssue({ code: 'custom', path: [k], message: `lab-periksa butuh ${k} {kata: saran} tanpa saran kosong` }); });

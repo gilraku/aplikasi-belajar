@@ -786,5 +786,6 @@ const SDA = {
 };
 // Nomor pelajaran mengikuti urutan di atas (Dasar dulu), supaya menyisipkan pelajaran baru tidak perlu menomori ulang.
 require('./sda_kompleksitas.js')(SDA);
+require('./sda_balapan.js')(SDA);
 SDA.meetings.forEach((m, i) => { m.nomor = i + 1; });
 module.exports = SDA;

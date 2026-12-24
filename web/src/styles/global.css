@@ -622,7 +622,7 @@
 .td, .bl {
   --kertas: #fff; --tinta: #17202a; --redup: #475569; --garis: #dcdbd2; --tepi: #17202a; --lembut: #fffbe0;
   --batang: #fff; --batangg: #17202a; --pindah: #ffc9bb; --pindahg: #b2412e; --beres: #d9ebe6; --beresg: #1f5c52; --nyala: #17202a; --fokus: #1f5c52;
-  --pa: #17202a; --pb: #2563c9; --baris: #efeee8;
+  --pa: #17202a; --pb: #2563c9; --baris: #efeee8; --pc: #b2412e; --tembok: #475569;
   color: var(--tinta); font-variant-ligatures: none; min-width: 0;
 }
 .td { border: 1.5px solid var(--tepi); border-radius: 1rem; overflow: hidden; background: var(--kertas); }
@@ -789,6 +789,37 @@
   .bl-fin span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .bl-pick select { font-size: 16px; }
 }
+/* Balapan pencarian, graf, dan koin (src/scripts/balapan.js) */
+.bl-dot.is-c { background: var(--pc); }
+.bl-hasil.is-c { --w: var(--pc); }
+.bp-soal { padding: .75rem .85rem; border-bottom: 1.5px solid var(--tepi); background: var(--lembut); font: 800 1.15rem/1.4 'Bricolage Grotesque', system-ui, sans-serif; }
+.bp-x { display: inline-block; min-width: 1.6em; padding: 0 .35em; text-align: center; background: #ffe14d; color: #17202a; border-radius: 5px; }
+.bp-nama { display: flex; align-items: center; gap: .55rem; min-height: 36px; font: 800 17px/1.2 'Bricolage Grotesque', system-ui, sans-serif; }
+.bp-info { min-height: 3em; font-size: 15px; line-height: 1.5; color: var(--redup); }
+.bp-sel { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: 4px; align-content: start; }
+.bp-sel span { display: grid; place-items: center; align-content: center; height: 36px; border: 1.5px solid var(--batangg); border-radius: 6px; background: var(--batang); font: 700 15px/1.1 'Bricolage Grotesque', system-ui, sans-serif; transition: background .15s, opacity .15s; }
+.bp-sel small { font: 500 13px/1 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(--redup); }
+.bp-sel .is-kosong { border-style: dashed; border-color: var(--garis); color: var(--redup); }
+.bp-sel .is-off { background: none; border-color: var(--garis); color: var(--redup); }
+.bp-sel .is-off:not(.is-kosong) b { text-decoration: line-through; }
+.bp-sel .is-off.is-kosong { border-color: var(--batangg); }
+.bp-sel .is-ok { background: var(--beres); border-color: var(--beresg); border-style: solid; color: var(--tinta); }
+.bp-sel .is-mv { background: var(--pindah); border-color: var(--pindahg); }
+.bp-sel .is-on { background: #ffe14d; color: #17202a; border-color: var(--nyala); border-style: solid; }
+.bp-sel .is-on small { color: #17202a; }
+.bl.is-koin .bp-sel span, .bl.is-cari .bp-sel span { height: 44px; }
+.bl.is-cari .bl-lane, .bl.is-graf .bl-lane, .bl.is-koin .bl-lane { align-content: start; }
+.bl.is-graf .bp-sel { gap: 2px; }
+.bl.is-graf .bp-sel span { height: auto; aspect-ratio: 1; border-width: 1px; border-radius: 4px; }
+.bl.is-graf .bp-sel .is-tembok { background: var(--tembok); border-color: var(--tembok); }
+.bp-sel .is-jalur { background: #ffe14d; color: #17202a; border: 2px solid var(--nyala); }
+.bl-key .is-jalur { background: radial-gradient(circle, #17202a 0 2px, #ffe14d 2.5px); border: 2px solid var(--nyala); }
+.bl-key .is-off { border-color: var(--garis); }
+.bl-set input[type="range"] { width: min(320px, 78vw); height: 44px; accent-color: var(--fokus); }
+.bp-jml { display: flex; flex-wrap: wrap; gap: .35rem; }
+.bp-jml span { min-width: 2.2em; padding: .15rem .4rem; text-align: center; border: 1.5px solid var(--pindahg); border-radius: 6px; background: var(--pindah); color: var(--tinta); font-weight: 700; }
+.bp-jml .is-ini { background: #ffe14d; color: #17202a; border-color: var(--nyala); }
+@media (min-width: 900px) { .bl-lanes.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Tanpa ligatur: != di kode harus terbaca sebagai dua karakter (penulisan font: di atas mengembalikannya ke normal) */
 .td *, .bl * { font-variant-ligatures: none; }
 @media (prefers-reduced-motion: reduce) { .td *, .bl * { transition: none; } }
@@ -953,6 +984,6 @@ html.dark .skip-link { background: #ffe14d; color: #13191f; }
 html.dark .td, html.dark .bl {
   --kertas: #1b232b; --tinta: #ecebe4; --redup: #a3b1be; --garis: #334150; --tepi: #4d6073; --lembut: #2d2614;
   --batang: #2b3742; --batangg: #a3b1be; --pindah: #7a3426; --pindahg: #ffb3a2; --beres: #1f5c52; --beresg: #7fdcd2; --nyala: #fff6c2; --fokus: #ffe14d;
-  --pa: #ecebe4; --pb: #8fb8f5; --baris: #222b34;
+  --pa: #ecebe4; --pb: #8fb8f5; --baris: #222b34; --pc: #ffb3a2; --tembok: #0b1015;
 }
 html.dark .bl-err { color: #ffb3a2; }
