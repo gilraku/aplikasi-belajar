@@ -136,14 +136,14 @@ const duelImplementasi = {
   why: "Parallel Implementation masih punya sistem lama sebagai cadangan. Direct Conversion (<em>Big-Bang</em>) lebih cepat dan murah, tetapi kegagalan langsung menghentikan pekerjaan. Kata kunci di soal: \"tanpa masa transisi\" berarti Direct, \"bersamaan dengan sistem lama\" berarti Parallel, \"bertahap per bagian\" berarti Hybrid."
 };
 
-const ALP = "algoritma-pemrograman", BD = "sif002-basis-data", PWD = "pemrograman-web-dinamis", DSI = "dasar-sistem-informasi";
+const ALP = "algoritma-pemrograman", BD = "sif002-basis-data", WEB = "pemrograman-web-dinamis", DSI = "dasar-sistem-informasi";
 const PASANG = [
   { di: `${ALP}/p13`, sesudah: "Jejak Bubble Sort pada Data Slide (90 50 70 95 30 35 15)", blok: duelSorting },
   { di: `${ALP}/p14`, sesudah: "sequential-search.cpp", blok: tebakSequential },
   { di: `${BD}/p10`, sesudah: "AND, OR, dan NOT", blok: tebakOr },
   { di: `${BD}/p14`, sesudah: "Kalau ingin buku yang belum pernah dipinjam ikut tampil", blok: duelJoin },
-  { di: `${PWD}/p10`, sesudah: "Hasil echo", blok: tebakKutip },
-  { di: `${PWD}/p11`, sesudah: "2c. Validasi di Server: empty() dan filter_var()", blok: duelValidasi },
+  { di: `${WEB}/p10`, sesudah: "Hasil echo", blok: tebakKutip },
+  { di: `${WEB}/p11`, sesudah: "2c. Validasi di Server: empty() dan filter_var()", blok: duelValidasi },
   { di: `${DSI}/p11`, sesudah: "Perbandingan 3 Development Methods", blok: tebakMetode },
   { di: `${DSI}/p14`, sesudah: "Direct Conversion vs Parallel vs Hybrid", blok: duelImplementasi }
 ];
