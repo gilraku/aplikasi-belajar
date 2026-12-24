@@ -342,6 +342,37 @@ const SDA = {
       { q: 'Mahasiswa m[3]; Bagaimana menulis nilai mahasiswa kedua?', opts: ['m.nilai[1]', 'm[2].nilai', 'm[1].nilai', 'nilai.m[1]'], ans: 2, exp: 'Indeks dimulai dari 0, jadi mahasiswa kedua adalah m[1], dan field-nya diakses dengan titik.' }
     ]),
 
+    L(0, 'balapan-sorting', 'Pengurutan', 'Balapan Sorting', 'Dua algoritma, data yang sama: siapa yang langkahnya paling sedikit?', [
+      A('Aturan balapan', `<p>Dua algoritma pengurutan menerima data yang <b>sama persis</b> dan maju satu langkah bersamaan. Yang selesai dengan langkah lebih sedikit menang.</p>
+<p>Yang dihitung sebagai <b>satu langkah</b>:</p>
+<ul><li><b>Satu perbandingan</b> antara dua angka, misalnya <code>a[j] &gt; a[j + 1]</code>.</li>
+<li><b>Satu salinan</b> angka, misalnya <code>key = a[i]</code>. Menukar dua angka butuh <b>tiga salinan</b> karena lewat variabel <code>tmp</code>.</li></ul>
+<p>Langkah bukan detik. Di komputer sungguhan, waktu juga dipengaruhi memori dan compiler. Menghitung langkah berguna untuk melihat <b>mengapa</b> sebuah algoritma lebih hemat pada data tertentu.</p>
+<p>Belum mengenal salah satunya? Buka dulu <a href="#/c/struktur-data-algoritma/m/bubble-sort">Bubble Sort</a>, <a href="#/c/struktur-data-algoritma/m/selection-sort">Selection Sort</a>, <a href="#/c/struktur-data-algoritma/m/insertion-sort">Insertion Sort</a>, <a href="#/c/struktur-data-algoritma/m/merge-sort">Merge Sort</a>, atau <a href="#/c/struktur-data-algoritma/m/quick-sort">Quick Sort</a>. Kode di balapan ini sama dengan kode di pelajaran tersebut, jadi quick sort memakai angka paling kanan sebagai pivot.</p>`),
+      { type: 'balapan', label: 'Balapan', title: 'Siapa yang selesai lebih dulu?', desc: 'Pilih keadaan data dan dua algoritma, tebak pemenangnya, lalu lihat jalannya. Setelah selesai, geser penggesernya untuk melihat langkah mana pun.', a: 'bubble', b: 'insertion' },
+      { type: 'reveal', label: 'Percobaan', title: 'Coba di Balapan, Lalu Cocokkan', desc: 'Atur balapannya seperti di bawah, tebak dulu, baru buka jawabannya.', items: [
+        { prompt: 'Bubble vs selection, data <b>sudah urut</b>', answer: 'Seri', reason: 'Keduanya tetap memeriksa n(n − 1) / 2 pasangan dan tidak menukar apa pun.' },
+        { prompt: 'Insertion vs quick, data <b>hampir urut</b>, n = 32', answer: 'Insertion', reason: 'Insertion hanya menggeser sedikit angka. Quick sort dengan pivot di ujung kanan membelah data dengan sangat timpang.' },
+        { prompt: 'Selection vs merge, data <b>terbalik</b>, n = 8 lalu n = 32', answer: 'n = 8: selection. n = 32: merge', reason: 'Pada data sedikit, salinan merge sort ke array bantu lebih mahal daripada perbandingan yang dihemat. Pada data yang lebih banyak, n(n − 1) / 2 tumbuh jauh lebih cepat daripada n log n.' },
+        { prompt: 'Merge sort pada data <b>acak</b> lalu <b>sudah urut</b>, n = 32', answer: 'Salinannya sama, 320', reason: 'Merge sort selalu membelah di tengah dan menyalin semua angka di setiap tingkat, apa pun isi datanya. Hanya banyak perbandingannya yang berubah.' }
+      ] },
+      tbl('Yang menentukan pemenangnya', ['Algoritma', 'Hemat saat', 'Boros saat'], [
+        ['Bubble sort', 'hampir tidak pernah; seri dengan selection sort kalau data sudah urut', 'data terbalik: setiap pasangan ditukar, 3 salinan per pertukaran'],
+        ['Selection sort', 'menyalin itu mahal: paling banyak n − 1 pertukaran', 'data sudah urut: perbandingannya tetap n(n − 1) / 2'],
+        ['Insertion sort', 'data sudah atau hampir urut', 'data terbalik dan banyak'],
+        ['Merge sort', 'data banyak, apa pun keadaannya', 'data sedikit, atau sudah urut: tetap menyalin semuanya'],
+        ['Quick sort (pivot kanan)', 'data banyak dan acak', 'data sudah urut atau hampir urut']
+      ]),
+      salah(`<ul><li><b>Menyimpulkan dari satu balapan.</b> Hasil pada data acak bisa terbalik pada data yang hampir urut. Coba kelima keadaan data sebelum memilih.</li>
+<li><b>Hanya menghitung perbandingan.</b> Bubble dan selection sort sama-sama n(n − 1) / 2 perbandingan, tetapi salinannya jauh berbeda.</li>
+<li><b>Menganggap O(n log n) selalu lebih cepat.</b> Big-O menjelaskan pertumbuhan saat n membesar. Untuk n = 8, algoritma O(n²) sering menang. Ringkasannya ada di <a href="#/c/struktur-data-algoritma/m/memilih-algoritma">Memilih Algoritma</a>.</li></ul>`)
+    ], [
+      { q: 'Data berisi 32 angka dan hampir urut. Algoritma mana yang langkahnya paling sedikit?', opts: ['Bubble sort', 'Insertion sort', 'Merge sort', 'Quick sort dengan pivot di ujung kanan'], ans: 1, exp: 'Hampir setiap angka di insertion sort berhenti di perbandingan pertama, jadi langkahnya hanya sebanding dengan n.' },
+      { q: 'Mengapa satu pertukaran dihitung tiga langkah?', opts: ['Karena ada tiga angka yang dibandingkan', 'Karena ada tiga salinan: ke tmp, ke tempat pertama, lalu dari tmp ke tempat kedua', 'Karena loop-nya tiga tingkat', 'Karena array dibaca tiga kali'], ans: 1, exp: 'tmp = a; a = b; b = tmp; adalah tiga kali menyalin angka.' },
+      { q: 'Bubble sort dan selection sort sama-sama melakukan n(n − 1) / 2 perbandingan. Mengapa selection sort biasanya menang?', opts: ['Loop-nya lebih pendek', 'Datanya dibelah dua', 'Pertukarannya paling banyak satu per putaran', 'Berhenti lebih awal kalau data sudah urut'], ans: 2, exp: 'Selection sort menukar paling banyak n − 1 kali. Bubble sort bisa menukar di hampir setiap perbandingan.' },
+      { q: 'Quick sort dengan pivot di ujung kanan paling boros pada data yang…', opts: ['Acak', 'Sudah urut', 'Angkanya kecil-kecil', 'Jumlahnya ganjil'], ans: 1, exp: 'Pivotnya selalu angka terbesar, jadi setiap partisi hanya menyisihkan satu angka dan perbandingannya menjadi n(n − 1) / 2.' }
+    ]),
+
     // ======================= STRUKTUR LINEAR =======================
     L(8, 'stack', 'Struktur linear', 'Stack (Tumpukan)', 'Masuk dan keluar lewat atas', [
       A('Apa itu stack?', `<p><b>Stack</b> (tumpukan) adalah kumpulan data yang hanya bisa ditambah dan diambil dari <b>satu ujung</b>, yaitu bagian atas. Data yang masuk paling akhir selalu keluar paling dulu. Sifat ini disebut <b>LIFO</b> (<i>Last In, First Out</i>), seperti tumpukan piring: piring yang terakhir ditaruh adalah yang pertama diambil.</p>

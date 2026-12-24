@@ -330,7 +330,8 @@ const MEMILIH = {
 <p>Arti kolom di tabel:</p>
 <ul><li><b>Terbaik / rata-rata / terburuk</b>: banyak langkah untuk masukan yang paling menguntungkan, masukan acak, dan masukan yang paling merugikan, dengan n yang sama. Penjelasannya ada di ${lnk('big-o', 'Big-O')}.</li>
 <li><b>Memori</b>: memori <b>tambahan</b> selain data itu sendiri (array bantu, call stack rekursi). O(1) berarti hanya beberapa variabel, disebut juga <i>in-place</i>.</li>
-<li><b>Stabil</b>: ${STABIL.replace('Stabil = ', '')}</li></ul>`, 'Cara memakai'),
+<li><b>Stabil</b>: ${STABIL.replace('Stabil = ', '')}</li></ul>
+<p>Ingin melihat bedanya secara langsung? Adu dua algoritma pengurutan pada data yang sama di ${lnk('balapan-sorting', 'Balapan Sorting')}.</p>`, 'Cara memakai'),
     PERTUMBUHAN,
     URUT_TABEL,
     STRUKTUR_TABEL,
