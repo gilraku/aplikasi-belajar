@@ -25,7 +25,7 @@ const tebakSequential = (() => {
       { say: `Perbandingan ke-${at + 1}: <code>A[${at}]</code> berisi ${K}, sama dengan K. Syarat while salah, loop berhenti.`, baris: [1], on: [at], off: [at - 1] },
       { say: `<code>i</code> masih kurang dari n, jadi yang dikembalikan adalah indeksnya. Elemen sesudahnya tidak pernah dibaca.`, baris: [3], ok: [at], out: String(at) }
     ],
-    why: `Indeks dimulai dari 0. Data yang ketemu di indeks ${at} berarti sudah ada ${at + 1} perbandingan: indeks 0, 1, 2, dan 3. Jawaban 3 adalah <strong>nilai yang dikembalikan</strong>, bukan banyak perbandingannya.`
+    why: `Indeks dimulai dari 0. Data yang ketemu di indeks ${at} berarti sudah ada ${at + 1} perbandingan: indeks 0, 1, 2, dan 3. Jawaban 3 adalah <strong>nilai yang dikembalikan</strong>, bukan banyak perbandingannya. Bandingkan dengan pencarian biner dan hash table di <a href="#/c/struktur-data-algoritma/m/balapan-pencarian">Balapan Pencarian</a>.`
   };
 })();
 

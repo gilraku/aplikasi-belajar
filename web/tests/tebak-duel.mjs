@@ -1,4 +1,4 @@
-// Tes blok "tebak", "duel", dan "balapan" (src/scripts/duel.js).
+// Tes blok "tebak", "duel", dan "balapan" sorting (src/scripts/duel.js). Balapan lain: tests/balapan.mjs.
 // 1. Hitungan langkah balapan = kode C++ di lab (penghitung AL_ALGO), hasilnya terurut, dan setiap bingkai utuh.
 // 2. Jawaban, tabel hasil, dan alasan di materi dihitung ulang dari datanya.
 // 3. Di browser: tebak salah/benar, langkah maju mundur, langsung ke hasil, ulangi, balapan, datamu sendiri,
@@ -86,7 +86,7 @@ console.log(`tebak-duel: ${cek} pemeriksaan hitungan selesai`);
 // ---------- 2. Isi materi ----------
 const { lib } = createRequire(path.resolve('../sumber/build.js'))('./build.js');
 const found = [];
-for (const c of lib) for (const m of c.meetings) (m.materi || []).forEach(b => { if (b && ['tebak', 'duel', 'balapan'].includes(b.type)) found.push({ c: c.id, m: m.id, b }); });
+for (const c of lib) for (const m of c.meetings) (m.materi || []).forEach(b => { if (b && ['tebak', 'duel', 'balapan'].includes(b.type) && !b.jenis) found.push({ c: c.id, m: m.id, b }); });
 for (const c of ['algoritma-pemrograman', 'sif002-basis-data', 'pemrograman-web-dinamis', 'dasar-sistem-informasi'])
   for (const t of ['tebak', 'duel']) ok(found.some(x => x.c === c && x.b.type === t), `${c} belum punya blok ${t}`);
 const depan = s => Number(String(s).match(/\d+/)[0]);
