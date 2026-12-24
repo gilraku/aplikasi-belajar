@@ -678,12 +678,12 @@
 .td-cards > div { border: 1.5px solid var(--garis); border-radius: .65rem; padding: .5rem .7rem; line-height: 1.45; }
 .td-cards b:first-child { display: block; font-size: 14px; color: var(--redup); overflow-wrap: anywhere; }
 .td-cards .is-tutup { border-style: dashed; color: var(--redup); }
-.td-out { font: 500 15px/1.5 'JetBrains Mono', ui-monospace, monospace; }
+.td-out { display: block; font: 500 15px/1.5 'JetBrains Mono', ui-monospace, monospace; }
 .td-duo { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); }
 .td-sisi { display: grid; grid-row: span 2; grid-template-rows: subgrid; gap: .6rem; align-content: start; padding: .85rem 1rem; }
 .td-aspek { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .4rem .6rem; padding: .85rem 1rem 1rem; }
 .td-asp { grid-column: 1 / -1; margin-top: .35rem; font-size: 15px; font-weight: 700; color: var(--redup); }
-.td-aspek > div { border: 1.5px solid var(--garis); border-radius: .65rem; padding: .5rem .7rem; line-height: 1.45; }
+.td-aspek > div { border: 1.5px solid var(--garis); border-radius: .65rem; padding: .5rem .7rem; line-height: 1.45; overflow-wrap: anywhere; }
 .td-aspek > div.is-tutup { border-style: dashed; color: var(--redup); }
 .td-aspek > div.is-ok { background: var(--beres); border-color: var(--beresg); }
 .td-aspek > div.is-bad { background: var(--pindah); border-color: var(--pindahg); }
