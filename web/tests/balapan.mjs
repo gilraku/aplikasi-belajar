@@ -1,4 +1,4 @@
-// Tes balapan pencarian, jalur di graf, dan koin (src/scripts/balapan.js).
+// Tes balapan pencarian, jalur di graf, koin, dan rute terdekat (src/scripts/balapan.js).
 // 1. Langkah tiap lajur = kode C++ yang ditampilkan di lab, dikompilasi dan dihitung ulang.
 // 2. Pernyataan di pelajarannya berlaku untuk data yang bisa muncul, bukan hanya sekali coba.
 // 3. Di browser: tebak, jeda, maju mundur, ke hasil, ganti pengaturan, gerak dikurangi, mode gelap, dan muat di HP.
@@ -20,8 +20,9 @@ const baca = f => fs.readFileSync(path.resolve('src/scripts', f), 'utf8');
 
 const ctx = { esc: String, rich: String, hlCpp: String, act: () => '', window: { addEventListener() {} }, document: { addEventListener() {} } };
 vm.createContext(ctx);
-vm.runInContext(['algo-lab.js', 'algo-lab-linear.js', 'algo-lab-dasar.js', 'algo-lab-cabang.js', 'algo-lab-strategi.js', 'duel.js', 'balapan.js'].map(baca).join('\n') + ';Object.assign(this, { AL: AL_ALGO, BP, BP_M, BP_V, BP_W, BP_KOIN, BP_MIN, BP_MAX, bpTelusur, bpTetangga, bpKoin });', ctx);
-const { AL, BP, BP_M, BP_V, BP_W, BP_KOIN, BP_MIN, BP_MAX, bpTelusur, bpTetangga, bpKoin } = ctx;
+vm.runInContext(['algo-lab.js', 'algo-lab-linear.js', 'algo-lab-dasar.js', 'algo-lab-cabang.js', 'algo-lab-strategi.js', 'duel.js', 'balapan.js'].map(baca).join('\n') + ';Object.assign(this, { AL: AL_ALGO, BP, BP_M, BP_V, BP_W, BP_KOIN, BP_MIN, BP_MAX, bpTelusur, bpTetangga, bpKoin, BR_N, BR_L, BR_T, brTetangga, brLurus, brKm, brGaris, brDijkstra });', ctx);
+const { AL, BP, BP_M, BP_V, BP_W, BP_KOIN, BP_MIN, BP_MAX, bpTelusur, bpTetangga, bpKoin, BR_N, BR_L, BR_T, brTetangga, brLurus, brKm, brGaris, brDijkstra } = ctx;
+const { lib } = createRequire(path.resolve('../sumber/build.js'))('./build.js');
 
 // ---------- 1. Sama dengan kode C++ di lab ----------
 const cpp = (nama, isi, input) => {
@@ -97,6 +98,39 @@ int main() { string s; while (cin >> s) { memset(B::adj, 0, sizeof B::adj); mems
   });
 }
 
+// Rute terdekat: BFS dan Dijkstra dari lab, A* dari kode yang ditampilkan di pelajarannya
+const ruteSoal = [];
+for (const jalan of ['memutar', 'lurus']) for (const tuju of ['jauh', 'dekat', 'acak']) for (let i = 0; i < 150; i++) ruteSoal.push({ jalan, tuju, q: BP.rute.soal({ jalan, tuju }) });
+{
+  const V = BR_N, bintang = lib.flatMap(c => c.meetings).find(m => m.id === 'balapan-rute').materi.find(b => b.type === 'kode-jelas').kode.join('\n');
+  const bfs = ganti(ganti(kode('bfs'), 'const int N = 8;', `const int N = ${V};`), "cout << char('A' + u) << \" \";", 'cout << u << " ";');
+  const dij = ganti(ganti(kode('dijkstra'), 'const int N = 6; ', `const int N = ${V}; `), 'selesai[u] = true;', 'selesai[u] = true; cout << u << " ";');
+  const out = cpp('rute', `namespace B {\n${bfs}\n}\nnamespace D {\n${dij}\n}\nnamespace S {\n${ganti(bintang, 'selesai[u] = true;', 'selesai[u] = true; cout << u << " ";')}\n}
+int main() { int m, x; while (cin >> m >> x) { memset(B::adj, 0, sizeof B::adj); memset(B::dikunjungi, 0, sizeof B::dikunjungi); memset(D::w, 0, sizeof D::w);
+  while (m--) { int u, v, k; cin >> u >> v >> k; B::adj[u][v] = B::adj[v][u] = 1; D::w[u][v] = D::w[v][u] = k; }
+  for (int i = 0; i < ${V}; i++) cin >> S::h[i];
+  memcpy(S::w, D::w, sizeof D::w); B::bfs(0); cout << "\\n"; D::dijkstra(0); cout << "\\n"; for (int i = 0; i < ${V}; i++) cout << D::jarak[i] << " "; cout << "\\n"; int r = S::aStar(0, x); cout << x << " " << r << "\\n"; } }`,
+    ruteSoal.map(({ q }) => [q.ruas.length, q.x, ...q.ruas.flatMap(e => e.slice(0, 3)), ...q.titik.map((_, u) => brLurus(q, u, q.x))].join(' ')).join('\n'));
+  ok(out.length === 4 * ruteSoal.length, 'keluaran C++ rute tidak lengkap');
+  ruteSoal.forEach(({ q, jalan, tuju }, i) => {
+    const R = BP.rute.lari(q), di = `rute ${jalan}/${tuju}`, [b, d, jarak, s] = out.slice(4 * i, 4 * i + 4), urut = r => r.F.map(f => f.u);
+    // Jarak km terpendek dan perkiraan dihitung ulang dengan cara lain (Floyd-Warshall)
+    const w = Array.from({ length: V }, (_, u) => Array.from({ length: V }, (_, v) => u === v ? 0 : Infinity)); q.ruas.forEach(([u, v, k]) => { w[u][v] = w[v][u] = k; });
+    for (let k = 0; k < V; k++) for (let u = 0; u < V; u++) for (let v = 0; v < V; v++) w[u][v] = Math.min(w[u][v], w[u][k] + w[k][v]);
+    ok(b.join() === urut(R[0]).join(), di, 'urutan BFS berbeda dari C++'); ok(d.join() === urut(R[1]).join(), di, 'urutan Dijkstra berbeda dari C++');
+    ok(s.slice(0, -1).join() === urut(R[2]).slice(0, R[2].T).join() && s.at(-1) === R[2].km, di, 'A* berbeda dari kode di pelajaran', s, urut(R[2]).slice(0, R[2].T), R[2].km);
+    ok(jarak.join() === w[0].join() && R[1].km === w[0][q.x] && R[2].km === w[0][q.x] && R[0].km >= w[0][q.x], di, 'panjang rute', R.map(r => r.km), w[0][q.x]);
+    ok(q.titik.every((_, u) => brLurus(q, u, q.x) <= w[u][q.x]), di, 'perkiraan melebihi jarak sebenarnya');
+    ok(q.ruas.every(([u, v, k]) => k >= Math.hypot(q.titik[u][0] - q.titik[v][0], q.titik[u][1] - q.titik[v][1]) / 10 && k > 0), di, 'jalan lebih pendek dari garis lurus');
+    ok(R[2].T <= R[1].T, di, 'A* memeriksa lebih banyak dari Dijkstra');
+    R.forEach((r, k) => ok(r.jalur[0] === 0 && r.jalur.at(-1) === q.x && brKm(q, r.jalur) === r.km && r.F[r.T - 1].u === q.x, di, k, 'rute dan km tidak cocok'));
+    const juara = BP.rute.juara(R); ok(juara.some(Boolean) && R.every((r, k) => !juara[k] || r.km === w[0][q.x]) && (R[0].km === w[0][q.x] || !juara[0]), di, 'juara bukan rute terdekat');
+    const G = q.ruas.map(e => brGaris(q, e)); ok(G.every((g, a) => g.mx > 12 && g.mx < BR_L - 12 && g.my > 12 && g.my < BR_T - 12 && q.titik.every(p => Math.hypot(p[0] - g.mx, p[1] - g.my) >= 28) && G.every((h, c) => c <= a || Math.hypot(h.mx - g.mx, h.my - g.my) >= 23) && G.every((h, c) => c === a || h.titik.every(p => Math.hypot(p[0] - g.mx, p[1] - g.my) >= 12))), di, 'angka km bertumpuk');
+    // Perkiraan nol = Dijkstra
+    if (i % 10 === 0) ok(brDijkstra(q).F.map(f => f.u).join() === d.join(), di, 'tanpa perkiraan harus sama dengan Dijkstra');
+  });
+}
+
 // ---------- 2. Pernyataan di pelajaran ----------
 const T = q => BP.cari.lari(q).map(r => r.T);
 for (const { q, letak } of cariSoal) {
@@ -112,19 +146,22 @@ ok(BP_M[16] === 23, 'kuis memakai 23 tempat');
   ok(acak.some(s => b(s) === 0) && acak.some(s => b(s) === 1), 'peta berhalangan: BFS dan DFS harus sama-sama bisa menang');
   ok(g.filter(s => s.peta === 'kosong' && s.tuju === 'jauh').some(s => s.R[1].jalur.length > s.R[0].jalur.length + 10), 'tanpa halangan: jalur DFS harus sering berkelok');
 }
+{
+  const jauh = Array.from({ length: 1500 }, () => BP.rute.lari(BP.rute.soal({ jalan: 'memutar', tuju: 'jauh' }))), rata = i => jauh.reduce((a, R) => a + R[i].T, 0) / jauh.length, pas = jauh.filter(R => R[0].km === R[1].km).length / jauh.length;
+  ok(pas > .4 && pas < .6, 'BFS menemukan rute terdekat kira-kira separuhnya', pas); ok(Math.abs(rata(1) - 15) < 1 && Math.abs(rata(2) - 10) < 1, 'Dijkstra sekitar 15 dan A* sekitar 10 simpul', rata(1), rata(2));
+}
 const nk = (koin, J) => bpKoin({ koin: BP_KOIN[koin], J }).map(r => r.n).join();
 [['empat', 6, '3,2'], ['tujuh', 14, '5,2'], ['dua', 6, 'Infinity,3'], ['empat', 10, '4,3'], ...[4, 5, 7, 8, 9].map(J => ['empat', J, null])].forEach(([k, J, h]) => { const x = nk(k, J); ok(h ? x === h : x.split(',')[0] === x.split(',')[1], 'contoh koin', k, J, x); });
 // Teks hasil tidak pernah kosong atau berisi nilai yang rusak
 const periksaTeks = (jenis, q) => {
-  const J = BP[jenis], R = J.lari(q), h = J.hasil(q, R); ok(!/undefined|NaN|Infinity|null|\u0000/.test(h), jenis, 'teks hasil', h.slice(0, 200)); ok(J.pilihan[J.benar(R)], jenis, 'jawaban di luar pilihan');
+  const J = BP[jenis], R = J.lari(q), h = J.hasil(q, R); ok(!/undefined|NaN|Infinity|null|\u0000/.test(h), jenis, 'teks hasil', h.slice(0, 200)); if (!J.main) ok(J.pilihan[J.benar(R)], jenis, 'jawaban di luar pilihan');
   R.forEach((r, i) => { const m = J.sel(q, r, i, 0).length; for (let t = 0; t <= r.T; t++) { const s = J.sel(q, r, i, t), k = J.info(q, r, i, t); ok(s.length === m && s.every(v => !/undefined|NaN|Infinity|null/.test(v.join())) && k && !/undefined|NaN|Infinity|null|,\s*$/.test(k), jenis, i, t, 'bingkai', k); } });
 };
-cariSoal.filter((_, i) => i % 6 === 0).forEach(s => periksaTeks('cari', s.q)); grafSoal.filter((_, i) => i % 6 === 0).forEach(s => periksaTeks('graf', s.q));
+cariSoal.filter((_, i) => i % 6 === 0).forEach(s => periksaTeks('cari', s.q)); grafSoal.filter((_, i) => i % 6 === 0).forEach(s => periksaTeks('graf', s.q)); ruteSoal.filter((_, i) => i % 12 === 0).forEach(s => periksaTeks('rute', s.q));
 Object.keys(BP_KOIN).forEach(koin => { for (let J = BP_MIN; J <= BP_MAX; J++) periksaTeks('koin', BP.koin.soal({ koin, J })); });
 
-const { lib } = createRequire(path.resolve('../sumber/build.js'))('./build.js');
 const found = lib.flatMap(c => c.meetings.flatMap(m => (m.materi || []).filter(b => b && b.type === 'balapan' && b.jenis).map(b => ({ c: c.id, m: m.id, b }))));
-ok(found.map(f => f.b.jenis).join() === 'cari,graf,koin', 'balapan yang terpasang', found.map(f => f.b.jenis));
+ok(found.map(f => f.b.jenis).join() === 'cari,graf,rute,koin', 'balapan yang terpasang', found.map(f => f.b.jenis));
 console.log(`balapan: ${cek} pemeriksaan hitungan selesai`);
 
 // ---------- 3. Di browser ----------
@@ -164,20 +201,34 @@ try {
           hal: document.documentElement.scrollWidth - innerWidth,
           luber: [...el.querySelectorAll('*')].filter(y => y.getClientRects().length && y.getBoundingClientRect().right > el.getBoundingClientRect().right + 1).map(y => y.className || y.tagName).slice(0, 3),
           teks: [...el.querySelectorAll('.bp-sel span, .bl-fin, .bp-nama, .bl-box, .bl-lane')].filter(y => y.scrollWidth > y.clientWidth + 1).map(y => y.className + ':' + y.textContent).slice(0, 3),
+          rapat: (() => { const p = [...el.querySelectorAll('.br-peta button')].map(y => y.getBoundingClientRect()); return p.some((a, i) => p.some((c, j) => j > i && Math.abs(a.left - c.left) < 43.5 && Math.abs(a.top - c.top) < 43.5)); })(),
           kecil: [...el.querySelectorAll('button')].filter(y => y.getClientRects().length && y.getBoundingClientRect().height < 43.5).map(y => y.textContent),
           lawan: [...el.querySelectorAll('.bl-lh')].filter(y => { const [p, q] = [...y.children].map(z => z.getBoundingClientRect()); return q.width && p.right > q.left + 1; }).length
         }));
-        ok(w.hal <= 0 && !w.luber.length && !w.teks.length && !w.kecil.length && !w.lawan, cur, x, 'tampilan', JSON.stringify(w));
+        ok(w.hal <= 0 && !w.luber.length && !w.teks.length && !w.rapat && !w.kecil.length && !w.lawan, cur, x, 'tampilan', JSON.stringify(w));
       };
       const state = () => bl.evaluate(el => BLOCKS[+el.querySelector('sinau-balapan').dataset.n].state);
       const sesuai = async x => {
         const s = await state(), J = BP[b.jenis], R = J.lari(s.q), teks = await r('res').innerText();
         ok(R.every(v => teks.includes(`${v.T.toLocaleString('id-ID')} ${J.satuan}`)) && !/undefined|NaN/.test(teks), cur, x, 'angka hasil', teks.slice(0, 150));
         ok(await bl.locator('.bl-fin.is-on').count() === R.length, cur, x, 'lencana selesai');
-        if (s.guess != null) ok(teks.includes(s.guess === J.benar(R) ? 'Tebakanmu tepat' : 'Tebakanmu meleset'), cur, x, 'penilaian tebakan'); else ok(!teks.includes('Tebakanmu'), cur, x, 'tidak menebak tetapi dinilai');
+        if (J.main && s.guess != null) ok(teks.includes(J.kata(R, s)) && teks.includes(brKm(s.q, s.rute) === R[1].km ? 'memang yang terdekat' : 'lebih jauh dari yang terdekat'), cur, x, 'penilaian rute');
+        else if (s.guess != null) ok(teks.includes(s.guess === J.benar(R) ? 'Tebakanmu tepat' : 'Tebakanmu meleset'), cur, x, 'penilaian tebakan'); else ok(!/Tebakanmu|Rutemu/.test(teks), cur, x, 'tidak menebak tetapi dinilai');
       };
+      // Peta rute: gambar rute BFS (jalan paling sedikit) atau rute terdekat dengan mengetuk persimpangan
+      const titik = v => bl.locator(`.br-peta [data-v="${v}"]`), gambar = async i => { const J = BP.rute.lari((await state()).q)[i].jalur; for (const v of J.slice(1)) await titik(v).click(); };
+      const mulai = async () => { if (b.jenis === 'rute') { await gambar(1); await g(0).click(); } else await g(1).click(); };
+      if (b.jenis === 'rute') {
+        const q = (await state()).q, [v, km] = brTetangga(q, 0)[0], kata = () => r('rutekata').innerText(), jauh = q.titik.findIndex((_, u) => u && !brTetangga(q, 0).some(t => t[0] === u));
+        ok(await bl.locator('.bl-lanes').isHidden() && await g(0).getAttribute('aria-disabled') === 'true', cur, 'belum sampai T sudah bisa diadu');
+        await titik(jauh).click({ force: true }); ok((await state()).rute.join() === '0', cur, 'melompat ke simpul yang tidak tersambung');
+        await titik(v).click(); ok((await kata()).includes(`${km} km`) && (await titik(v).getAttribute('aria-label')).includes('batalkan'), cur, 'panjang rute', await kata()); await muat('menggambar');
+        await titik(v).click(); ok((await state()).rute.join() === '0' && (await kata()).includes('Ketuk persimpangan'), cur, 'mundur satu');
+        await titik(v).focus(); await page.keyboard.press('Enter'); ok((await state()).rute.join() === `0,${v}`, cur, 'keyboard');
+        await r('hapus').click(); ok((await state()).rute.join() === '0', cur, 'hapus rute');
+      }
       ok(await r('ctl').isHidden() && await r('res').isHidden() && !await bl.locator('.bl-fin.is-on').count(), cur, 'keadaan awal'); await muat('awal'); await foto('1awal');
-      await g(1).click();
+      await mulai();
       if (!diam) {
         await page.waitForFunction(() => +document.querySelector('.bl [data-r="now"]').textContent > 0, null, { timeout: 4000 });
         if (await r('pp').textContent() === 'Jeda') await r('pp').click();
@@ -189,7 +240,7 @@ try {
       await sesuai('hasil'); await muat('hasil'); await foto('3hasil');
       await r('bk').click(); ok(await r('res').isVisible(), cur, 'hasil hilang saat mundur');
       ok(await page.evaluate(() => S.prog.interacted.has(BLOCKS[+document.querySelector('.bl sinau-balapan').dataset.n].path)), cur, 'tidak tercatat sebagai dikerjakan');
-      await r('baru').click(); ok(await g(0).evaluate(e => e === document.activeElement) && await r('res').isHidden(), cur, 'soal baru');
+      await r('baru').click(); ok(await (b.jenis === 'rute' ? bl.locator('.br-peta .is-maju').first() : g(0)).evaluate(e => e === document.activeElement) && await r('res').isHidden(), cur, 'soal baru');
       // Setiap pengaturan
       const set = bl.locator('[data-set]');
       for (let i = 0; i < await set.count(); i++) {
@@ -197,8 +248,9 @@ try {
         await g('').click(); if (!diam) await r('skip').click(); await sesuai(await set.nth(i).textContent()); await muat(await set.nth(i).textContent());
       }
       if (b.jenis === 'koin') { await r('g').fill('30'); ok((await r('soal').textContent()).includes('30') && await r('ctl').isHidden(), cur, 'jumlah uang'); await bl.locator('[data-v="tujuh"]').click(); await g(1).click(); if (!diam) await r('skip').click(); await sesuai('30'); }
+      if (b.jenis === 'rute') { await r('baru').click(); await gambar(0); await foto('5gambar'); await g(0).click(); if (!diam) await r('skip').click(); await sesuai('rute BFS'); }
       await muat('akhir'); await foto('4akhir');
-      if (!diam) { await r('baru').click(); await g(0).click(); await page.evaluate(() => { location.hash = '#/'; }); await page.waitForTimeout(300); ok(!await page.locator('.bl').count(), cur, 'pindah halaman'); }
+      if (!diam) { await r('baru').click(); await g('').click(); await page.evaluate(() => { location.hash = '#/'; }); await page.waitForTimeout(300); ok(!await page.locator('.bl').count(), cur, 'pindah halaman'); }
       await k.close();
     }
   });

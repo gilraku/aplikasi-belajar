@@ -622,7 +622,7 @@
 .td, .bl {
   --kertas: #fff; --tinta: #17202a; --redup: #475569; --garis: #dcdbd2; --tepi: #17202a; --lembut: #fffbe0;
   --batang: #fff; --batangg: #17202a; --pindah: #ffc9bb; --pindahg: #b2412e; --beres: #d9ebe6; --beresg: #1f5c52; --nyala: #17202a; --fokus: #1f5c52;
-  --pa: #17202a; --pb: #2563c9; --baris: #efeee8; --pc: #b2412e; --tembok: #475569;
+  --pa: #17202a; --pb: #2563c9; --baris: #efeee8; --pc: #b2412e; --tembok: #475569; --jalan: #c9c7bb;
   color: var(--tinta); font-variant-ligatures: none; min-width: 0;
 }
 .td { border: 1.5px solid var(--tepi); border-radius: 1rem; overflow: hidden; background: var(--kertas); }
@@ -819,6 +819,34 @@
 .bp-jml { display: flex; flex-wrap: wrap; gap: .35rem; }
 .bp-jml span { min-width: 2.2em; padding: .15rem .4rem; text-align: center; border: 1.5px solid var(--pindahg); border-radius: 6px; background: var(--pindah); color: var(--tinta); font-weight: 700; }
 .bp-jml .is-ini { background: #ffe14d; color: #17202a; border-color: var(--nyala); }
+/* Peta rute */
+.bl.is-rute [hidden] { display: none; }
+.bl.is-rute .bp-sel { grid-template-columns: minmax(0, 1fr); }
+.bl.is-rute .bp-sel svg { display: block; width: 100%; height: auto; background: none; }
+.br-main { padding: .85rem; border-bottom: 1.5px solid var(--tepi); }
+.br-peta { position: relative; max-width: 600px; margin-inline: auto; }
+.br-peta svg { display: block; width: 100%; height: auto; }
+.br-ruas { fill: none; stroke: var(--jalan); stroke-width: 5; stroke-linecap: round; transition: stroke .15s; }
+.br-ruas.is-ok { stroke: var(--beresg); }
+.br-ruas.is-jalur { stroke: var(--tinta); stroke-width: 8; }
+.br-peta text { font: 700 16px 'Bricolage Grotesque', system-ui, sans-serif; fill: var(--tinta); text-anchor: middle; stroke: var(--kertas); stroke-width: 6px; stroke-linejoin: round; paint-order: stroke; }
+.br-peta button { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; transform: translate(-50%, -50%); cursor: pointer; }
+.br-peta button[aria-disabled="true"] { cursor: default; }
+.br-peta button span { display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--batangg); border-radius: 50%; background: var(--batang); color: var(--tinta); font: 800 15px/1 'Bricolage Grotesque', system-ui, sans-serif; transition: width .15s, height .15s; }
+.br-peta .is-tuju span { width: 30px; height: 30px; background: var(--tinta); color: var(--kertas); border-color: var(--tinta); }
+.br-peta .is-maju span { width: 32px; height: 32px; border-style: dashed; border-color: var(--tinta); background: var(--lembut); color: var(--tinta); }
+.br-peta .is-jalur span { background: #ffe14d; color: #17202a; border-color: var(--nyala); }
+.br-peta .is-akhir span { width: 34px; height: 34px; border-width: 3px; }
+.br-kata { margin-top: .5rem; min-height: 3em; text-align: center; line-height: 1.5; }
+.br-titik circle { fill: var(--batang); stroke: var(--batangg); stroke-width: 2; transition: fill .15s; }
+.br-titik text { font: 700 17px 'Bricolage Grotesque', system-ui, sans-serif; fill: var(--tinta); text-anchor: middle; }
+.br-titik.is-ok circle { fill: var(--beres); stroke: var(--beresg); }
+.br-titik.is-mv circle { fill: var(--pindah); stroke: var(--pindahg); }
+.br-titik.is-on circle, .br-titik.is-jalur circle { fill: #ffe14d; stroke: var(--nyala); }
+.br-titik.is-jalur circle { stroke-width: 3.5; }
+.br-titik.is-tuju circle { fill: var(--tinta); stroke: var(--tinta); }
+.br-titik.is-tuju text { fill: var(--kertas); }
+.br-titik.is-on text, .br-titik.is-jalur text { fill: #17202a; }
 @media (min-width: 900px) { .bl-lanes.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Tanpa ligatur: != di kode harus terbaca sebagai dua karakter (penulisan font: di atas mengembalikannya ke normal) */
 .td *, .bl * { font-variant-ligatures: none; }
@@ -984,6 +1012,6 @@ html.dark .skip-link { background: #ffe14d; color: #13191f; }
 html.dark .td, html.dark .bl {
   --kertas: #1b232b; --tinta: #ecebe4; --redup: #a3b1be; --garis: #334150; --tepi: #4d6073; --lembut: #2d2614;
   --batang: #2b3742; --batangg: #a3b1be; --pindah: #7a3426; --pindahg: #ffb3a2; --beres: #1f5c52; --beresg: #7fdcd2; --nyala: #fff6c2; --fokus: #ffe14d;
-  --pa: #ecebe4; --pb: #8fb8f5; --baris: #222b34; --pc: #ffb3a2; --tembok: #0b1015;
+  --pa: #ecebe4; --pb: #8fb8f5; --baris: #222b34; --pc: #ffb3a2; --tembok: #0b1015; --jalan: #465666;
 }
 html.dark .bl-err { color: #ffb3a2; }

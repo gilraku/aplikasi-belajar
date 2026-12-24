@@ -1,11 +1,14 @@
-// Balapan pencarian, jalur di graf, dan koin kembalian: { type: "balapan", jenis: "cari" | "graf" | "koin", label, title, desc }
+// Balapan pencarian, jalur di graf, koin kembalian, dan rute terdekat: { type: "balapan", jenis: "cari" | "graf" | "koin" | "rute", label, title, desc }
 // Tanpa `jenis`, blok "balapan" adalah balapan sorting di duel.js.
 //
-// Satu langkah: cari = satu data (kotak) yang diperiksa; graf = satu kotak yang dikunjungi; koin = satu kali mencek apakah koinnya muat.
+// Satu langkah: cari = satu data (kotak) yang diperiksa; graf = satu kotak yang dikunjungi; koin = satu kali mengecek apakah koinnya muat;
+// rute = satu simpul (persimpangan) yang diperiksa.
 // Hitungannya sama dengan kode C++ di lab (AL_ALGO), dicek di tests/balapan.mjs.
 //
 // Tiap jenis: awal = pengaturan pertama, atur(a) = tombol pengaturan, soal(a) = buat soal acak, lari(q) = rekaman tiap lajur { T, .. },
-// sel(q, r, i, t) = [kelas, teks] tiap kotak pada langkah t, info(..) = keterangan di bawah kotaknya, benar(R) = indeks pilihan yang tepat.
+// sel(q, r, i, t) = [kelas, teks] tiap kotak pada langkah t, info(..) = keterangan di bawah kotaknya, benar(R, s) = indeks pilihan yang tepat.
+// Opsional: rupa(q, r, i) = isi lajur selain kotak biasa (elemen [data-k] diwarnai sel), juara(R) = lajur yang ditandai menang,
+// main = pembaca menjawab dengan menggambar di peta, bukan memilih tombol (hanya "rute").
 const bpAcak = n => Math.floor(Math.random() * n);
 const bpKoma = x => x.toFixed(1).replace('.', ',').replace(',0', '');
 
@@ -75,6 +78,57 @@ function bpKoin({ koin, J }) {
   G.T = G.F.length; D.T = D.F.length;
   return [G, D];
 }
+
+// ---------- Rute terdekat: BFS, Dijkstra, A* ----------
+const BR_K = 5, BR_B = 4, BR_N = BR_K * BR_B, BR_L = 376, BR_T = 296; // peta 5 × 4 persimpangan; 10 satuan gambar = 1 km
+// Peta: titik (x, y), ruas [u, v, km, lengkung]. Panjang ruas tidak pernah kurang dari jarak garis lurusnya, jadi perkiraan A* selalu aman.
+function brPeta(jalan) {
+  for (;;) {
+    const titik = Array.from({ length: BR_N }, (_, i) => [28 + i % BR_K * 80 + bpAcak(17) - 8, 28 + Math.floor(i / BR_K) * 80 + bpAcak(17) - 8]), ruas = [];
+    const sambung = (u, v) => {
+      const d = Math.hypot(titik[u][0] - titik[v][0], titik[u][1] - titik[v][1]) / 10, f = jalan === 'memutar' ? (Math.random() < .5 ? 1.35 + Math.random() * .75 : 1 + Math.random() * .1) : 1 + Math.random() * .12;
+      ruas.push([Math.min(u, v), Math.max(u, v), Math.ceil(d * f), f < 1.13 ? 0 : (Math.random() < .5 ? -1 : 1) * (8 + (f - 1.1) * 12)]);
+    };
+    for (let u = 0; u < BR_N; u++) {
+      const x = u % BR_K, y = Math.floor(u / BR_K);
+      if (x < BR_K - 1 && Math.random() < .86) sambung(u, u + 1);
+      if (y < BR_B - 1 && Math.random() < .86) sambung(u, u + BR_K);
+      if (x < BR_K - 1 && y < BR_B - 1 && Math.random() < .3) Math.random() < .5 ? sambung(u, u + BR_K + 1) : sambung(u + 1, u + BR_K); // satu jalan serong per petak
+    }
+    const q = { titik, ruas }, label = ruas.map(e => brGaris(q, e)), jauh = (g, x, y, d) => Math.hypot(g.mx - x, g.my - y) >= d;
+    // Semua persimpangan bisa dicapai, dan setiap angka km terbaca: tidak keluar peta, tidak menimpa titik, angka, atau jalan lain
+    if (brBfs(q).F.length === BR_N && label.every((g, i) => g.mx > 12 && g.mx < BR_L - 12 && g.my > 12 && g.my < BR_T - 12 && titik.every(p => jauh(g, p[0], p[1], 28)) && label.every((h, k) => k <= i || jauh(g, h.mx, h.my, 23)) && label.every((h, k) => k === i || h.titik.every(([x, y]) => jauh(g, x, y, 12))))) return q;
+  }
+}
+const brTetangga = (q, u) => q.ruas.filter(e => e[0] === u || e[1] === u).map(e => [e[0] === u ? e[1] : e[0], e[2]]).sort((a, b) => a[0] - b[0]);
+const brLurus = (q, u, x) => Math.floor(Math.hypot(q.titik[u][0] - q.titik[x][0], q.titik[u][1] - q.titik[x][1]) / 10); // jarak garis lurus, dibulatkan ke bawah
+const brJejak = (asal, v) => { const p = []; for (; v >= 0; v = asal[v]) p.unshift(v); return p; };
+function brBfs(q) {
+  const asal = Array(BR_N).fill(-1), km = Array(BR_N).fill(Infinity), antre = [0], F = []; km[0] = 0;
+  while (antre.length) { const u = antre.shift(); brTetangga(q, u).forEach(([v, w]) => { if (km[v] === Infinity) { km[v] = km[u] + w; asal[v] = u; antre.push(v); } }); F.push({ u, km: km.slice(), asal: asal.slice(), tunggu: antre.slice() }); }
+  return { F };
+}
+// Dijkstra memilih km terkecil; A* memilih km + perkiraan garis lurus ke x. Kalau seri, nomor simpul terkecil, sama seperti kode C++-nya.
+function brDijkstra(q, x = -1) {
+  const asal = Array(BR_N).fill(-1), km = Array(BR_N).fill(Infinity), selesai = Array(BR_N).fill(false), F = [], h = u => x < 0 ? 0 : brLurus(q, u, x); km[0] = 0;
+  for (;;) {
+    let u = -1; for (let i = 0; i < BR_N; i++) if (!selesai[i] && km[i] < Infinity && (u < 0 || km[i] + h(i) < km[u] + h(u))) u = i;
+    if (u < 0) break;
+    selesai[u] = true; brTetangga(q, u).forEach(([v, w]) => { if (km[u] + w < km[v]) { km[v] = km[u] + w; asal[v] = u; } });
+    F.push({ u, h: h(u), km: km.slice(), asal: asal.slice(), tunggu: km.map((k, i) => k < Infinity && !selesai[i] ? i : -1).filter(i => i >= 0) });
+  }
+  return { F };
+}
+const brLari = q => [brBfs(q), brDijkstra(q), brDijkstra(q, q.x)].map(({ F }) => { const T = F.findIndex(f => f.u === q.x) + 1, f = F[T - 1]; return { F, T, km: f.km[q.x], jalur: brJejak(f.asal, q.x) }; });
+const brKm = (q, rute) => rute.slice(1).reduce((a, v, i) => a + brTetangga(q, rute[i]).find(t => t[0] === v)[1], 0);
+function brGaris(q, [u, v, , b]) {
+  const [x, y] = q.titik[u], [p, r] = q.titik[v], d = Math.hypot(p - x, r - y), mx = (x + p) / 2 - (r - y) / d * b, my = (y + r) / 2 + (p - x) / d * b;
+  const cx = 2 * mx - (x + p) / 2, cy = 2 * my - (y + r) / 2, titik = [.1, .2, .3, .4, .5, .6, .7, .8, .9].map(t => [(1 - t) ** 2 * x + 2 * t * (1 - t) * cx + t * t * p, (1 - t) ** 2 * y + 2 * t * (1 - t) * cy + t * t * r]);
+  return { d: `M${x} ${y}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${p} ${r}`, mx, my, titik }; // mx, my = tengah jalan, tempat angka km
+}
+const brDiJalur = (jalur, [u, v]) => jalur.some((a, i) => i && ((jalur[i - 1] === u && a === v) || (jalur[i - 1] === v && a === u)));
+const brNama = (q, v) => v === 0 ? 'A' : v === q.x ? 'T' : '';
+const brSvg = (q, isi, label) => `<svg viewBox="0 0 ${BR_L} ${BR_T}" role="img" aria-label="${label}">${isi}</svg>`;
 
 const bpTabel = (judul, kepala, baris, ket) => `<div class="bl-box"><h4>${judul}</h4><table class="td-t"><thead><tr>${kepala.map(k => `<th>${k}</th>`).join('')}</tr></thead><tbody>${baris.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table><p>${ket}</p></div>`;
 const bpHasil = (i, nama, angka, teks) => `<div class="bl-hasil is-${'abc'[i]}"><p class="bl-ht"><b>${nama}</b><span><b>${angka}</b></span></p><p>${teks}</p></div>`;
@@ -185,17 +239,57 @@ const BP = {
         bpHasil(1, this.nama[1], `${D.T} langkah`, `DP mencoba setiap koin untuk setiap jumlah: ${q.J} × ${q.koin.length} = ${D.T} langkah. Hasilnya ${D.ambil.join(' + ')}, dan dijamin paling sedikit.`) +
         `<div class="bl-box"><h4>Semua jumlah dari ${BP_MIN} sampai ${BP_MAX}</h4><p>${meleset.length ? `Dengan koin ${q.koin.join(', ')}, greedy ${meleset.length === 1 ? 'salah di 1 jumlah' : `salah di ${meleset.length} dari ${semua} jumlah`}:` : `Dengan koin ${q.koin.join(', ')}, greedy selalu menemukan koin paling sedikit di semua ${semua} jumlah ini. Jadi untuk pecahan seperti ini greedy cukup, dan langkahnya jauh lebih sedikit.`}</p>${meleset.length ? `<p class="bp-jml">${meleset.map(v => `<span${v === q.J ? ' class="is-ini"' : ''}>${v}</span>`).join('')}</p>` : ''}</div>`;
     }
+  },
+
+  rute: {
+    nama: ['BFS', 'Dijkstra', 'A*'], pendek: ['BFS', 'Dijkstra', 'A*'], satuan: 'simpul', main: true,
+    awal: { jalan: 'memutar', tuju: 'jauh' },
+    atur: () => [['jalan', 'Bentuk jalan', [['memutar', 'Banyak yang memutar'], ['lurus', 'Hampir lurus']]], ['tuju', 'Letak tujuan', [['jauh', 'Jauh'], ['dekat', 'Dekat'], ['acak', 'Acak']]]],
+    soal(a) {
+      for (;;) {
+        const q = brPeta(a.jalan), F = brBfs(q).F, jarak = F.slice(1).map(f => [f.u, brJejak(f.asal, f.u).length - 1]), boleh = jarak.filter(([, j]) => a.tuju === 'jauh' ? j >= 4 : a.tuju === 'dekat' ? j === 2 || j === 3 : j >= 2);
+        if (boleh.length) return { ...q, x: boleh[bpAcak(boleh.length)][0] };
+      }
+    },
+    tentang: () => 'Cari rute terdekat dari <b class="bp-x">A</b> ke <b class="bp-x">T</b>',
+    tanya: 'Gambar rutemu dulu di peta, lalu adu dengan tiga algoritma.', pilihan: ['Adu ruteku'],
+    benar: (R, s) => brKm(s.q, s.rute) === R[1].km ? 0 : 1,
+    juara(R) { const m = Math.min(...R.map(r => r.km)), t = Math.min(...R.filter(r => r.km === m).map(r => r.T)); return R.map(r => r.km === m && r.T === t); },
+    kunci: [['is-on', 'sedang diperiksa'], ['is-ok', 'sudah diperiksa'], ['is-mv', 'sudah terlihat, menunggu giliran'], ['is-jalur', 'rute yang ditemukan']],
+    lari: brLari, kolom: () => 1,
+    rupa(q, r, i) {
+      return brSvg(q, q.ruas.map(e => `<path data-k d="${brGaris(q, e).d}"/>`).join('') + q.titik.map(([x, y]) => `<g data-k transform="translate(${x} ${y})"><circle r="17"/><text y="6"></text></g>`).join(''), `Peta untuk ${this.nama[i]}`);
+    },
+    sel(q, r, i, t) {
+      const k = Math.min(t, r.T), usai = t >= r.T, f = k ? r.F[k - 1] : null, sudah = new Set(r.F.slice(0, k).map(v => v.u)), tunggu = new Set(f ? f.tunggu : []), jalur = usai ? r.jalur : [];
+      return q.ruas.map(e => ['br-ruas' + (brDiJalur(jalur, e) ? ' is-jalur' : f && (f.asal[e[1]] === e[0] || f.asal[e[0]] === e[1]) ? ' is-ok' : ''), ''])
+        .concat(q.titik.map((_, v) => ['br-titik' + (jalur.includes(v) ? ' is-jalur' : f && f.u === v ? ' is-on' : sudah.has(v) ? ' is-ok' : tunggu.has(v) ? ' is-mv' : v === q.x ? ' is-tuju' : ''), brNama(q, v) || (f && f.km[v] < Infinity ? f.km[v] : '')]));
+    },
+    info(q, r, i, t) {
+      if (!t) return ['Mendahulukan jalan paling sedikit, tidak melihat km', 'Mendahulukan yang paling dekat dari A', 'Seperti Dijkstra, ditambah perkiraan garis lurus ke T'][i];
+      if (t >= r.T) return `Rute ${r.km} km lewat ${r.jalur.length - 1} jalan`;
+      const f = r.F[t - 1]; return i === 2 ? `${f.km[f.u]} km dari A + perkiraan ${f.h} km ke T = ${f.km[f.u] + f.h}` : i ? `Simpul ini ${f.km[f.u]} km dari A` : `Simpul ini ${brJejak(f.asal, f.u).length - 1} jalan dari A`;
+    },
+    kata: (R, s) => { const km = brKm(s.q, s.rute); return km === R[1].km ? `Rutemu ${km} km, dan itu memang yang terdekat.` : `Rutemu ${km} km, ${km - R[1].km} km lebih jauh dari yang terdekat.`; },
+    hasil(q, R) {
+      const [B, D, S] = R, lain = q.titik.map((_, v) => v).slice(1), semua = lain.map(x => brLari({ ...q, x })), rata = i => bpKoma(semua.reduce((a, v) => a + v[i].T, 0) / lain.length), pas = i => semua.filter(v => v[i].km === v[1].km).length, beda = D.T - S.T;
+      return `<h4>Rute terdekat ${D.km} km</h4>` +
+        bpHasil(0, 'BFS', `${B.T} simpul, rute ${B.km} km`, `BFS memilih rute dengan jalan paling sedikit, yaitu ${B.jalur.length - 1} jalan, tanpa melihat panjangnya. ` + (B.km === D.km ? 'Di peta ini rute itu kebetulan juga yang terdekat.' : `Akibatnya rutenya ${B.km - D.km} km lebih jauh dari yang terdekat.`)) +
+        bpHasil(1, 'Dijkstra', `${D.T} simpul, rute ${D.km} km`, 'Dijkstra memeriksa simpul mulai dari yang paling dekat dengan A, ke segala arah. Saat T mendapat giliran, tidak ada rute lain yang lebih pendek.') +
+        bpHasil(2, 'A*', `${S.T} simpul, rute ${S.km} km`, `A* menambahkan perkiraan jarak garis lurus ke T, jadi simpul yang searah tujuan didahulukan. Panjang rutenya sama dengan Dijkstra` + (beda ? `, dan ${beda} simpul tidak perlu diperiksa.` : ', dan di peta ini banyak simpul yang diperiksa juga sama.')) +
+        bpTabel('Kalau T dipindah ke setiap simpul lain di peta ini', ['Algoritma', 'Rutenya terdekat', 'Rata-rata diperiksa'], this.pendek.map((x, i) => [x, `${pas(i)} dari ${lain.length} letak`, `${rata(i)} simpul`]), 'A* paling hemat kalau jalannya hampir lurus, karena perkiraannya mendekati jarak sebenarnya. Kalau banyak jalan memutar, perkiraannya terlalu pendek dan A* makin mirip Dijkstra.');
+    }
   }
 };
 
-const bpInit = d => ({ a: { ...BP[d.jenis].awal }, q: null, ph: 'siap', t: 0, sp: 1, guess: null, hit: 0, tot: 0, seen: false });
+const bpInit = d => ({ a: { ...BP[d.jenis].awal }, q: null, rute: [0], ph: 'siap', t: 0, sp: 1, guess: null, hit: 0, tot: 0, seen: false });
 function bpRender(d, s, n) {
   const J = BP[d.jenis], g = J.geser;
   const seg = ([p, t, o]) => `<div class="bl-set"><span class="bl-lbl" id="bl-${n}-${p}">${t}</span><div class="bl-seg" role="group" aria-labelledby="bl-${n}-${p}">${o.map(([v, x]) => `<button type="button" data-set="${p}" data-v="${v}">${x}</button>`).join('')}</div></div>`;
   return `<div class="bl is-${d.jenis}"><div class="bl-sets">${J.atur().map(seg).join('')}${g ? `<div class="bl-set"><label class="bl-lbl" for="bl-${n}-g">${g[1]}: <b data-r="gv"></b></label><input id="bl-${n}-g" type="range" data-r="g" min="${g[2]}" max="${g[3]}"></div>` : ''}</div>
-    <div class="bl-arena"><p class="bp-soal" data-r="soal"></p><div class="bl-lanes is-${J.nama.length}">${J.nama.map((x, i) => `<div class="bl-lane" data-r="lane${i}"><div class="bl-lh"><b class="bp-nama"><i class="bl-dot is-${'abc'[i]}"></i>${x}</b><span class="bl-fin"></span></div><div class="bp-sel" role="img"></div><p class="bp-info"></p></div>`).join('')}</div>
+    <div class="bl-arena"><p class="bp-soal" data-r="soal"></p>${J.main ? '<div class="br-main"><div class="br-peta" data-r="peta"></div><p class="br-kata" data-r="rutekata" aria-live="polite"></p></div>' : ''}<div class="bl-lanes is-${J.nama.length}">${J.nama.map((x, i) => `<div class="bl-lane" data-r="lane${i}"><div class="bl-lh"><b class="bp-nama"><i class="bl-dot is-${'abc'[i]}"></i>${x}</b><span class="bl-fin"></span></div><div class="bp-sel" role="img"></div><p class="bp-info"></p></div>`).join('')}</div>
       <div class="bl-key">${J.kunci.map(([c, t]) => `<span><i class="${c}"></i>${t}</span>`).join('')}</div>
-      <div class="bl-deck"><div data-r="tebak"><p class="td-q">${J.tanya}</p><div class="bl-row">${J.pilihan.map((x, i) => `<button type="button" class="td-btn is-main" data-g="${i}">${x}</button>`).join('')}<button type="button" class="td-btn is-teks" data-g="">Langsung jalan</button>${g ? '' : '<button type="button" class="td-btn is-teks" data-do="acak">Ganti soal</button>'}</div></div>
+      <div class="bl-deck"><div data-r="tebak"><p class="td-q">${J.tanya}</p><div class="bl-row">${J.pilihan.map((x, i) => `<button type="button" class="td-btn is-main" data-g="${i}">${x}</button>`).join('')}<button type="button" class="td-btn is-teks" data-g="">Langsung jalan</button>${J.main ? '<button type="button" class="td-btn is-teks" data-do="hapus" data-r="hapus">Hapus rute</button>' : ''}${g ? '' : `<button type="button" class="td-btn is-teks" data-do="acak">${J.main ? 'Ganti peta' : 'Ganti soal'}</button>`}</div></div>
         <div data-r="ctl" hidden><div class="bl-row"><span class="bl-clock">Langkah <b data-r="now">0</b> <small data-r="max"></small></span><div class="bl-seg is-sp" role="group" aria-label="Kecepatan">${[[0.3, 'Pelan'], [1, 'Sedang'], [3, 'Cepat']].map(([v, t]) => `<button type="button" data-sp="${v}">${t}</button>`).join('')}</div></div>
           <input type="range" data-r="scrub" min="0" value="0" step="1" aria-label="Geser ke langkah">
           <div class="bl-row"><button type="button" class="td-btn" data-do="pp" data-r="pp"></button><button type="button" class="td-btn" data-do="bk" data-r="bk" aria-label="Mundur satu langkah">← 1</button><button type="button" class="td-btn" data-do="fw" data-r="fw" aria-label="Maju satu langkah">1 →</button><button type="button" class="td-btn" data-do="skip" data-r="skip">Ke hasil</button><button type="button" class="td-btn is-main" data-do="baru" data-r="baru">${g ? 'Tebak lagi' : 'Balapan baru'}</button></div></div></div></div>
@@ -212,10 +306,10 @@ function bpPasang(box, n, J, s) {
   function lukis() {
     const t = Math.floor(s.t); if (t === tampil) return; tampil = t;
     R.forEach((r, i) => {
-      const { el, kotak, ingat } = L[i], usai = t >= r.T && s.ph !== 'siap', cepat = Math.min(...R.map(v => v.T));
-      J.sel(s.q, r, i, t).forEach(([c, x], k) => { const h = c + '|' + x; if (ingat[k] !== h) { ingat[k] = h; kotak[k].className = c; kotak[k].firstChild.textContent = x; } });
+      const { el, kotak, ingat } = L[i], usai = t >= r.T && s.ph !== 'siap', menang = J.juara ? J.juara(R)[i] : r.T === Math.min(...R.map(v => v.T));
+      J.sel(s.q, r, i, t).forEach(([c, x], k) => { const h = c + '|' + x; if (ingat[k] !== h) { ingat[k] = h; kotak[k].setAttribute('class', c); const tx = kotak[k].querySelector('b, text'); if (tx) tx.textContent = x; } });
       el.querySelector('.bp-info').textContent = J.info(s.q, r, i, t);
-      const fin = el.querySelector('.bl-fin'); fin.textContent = usai ? `${N(r.T)} ${J.satuan}` : ''; fin.className = 'bl-fin' + (usai ? ' is-on' : '') + (r.T === cepat ? ' is-win' : '');
+      const fin = el.querySelector('.bl-fin'); fin.textContent = usai ? `${N(r.T)} ${J.satuan}` : ''; fin.className = 'bl-fin' + (usai ? ' is-on' : '') + (menang ? ' is-win' : '');
     });
     $r('now').textContent = N(t); $r('scrub').value = t; $r('scrub').setAttribute('aria-valuetext', `Langkah ${t} dari ${T}`);
   }
@@ -230,8 +324,8 @@ function bpPasang(box, n, J, s) {
     s.ph = 'selesai'; s.t = T;
     if (!s.seen) {
       s.seen = true;
-      const w = J.benar(R); let kata = '';
-      if (s.guess != null) { s.tot++; if (s.guess === w) s.hit++; kata = `<p><b>${s.guess === w ? 'Tebakanmu tepat.' : 'Tebakanmu meleset.'} Sejauh ini ${s.hit} dari ${s.tot} tebakan benar.</b></p>`; }
+      const w = J.benar(R, s); let kata = '';
+      if (s.guess != null) { s.tot++; if (s.guess === w) s.hit++; kata = `<p><b>${J.kata ? `${J.kata(R, s)} Sejauh ini ${s.hit} dari ${s.tot} rutemu yang terdekat.` : `${s.guess === w ? 'Tebakanmu tepat.' : 'Tebakanmu meleset.'} Sejauh ini ${s.hit} dari ${s.tot} tebakan benar.`}</b></p>`; }
       s.res = J.hasil(s.q, R).replace('</h4>', '</h4>' + kata);
     }
     kontrol();
@@ -242,6 +336,7 @@ function bpPasang(box, n, J, s) {
     box.querySelectorAll('[data-sp]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.sp === s.sp)));
     if (J.geser) { $r('g').value = s.a[J.geser[0]]; $r('gv').textContent = s.a[J.geser[0]]; }
     $r('tebak').hidden = !siap; $r('ctl').hidden = siap;
+    if (J.main) box.querySelectorAll('.bl-lanes, .bl-key').forEach(el => { el.hidden = siap; }); // selama menggambar cukup satu peta
     const res = s.seen ? s.res : ''; if ($r('res')._h !== res) $r('res').innerHTML = $r('res')._h = res;
     $r('scrub').max = T; $r('max').textContent = `dari ${N(T)}`;
     $r('pp').textContent = s.ph === 'jalan' ? 'Jeda' : end ? 'Putar ulang' : 'Lanjutkan';
@@ -253,32 +348,50 @@ function bpPasang(box, n, J, s) {
     L = R.map((r, i) => {
       const el = $r('lane' + i), kisi = el.querySelector('.bp-sel');
       kisi.style.setProperty('--k', J.kolom());
-      kisi.innerHTML = J.sel(s.q, r, i, 0).map(([, , idx]) => `<span><b></b>${idx != null ? `<small>${idx}</small>` : ''}</span>`).join('');
+      kisi.innerHTML = J.rupa ? J.rupa(s.q, r, i) : J.sel(s.q, r, i, 0).map(([, , idx]) => `<span data-k><b></b>${idx != null ? `<small>${idx}</small>` : ''}</span>`).join('');
       kisi.setAttribute('aria-label', J.nama[i]);
-      return { el, kotak: [...kisi.children], ingat: [] };
+      return { el, kotak: [...kisi.querySelectorAll('[data-k]')], ingat: [] };
     });
   }
+  // Peta untuk menggambar rute sendiri: ketuk persimpangan yang tersambung, ketuk yang terakhir untuk mundur satu
+  function peta(awal) {
+    if (!J.main) return;
+    const q = s.q, akhir = s.rute[s.rute.length - 1], siap = s.ph === 'siap', sampai = akhir === q.x, dekat = new Map(brTetangga(q, akhir));
+    if (awal) $r('peta').innerHTML = brSvg(q, q.ruas.map(e => `<path d="${brGaris(q, e).d}"/>`).join('') + q.ruas.map(e => { const g = brGaris(q, e); return `<text x="${g.mx.toFixed(1)}" y="${(g.my + 5).toFixed(1)}">${e[2]}</text>`; }).join(''), 'Peta jalan dengan panjang tiap jalan dalam km') +
+      q.titik.map(([x, y], v) => `<button type="button" data-v="${v}" style="left:${(x / BR_L * 100).toFixed(2)}%;top:${(y / BR_T * 100).toFixed(2)}%"><span>${brNama(q, v)}</span></button>`).join('');
+    $r('peta').querySelectorAll('path').forEach((p, i) => p.setAttribute('class', 'br-ruas' + (brDiJalur(s.rute, q.ruas[i]) ? ' is-jalur' : '')));
+    $r('peta').querySelectorAll('button').forEach((b, v) => {
+      const mundur = siap && v === akhir && s.rute.length > 1, maju = siap && !sampai && dekat.has(v) && !s.rute.includes(v), nama = v === 0 ? 'A' : v === q.x ? 'T, tujuan' : `Simpul ${v}`;
+      b.className = (s.rute.includes(v) ? 'is-jalur' : maju ? 'is-maju' : '') + (v === akhir ? ' is-akhir' : '') + (v === q.x ? ' is-tuju' : ''); b.setAttribute('aria-disabled', String(!mundur && !maju));
+      b.setAttribute('aria-label', nama + (mundur ? ', batalkan langkah terakhir' : maju ? `, lanjut ${dekat.get(v)} km` : s.rute.includes(v) ? ', sudah dilewati' : ', tidak tersambung dari sini'));
+    });
+    const km = brKm(q, s.rute), buntu = siap && !sampai && ![...dekat.keys()].some(v => !s.rute.includes(v));
+    $r('rutekata').innerHTML = s.rute.length < 2 ? (siap ? 'Angka di jalan adalah panjangnya dalam km. Ketuk persimpangan yang tersambung dengan A.' : 'Kamu tidak menggambar rute kali ini.') : `Rutemu <b>${km} km</b>${sampai ? ', sudah sampai di T.' : buntu ? ', dan jalannya buntu. Ketuk titik terakhir untuk mundur.' : '. Lanjutkan sampai T, atau ketuk titik terakhir untuk mundur.'}`;
+    box.querySelector('[data-g="0"]').setAttribute('aria-disabled', String(!sampai)); redup('hapus', s.rute.length < 2);
+  }
   function ulang(baru) {
-    if (baru || !s.q) s.q = J.soal(s.a);
+    if (baru || !s.q) { s.q = J.soal(s.a); s.rute = [0]; }
     Object.assign(s, { ph: 'siap', t: 0, guess: null, seen: false, res: '' });
-    bangun(); kontrol(); lukis();
+    bangun(); kontrol(); lukis(); peta(true);
   }
   const geser = t => { s.t = Math.max(0, Math.min(T, t)); s.ph = 'jeda'; if (s.t >= T) selesai(); kontrol(); lukis(); };
   const LAKU = {
-    acak: () => ulang(true), baru: () => { ulang(true); box.querySelector('[data-g="0"]').focus({ preventScroll: true }); }, skip: () => { geser(T); $r('pp').focus({ preventScroll: true }); },
+    acak: () => ulang(true), baru: () => { ulang(true); box.querySelector(J.main ? '.br-peta .is-maju' : '[data-g="0"]').focus({ preventScroll: true }); }, hapus: () => { s.rute = [0]; peta(); box.querySelector('.br-peta .is-maju').focus({ preventScroll: true }); }, skip: () => { geser(T); $r('pp').focus({ preventScroll: true }); },
     bk: () => geser(Math.floor(s.t) - 1), fw: () => geser(Math.floor(s.t) + 1),
     pp: () => { if (s.ph === 'jalan') s.ph = 'jeda'; else { if (s.t >= T) s.t = 0; s.ph = 'jalan'; } kontrol(); jalan(); }
   };
   box.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
     const x = b.dataset;
-    if (x.set) { s.a[x.set] = x.v; ulang(true); }
+    if (x.v && !x.set) { const v = +x.v; if (s.rute[s.rute.length - 1] === v) s.rute.pop(); else s.rute.push(v); peta(); }
+    else if (x.set) { s.a[x.set] = x.v; ulang(true); }
     else if (x.sp) { s.sp = +x.sp; kontrol(); }
     else if (x.do) LAKU[x.do]();
     else if (x.g != null) {
       s.guess = x.g === '' ? null : +x.g; s.ph = 'jalan'; s.t = 0; markInteract(n);
       if (tdDiam()) selesai(); // gerak dikurangi: langsung ke hasil, langkahnya bisa digeser sendiri
-      kontrol(); tampil = -1; lukis(); jalan(); $r('pp').focus({ preventScroll: true });
+      if (s.guess == null) s.rute = [0]; // jalan tanpa menebak: rute yang belum selesai tidak dinilai
+      kontrol(); tampil = -1; lukis(); peta(); jalan(); $r('pp').focus({ preventScroll: true });
     }
   });
   $r('scrub').addEventListener('input', e => geser(+e.target.value));

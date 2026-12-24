@@ -435,4 +435,10 @@ module.exports = {
     R('Cross-site scripting / XSS (MDN Web Docs)', 'https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS', MDN, 'EN', 'Jenis XSS dan cara mencegahnya dengan escaping serta CSP.', 'Cross-Site Scripting'),
     R('Cross-Site Request Forgery / CSRF (MDN Web Docs)', 'https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF', MDN, 'EN', 'Cara kerja serangan CSRF dan pertahanan dengan token serta SameSite.', 'Cross-Site Request Forgery'),
   ],
+
+  // ===================== STRUKTUR DATA & ALGORITMA =====================
+  'struktur-data-algoritma/balapan-rute': [
+    R('Contraction hierarchies', 'https://en.wikipedia.org/wiki/Contraction_hierarchies', WIKI_EN, 'EN', 'Cara mempercepat pencarian rute di peta besar dengan jalan pintas yang dihitung lebih dulu.', 'Dari sini ke aplikasi peta'),
+    R('Traffic prediction with advanced Graph Neural Networks', 'https://deepmind.google/blog/traffic-prediction-with-advanced-graph-neural-networks/', 'Google DeepMind', 'EN', 'Cara Google Maps memperkirakan waktu tempuh.', 'Dari sini ke aplikasi peta'),
+  ],
 };
