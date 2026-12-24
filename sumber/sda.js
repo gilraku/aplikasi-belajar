@@ -634,7 +634,7 @@ const SDA = {
 <li>Untuk setiap tetangga v: kalau <code>jarak[u] + bobot(u, v) &lt; jarak[v]</code>, ganti jarak v. Langkah ini disebut <b>relaksasi</b>.</li>
 <li>Ulangi sampai semua simpul selesai, atau sisanya ∞ (tidak terjangkau).</li></ul>
 <p>Mengapa simpul terkecil sudah pasti? Semua jalur lain harus lewat simpul yang jaraknya sudah sama atau lebih besar, dan bobot tidak pernah negatif, jadi tidak mungkin menghasilkan jarak yang lebih kecil.</p>
-<p><b>Kapan dipakai:</b> rute tercepat di peta, routing paket di jaringan internet, dan perencanaan biaya termurah.</p>`),
+<p><b>Kapan dipakai:</b> rute tercepat di peta, routing paket di jaringan internet, dan perencanaan biaya termurah. Setelah paham langkahnya, gambar rutemu sendiri dan adu dengan Dijkstra di <a href="#/c/struktur-data-algoritma/m/balapan-rute">Balapan Rute</a>.</p>`),
       lab('dijkstra', ['A-B:4', 'A-C:2', 'B-C:1', 'B-D:5', 'C-D:8', 'C-E:10', 'D-E:2', 'D-F:6', 'E-F:2'], 'A', 'Tekan Putar otomatis, atau Lanjut dan tombol panah untuk maju sendiri. Tabel jarak di bawah graf berubah setiap kali ada jalur yang lebih pendek. Perhatikan B: awalnya 4 lewat sisi langsung, lalu menjadi 3 lewat C. Isi graf dan simpul awalmu sendiri di bawah.'),
       tbl('Contoh tabel jarak (graf di lab, mulai dari A)', ['Dipilih', 'A', 'B', 'C', 'D', 'E', 'F'], [
         ['awal', '0', '∞', '∞', '∞', '∞', '∞'],
