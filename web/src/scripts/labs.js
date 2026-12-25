@@ -679,7 +679,7 @@ const LAB_BEDAH = {
 //  Hanya menandai; tidak menulis ulang teks. Semua berjalan di browser, teks tidak disimpan.
 // ---------------------------------------------------------------------
 const ptRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const PT_NO_SPLIT = /(?:^|\s)(?:dr|prof|ir|h|hj|no|jl|st|dkk|hlm|a\.n|u\.p|s\.kom|m\.kom|s\.t|m\.t|s\.pd|m\.pd)\.$/i;
+const PT_NO_SPLIT = /(?:^|\s)(?:dr|prof|ir|h|hj|no|jl|st|dkk|al|hlm|a\.n|u\.p|s\.kom|m\.kom|s\.t|m\.t|s\.pd|m\.pd)\.$/i;
 function ptKalimat(par) {
   // Memecah paragraf menjadi kalimat; singkatan gelar/nomor (Dr., No., dkk.) tidak dianggap akhir kalimat
   const out = []; let start = 0;
@@ -694,14 +694,33 @@ function ptKalimat(par) {
   return out;
 }
 const ptKata = s => (String(s).match(/[A-Za-zÀ-ÿ0-9]+(?:-[A-Za-zÀ-ÿ0-9]+)*/g) || []);
+const PT_PERN = /pernyataan\s+(keaslian|orisinalitas)|yang\s+bertanda\s+tangan|^\W*pernyataan\b.*\b(klaim|asli|orisinal)|\btugas\s+ini\s+(adalah\s+|benar-benar\s+)?(asli|orisinal)/i;
+const PT_IDEN = /^(nama|nim|kelas|prodi|program\s+studi|mata\s+kuliah|dosen(\s+pengampu)?|tugas(\s+\d+)?)\b[^:]{0,20}:/i;
+// Banyak baris di atas judul yang berisi identitas atau pernyataan keaslian
+function ptAtas(baris) {
+  let n = 0, pern = false;
+  while (n < baris.length && n < 12) {
+    const b = baris[n];
+    if (PT_PERN.test(b)) pern = true;
+    else if (!PT_IDEN.test(b) && !(pern && /\bmenyatakan\b|\btugas\s+ini\b/i.test(b))) break;
+    n++;
+  }
+  return n < baris.length ? { n, pern } : { n: 0, pern: false }; // hanya pernyataan yang ditempel: aturan lama
+}
 function periksaTeks(d, teks) {
   const temuan = [];
-  const add = (no, level, judul, saran, kal, idx, len, par) => temuan.push({ no, level, judul, saran, kal: kal || '', idx: idx == null ? -1 : idx, len: len || 0, par: par == null ? -1 : par });
-  const baris = String(teks || '').replace(/\r/g, '').split('\n').map(x => x.trim()).filter(Boolean);
+  // petaNo: tugas lain memakai aturan yang sama dengan nomor catatan berbeda (Tugas 2 di P15)
+  const add = (no, level, judul, saran, kal, idx, len, par) => temuan.push({ no: (d.petaNo && d.petaNo[no]) || no, level, judul, saran, kal: kal || '', idx: idx == null ? -1 : idx, len: len || 0, par: par == null ? -1 : par });
+  const semua = String(teks || '').replace(/\r/g, '').split('\n').map(x => x.trim()).filter(Boolean);
+  // Pernyataan keaslian dan identitas di atas judul (seperti Contoh Tugas 2) dilewati, isi sesudahnya tetap diperiksa
+  const atas = ptAtas(semua), baris = semua.slice(atas.n);
   // Bagian pernyataan keaslian tidak ikut diperiksa (lazim memakai "saya")
-  const iPern = baris.findIndex(x => /pernyataan\s+(keaslian|orisinalitas)|yang\s+bertanda\s+tangan/i.test(x));
-  const isi = iPern >= 0 ? baris.slice(0, iPern) : baris;
-  if (!isi.length) return { kosong: true, temuan, kata: 0, paragraf: 0, judul: '', pernyataan: iPern >= 0 };
+  const iPern = baris.findIndex(x => PT_PERN.test(x));
+  // Daftar pustaka juga dilewati (esai ilmiah): isinya nama, tahun, dan judul, bukan kalimat
+  const iPus = baris.findIndex((x, i) => i > 0 && /^(daftar\s+(pustaka|rujukan|referensi)|referensi)\s*:?$/i.test(x));
+  const batas = [iPern, iPus].filter(i => i >= 0);
+  const isi = batas.length ? baris.slice(0, Math.min(...batas)) : baris;
+  if (!isi.length) return { kosong: true, temuan, kata: 0, paragraf: 0, judul: '', pernyataan: iPern >= 0 || atas.pern };
   // Judul: baris pertama yang pendek
   const b0 = isi[0], k0 = ptKata(b0);
   const capRatio = k0.filter(w => /^[A-Z]/.test(w)).length / Math.max(1, k0.length);
@@ -785,8 +804,14 @@ function periksaTeks(d, teks) {
       }
     });
   });
-  if (pars.length && kata < (d.minKata || 350)) add(23, 'cek', `Baru ${kata} kata`, `Tugas minimal 1 halaman. Sebagai perkiraan kasar, satu halaman A4 (huruf 12, spasi 1,5) memuat sekitar ${d.minKata || 350}–400 kata. Kembangkan penjelasan argumennya, bukan mengulang kalimat.`);
-  return { kosong: false, temuan, kata, paragraf: pars.length, judul, pernyataan: iPern >= 0 };
+  if (d.bersitasi && pars.length) {
+    const B = d.bersitasi, isiPar = pars.join('\n'), langsung = (no, judul, saran) => temuan.push({ no, level: 'cek', judul, saran, kal: '', idx: -1, len: 0, par: -1 });
+    if (iPern < 0 && !atas.pern) langsung(B.pernyataan, 'Pernyataan orisinalitas belum terlihat', 'Lengkapi tulisan dengan pernyataan keaslian/orisinalitas karya. Abaikan jika memang tidak ikut ditempel.');
+    if (!sitasiTeks(isiPar).sitasi.length && !/[¹²³⁴-⁹]|[a-zà-ÿ][.,”"]*\d{1,2}(?=\s|$)/.test(isiPar)) langsung(B.kutipan, 'Belum ada kutipan', 'Tidak ditemukan bodynote seperti (Halik, 2015) atau angka footnote. Tambahkan penjelasan dari pustaka untuk klaim yang perlu didukung.');
+    if (iPus < 0) langsung(B.pustaka, 'Daftar pustaka belum terlihat', 'Tulis judul “Daftar Pustaka” di baris sendiri sesudah paragraf terakhir, lalu semua sumber yang dikutip. Abaikan jika memang tidak ikut ditempel.');
+  }
+  if (pars.length && kata < (d.minKata ?? 350)) add(23, 'cek', `Baru ${kata} kata`, `${d.pesanPendek || `Tugas minimal 1 halaman. Sebagai perkiraan kasar, satu halaman A4 (huruf 12, spasi 1,5) memuat sekitar ${d.minKata || 350}–400 kata.`} Kembangkan penjelasan argumennya, bukan mengulang kalimat.`);
+  return { kosong: false, temuan, kata, paragraf: pars.length, judul, pernyataan: iPern >= 0, atas: atas.n > 0, pustaka: iPus >= 0 };
 }
 function ptKutip(t) {
   if (!t.kal) return '';
@@ -813,6 +838,8 @@ const LAB_PERIKSA = {
         <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">${r.kata} kata • ${r.paragraf} paragraf${r.judul ? ' • judul terdeteksi' : ''}</span>
       </div>
       ${r.pernyataan ? '<p class="text-xs text-slate-500">Bagian pernyataan keaslian dan sesudahnya tidak ikut diperiksa.</p>' : ''}
+      ${r.atas ? '<p class="text-xs text-slate-500">Pernyataan atau identitas di atas judul tidak ikut diperiksa.</p>' : ''}
+      ${r.pustaka ? '<p class="text-xs text-slate-500">Daftar pustaka tidak ikut diperiksa.</p>' : ''}
       ${r.temuan.length ? '' : '<p class="text-sm font-bold text-emerald-800">✓ Tidak ada pelanggaran yang bisa dikenali otomatis. Lanjutkan dengan daftar cek manual di bawah.</p>'}
       ${ord.length ? `<ul class="space-y-2">${kartu}</ul>` : ''}${ord.length > MAX ? `<p class="text-xs text-slate-500">Menampilkan ${MAX} dari ${ord.length} temuan. Perbaiki yang ini dulu, lalu periksa lagi.</p>` : ''}`;
   },
@@ -829,7 +856,7 @@ const LAB_PERIKSA = {
       <div id="lab-live-${n}" class="mt-3 rounded-xl border-[1.5px] border-ink bg-white p-3 sm:p-4 space-y-3 min-w-0" aria-live="polite">${LAB_PERIKSA.live(d, s)}</div>
       <div class="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
         ${labCap(`Tidak bisa dicek otomatis • ${done}/${manual.length} sudah`)}
-        <div class="mt-2 grid gap-1.5 sm:grid-cols-2">${manual.map((x, i) => `<button ${act(n, 'cek', i)} aria-pressed="${!!s.cek[i]}" class="text-left flex gap-2 items-start p-2 rounded-lg border transition ${s.cek[i] ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-700 hover:border-ink'}"><span class="font-bold shrink-0">${s.cek[i] ? '☑' : '☐'}</span><span class="text-sm"><span class="text-[11px] font-bold text-slate-500">No. ${x.no}</span> ${esc(x.t)}</span></button>`).join('')}</div>
+        <div class="mt-2 grid gap-1.5 sm:grid-cols-2">${manual.map((x, i) => `<button ${act(n, 'cek', i)} aria-pressed="${!!s.cek[i]}" class="text-left flex gap-2 items-start p-2 rounded-lg border transition ${s.cek[i] ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-700 hover:border-ink'}"><span class="font-bold shrink-0">${s.cek[i] ? '☑' : '☐'}</span><span class="text-sm"><span class="text-[11px] font-bold text-slate-500">${esc(d.labelManual || 'No.')} ${x.no}</span> ${esc(x.t)}</span></button>`).join('')}</div>
       </div>`;
   },
   on: {
@@ -1307,6 +1334,241 @@ const LAB_ANGKA = {
 };
 
 // ---------------------------------------------------------------------
+//  Bahasa Indonesia P12: susun kalimat acak menjadi paragraf argumentasi, sisihkan kalimat sumbang
+// ---------------------------------------------------------------------
+// Urutan tampil: tetap untuk setiap soal (tidak berubah saat digambar ulang) dan tidak pernah sama dengan jawabannya.
+function susunAcak(it, seed) {
+  const n = (it.kal || []).length + (it.sumbang ? 1 : 0), a = Array.from({ length: n }, (_, i) => i);
+  let x = (seed + 1) * 7919;
+  for (let i = n - 1; i > 0; i--) { x = (x * 1103515245 + 12345) % 2147483648; const j = x % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  if (a[0] === 0) a.push(a.shift());
+  return a;
+}
+const susunSt = (s, i) => s.st[i] || (s.st[i] = { urut: [], ok: false, cek: false, salah: 0, nyerah: false, msg: null });
+const LAB_SUSUN = {
+  init: () => ({ c: 0, st: {} }),
+  render(d, s, n) {
+    const items = d.items || [], it = items[s.c]; if (!it) return '';
+    const st = susunSt(s, s.c), K = it.kal || [], teks = i => (i < K.length ? K[i].t : it.sumbang.t);
+    const tabs = `<div class="flex flex-wrap gap-2 mb-3" role="group" aria-label="Pilih paragraf">${items.map((x, i) => labBtn(n, 'pick', i, `${s.st[i] && s.st[i].ok ? '✓ ' : ''}${esc(x.nama)}`, i === s.c)).join('')}</div>`;
+    if (st.ok) return `${tabs}<p class="text-sm text-slate-700 mb-2">${esc(it.topik)}</p>
+      <ol class="space-y-2">${K.map((k, i) => `<li class="rounded-xl border border-emerald-300 bg-emerald-50/60 p-3"><span class="inline-block px-2 py-0.5 rounded-md bg-ink text-white text-[11px] font-bold">${i + 1}. ${esc(k.p)}</span><p class="mt-1 text-sm sm:text-base font-semibold text-slate-900">${esc(k.t)}</p><p class="mt-1 text-xs sm:text-sm text-slate-700 rich">${rich(k.w)}</p></li>`).join('')}</ol>
+      ${it.sumbang ? `<div class="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3"><span class="text-[11px] font-bold uppercase tracking-wide text-amber-900">Kalimat sumbang</span><p class="mt-1 text-sm font-semibold text-slate-900">${esc(it.sumbang.t)}</p><p class="mt-1 text-xs sm:text-sm text-slate-700 rich">${rich(it.sumbang.w)}</p></div>` : ''}
+      <p class="mt-3 text-sm font-bold text-emerald-800" aria-live="polite">${st.nyerah ? 'Ini urutannya. Baca peran setiap kalimat, lalu coba lagi.' : '✓ Paragraf tersusun. Perhatikan peran setiap kalimat.'}</p>
+      <div class="mt-3 flex flex-wrap gap-2"><button ${act(n, 'reset')} class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-indigo-100">↺ Ulang paragraf ini</button>
+        ${s.c < items.length - 1 ? `<button ${act(n, 'pick', s.c + 1)} class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-ink text-white">Paragraf berikutnya →</button>` : ''}</div>`;
+    const sisa = susunAcak(it, s.c).filter(i => !st.urut.includes(i));
+    return `${tabs}<p class="text-sm text-slate-700 mb-2">${esc(it.topik)} • ${K.length} kalimat dipakai, 1 disisihkan</p>
+      <div class="grid gap-3 lg:grid-cols-2">
+        <div class="min-w-0">${labCap('Kalimat acak • klik untuk memasukkan')}
+          <div class="mt-1.5 space-y-1.5">${sisa.map(i => `<button ${act(n, 'ambil', i)} class="block w-full text-left px-3 py-2 rounded-lg border-[1.5px] border-slate-300 bg-white hover:border-ink text-sm sm:text-base transition">${esc(teks(i))}</button>`).join('') || '<p class="text-sm text-slate-500">Semua kalimat sudah dipakai.</p>'}</div></div>
+        <div class="min-w-0">${labCap('Paragrafmu • klik untuk mengeluarkan')}
+          <ol class="mt-1.5 space-y-1.5 rounded-xl border-[1.5px] border-ink bg-slate-50 p-2 min-h-[6rem]">${st.urut.map((i, k) => { const b = st.cek ? i === k : null; return `<li><button ${act(n, 'lepas', i)} class="block w-full text-left px-3 py-2 rounded-lg border-[1.5px] text-sm sm:text-base transition ${b === null ? 'border-slate-300 bg-white hover:border-ink' : b ? 'border-emerald-400 bg-emerald-50' : 'border-amber-400 bg-amber-50'}"><span class="font-bold">${k + 1}.${b === null ? '' : b ? ' ✓' : ' ✗'}</span> ${esc(teks(i))}</button></li>`; }).join('') || '<li class="p-2 text-sm text-slate-500">Belum ada kalimat. Mulai dari pernyataan yang paling umum.</li>'}</ol></div>
+      </div>
+      ${st.msg ? `<p class="mt-3 text-sm font-bold text-amber-800" aria-live="polite">${rich(st.msg)}</p>` : ''}
+      <div class="mt-3 flex flex-wrap gap-2"><button ${act(n, 'cek')} class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-ink text-white">Periksa urutan</button>
+        ${labBtn(n, 'reset', '', 'Kosongkan', false)}${st.salah >= 2 ? labBtn(n, 'nyerah', '', 'Tunjukkan urutannya', false) : ''}</div>`;
+  },
+  on: {
+    pick(d, s, i) { s.c = +i; },
+    reset(d, s) { s.st[s.c] = null; },
+    ambil(d, s, i) { const st = susunSt(s, s.c); i = +i; if (st.ok || st.urut.includes(i)) return; st.urut.push(i); st.cek = false; st.msg = null; },
+    lepas(d, s, i) { const st = susunSt(s, s.c); if (st.ok) return; st.urut = st.urut.filter(x => x !== +i); st.cek = false; st.msg = null; },
+    cek(d, s) {
+      const it = d.items[s.c], st = susunSt(s, s.c), K = it.kal, u = st.urut;
+      if (st.ok) return;
+      if (u.length === K.length && u.every((x, i) => x === i)) { st.ok = true; st.msg = null; return; }
+      if (!u.length) { st.msg = 'Klik dulu kalimat di daftar acak.'; return; }
+      st.cek = true; st.salah++;
+      if (u.includes(K.length)) st.msg = `Ada kalimat sumbang yang ikut masuk. Cari kalimat yang tidak menjelaskan <em>${K[0].p.toLowerCase()}</em> paragraf ini.`;
+      else if (u.length < K.length && u.every((x, i) => x === i)) st.msg = `Sejauh ini urutannya benar. Masih kurang ${K.length - u.length} kalimat.`;
+      else { const i = u.findIndex((x, k) => x !== k); st.msg = i === 0 ? 'Kalimat pertama belum tepat. Pilih kalimat yang bisa berdiri sendiri, tanpa kata rujukan seperti “itu”, “tersebut”, atau “artinya”.' : `Urutan benar sampai nomor ${i}. Untuk nomor ${i + 1}, cari kalimat yang menyambung langsung kalimat sebelumnya: perhatikan kata rujukan atau penghubungnya.`; }
+    },
+    nyerah(d, s) { const st = susunSt(s, s.c); st.ok = true; st.nyerah = true; }
+  }
+};
+
+// ---------------------------------------------------------------------
+//  Bahasa Indonesia P13: temukan bagian bermasalah di sebuah kalimat, lalu pilih revisinya
+// ---------------------------------------------------------------------
+const revSt = (s, i) => s.st[i] || (s.st[i] = { kena: {}, bukan: {}, pilih: -1, msg: null });
+const revTemu = (it, st) => it.bag.every((b, i) => !b.x || st.kena[i]);
+const revOk = (it, st) => revTemu(it, st) && st.pilih >= 0 && !!it.opsi[st.pilih].ok;
+const LAB_REVISI = {
+  init: () => ({ c: 0, st: {} }),
+  render(d, s, n) {
+    const items = d.items || [], it = items[s.c]; if (!it) return '';
+    const st = revSt(s, s.c), temu = revTemu(it, st), ok = revOk(it, st);
+    const total = it.bag.filter(b => b.x).length, dapat = it.bag.filter((b, i) => b.x && st.kena[i]).length;
+    const tabs = `<div class="flex flex-wrap gap-2 mb-3" role="group" aria-label="Pilih kalimat">${items.map((x, i) => labBtn(n, 'pick', i, `${s.st[i] && revOk(x, s.st[i]) ? '✓ ' : ''}${i + 1}`, i === s.c, 'min-w-[2.5rem]')).join('')}</div>`;
+    const langkah = `<ol class="flex flex-wrap gap-1.5 mb-3 text-xs font-bold">${[[`1. Temukan masalahnya (${dapat}/${total})`, !temu, temu], ['2. Pilih revisinya', temu && !ok, ok]].map(([l, on, done]) => `<li class="px-2.5 py-1 rounded-full border ${on ? 'border-ink bg-indigo-100 text-ink' : done ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-500'}">${done ? '✓ ' : ''}${l}</li>`).join('')}</ol>`;
+    const chips = it.bag.map((b, i) => `<button ${act(n, 'sel', i)} aria-pressed="${!!st.kena[i]}" ${temu ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg border-[1.5px] text-left text-sm sm:text-base transition ${st.kena[i] ? 'border-rose-400 bg-rose-50 text-rose-900 font-semibold' : st.bukan[i] ? 'border-slate-200 bg-slate-100 text-slate-500' : 'border-slate-300 bg-white hover:border-ink'}">${esc(b.t)}</button>`).join('');
+    const alasan = it.bag.map((b, i) => (b.x && st.kena[i] ? `<li class="text-sm text-slate-700"><strong class="text-rose-800">${esc(b.t.replace(/[,.]$/, ''))}</strong>: <span class="rich">${rich(b.w)}</span></li>` : '')).join('');
+    // urutan pilihan digeser per soal supaya jawabannya tidak selalu di atas
+    const urut = it.opsi.map((_, i) => (i + s.c + 1) % it.opsi.length);
+    const opsi = temu ? `<div class="mt-3 space-y-1.5">${labCap('Revisi yang paling tepat')}${urut.map(i => { const o = it.opsi[i], on = st.pilih === i; return `<button ${act(n, 'opsi', i)} aria-pressed="${on}" ${ok ? 'disabled' : ''} class="block w-full text-left px-3 py-2 rounded-lg border-[1.5px] text-sm sm:text-base transition ${on ? (o.ok ? 'border-emerald-400 bg-emerald-50' : 'border-amber-400 bg-amber-50') : 'border-slate-300 bg-white hover:border-ink'}">${on ? (o.ok ? '✓ ' : '✗ ') : ''}${esc(o.t)}${on ? `<span class="block mt-1 text-xs sm:text-sm text-slate-700 rich">${rich(o.w)}</span>` : ''}</button>`; }).join('')}</div>` : '';
+    return `${tabs}${langkah}
+      <p class="text-xs font-bold text-slate-500 mb-1.5">${esc(it.src)} • lapisan: ${esc(it.lapis)}</p>
+      <div class="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 p-2 sm:p-3">${chips}</div>
+      ${st.msg ? `<p class="mt-2 text-sm font-bold text-amber-800" aria-live="polite">${rich(st.msg)}</p>` : ''}
+      ${alasan ? `<ul class="mt-2 space-y-1" aria-live="polite">${alasan}</ul>` : ''}${opsi}
+      ${ok && it.note ? `<div class="mt-3 rounded-xl border-[1.5px] border-ink bg-emerald-50 p-3 text-sm text-slate-800 rich">${rich(it.note)}</div>` : ''}
+      <div class="mt-3 flex flex-wrap gap-2"><button ${act(n, 'reset')} class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-indigo-100">↺ Ulang kalimat ini</button>
+        ${temu ? '' : labBtn(n, 'tunjuk', '', 'Tunjukkan masalahnya', false)}
+        ${ok && s.c < items.length - 1 ? `<button ${act(n, 'pick', s.c + 1)} class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-ink text-white">Kalimat berikutnya →</button>` : ''}</div>`;
+  },
+  on: {
+    pick(d, s, i) { s.c = +i; },
+    reset(d, s) { s.st[s.c] = null; },
+    sel(d, s, i) {
+      const it = d.items[s.c], st = revSt(s, s.c); i = +i; if (revTemu(it, st)) return;
+      if (it.bag[i].x) { st.kena[i] = true; st.msg = null; }
+      else { st.bukan[i] = true; st.msg = 'Bagian itu sudah baik. Cari yang lain: huruf kapital, kata hubung, subjek yang hilang, atau kata yang berlebihan.'; }
+    },
+    tunjuk(d, s) { const it = d.items[s.c], st = revSt(s, s.c); it.bag.forEach((b, i) => { if (b.x) st.kena[i] = true; }); st.msg = null; },
+    opsi(d, s, i) { const it = d.items[s.c], st = revSt(s, s.c); if (revTemu(it, st) && !revOk(it, st)) st.pilih = +i; }
+  }
+};
+
+// ---------------------------------------------------------------------
+//  Bahasa Indonesia P14: cocokkan sitasi nama-tahun di teks dengan daftar pustaka
+// ---------------------------------------------------------------------
+const ST_TAHUN = '(?:19|20)\\d{2}[a-z]?';
+const ST_BULAN = /^(januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|tahun|edisi|sejak|pada|hingga|sampai|antara|sekitar|gambar|tabel)$/i;
+const ST_UMUM = new Set(['menurut', 'pendapat', 'penelitian', 'studi', 'hasil', 'buku', 'artikel', 'teori', 'dalam', 'dan', 'lihat', 'sedangkan', 'sementara', 'namun', 'selain', 'itu', 'jurnal', 'temuan', 'kajian', 'oleh', 'karena']);
+const stNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// Jarak ejaan sederhana untuk menemukan salah ketik nama (Khatimah / Khotimah)
+function stBeda(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; }
+  return p[b.length];
+}
+function sitasiPustaka(teks) {
+  const baris = String(teks || '').replace(/\r/g, '').split('\n').map(x => x.trim()).filter(x => x && !/^(daftar\s+(pustaka|rujukan|referensi)|referensi)\s*:?$/i.test(x));
+  const reT = new RegExp(`\\b${ST_TAHUN}\\b`), gab = [];
+  for (const b of baris) {
+    const mulai = /^[A-ZÀ-Þ][^\s,.]*(?:\s[^\s,.]+){0,3},\s+[A-ZÀ-Þ]/.test(b), last = gab[gab.length - 1];
+    // Hasil salin dari PDF sering terpotong di tengah entri: sambungkan ke baris sebelumnya
+    if (last != null && (/^[a-zà-ÿ(&]/.test(b) || (!mulai && (!reT.test(b) || !reT.test(last))))) gab[gab.length - 1] = last + ' ' + b;
+    else gab.push(b);
+  }
+  return gab.map((t, i) => {
+    const m = t.match(new RegExp(`\\(?\\b(${ST_TAHUN})\\b`)), kepala = (m ? t.slice(0, m.index) : t.slice(0, 80)).replace(/[\s.,(]+$/, '');
+    const koma = kepala.indexOf(','), nama = koma > 0 ? kepala.slice(0, koma).trim() : kepala;
+    const depan = koma > 0 ? (stNorm(kepala.slice(koma + 1)).split(' ').filter(w => w.length > 2 && w !== 'dan' && w !== 'dkk')) : [];
+    return { i, t, tahun: m ? m[1] : '', nama, kunci: stNorm(nama), depan, balik: koma > 0, gaya: m ? (/^\(/.test(m[0]) ? 'apa' : 'modul') : '', kepala };
+  });
+}
+function sitasiTeks(teks) {
+  const out = [], par = String(teks || '').replace(/\r/g, '').split('\n').map(x => x.trim()).filter(Boolean);
+  const tambah = (p, nama, tahun, asli) => { nama = nama.trim(); if (nama) out.push({ p, nama, tahun, asli }); };
+  par.forEach((t, p) => {
+    // a) (Nama, tahun), (Nama dan Nama, tahun: halaman), (A, tahun; B, tahun)
+    const reK = /\(([^()]*)\)/g; let m;
+    while ((m = reK.exec(t))) {
+      let bawa = '';
+      m[1].split(';').forEach(b => {
+        const x = b.trim().match(new RegExp(`^(.*?)[\\s,:]*\\b(${ST_TAHUN})\\b(.*)$`)); if (!x) return;
+        let nama = x[1].replace(/^(lihat|bandingkan|misalnya|dikutip\s+dari)\s+/i, '');
+        const d = nama.match(/\bdalam\s+(.+)$/i); if (d) nama = d[1];
+        if (!nama.trim()) { if (bawa) tambah(p, bawa, x[2], b.trim()); return; }
+        if (!/^[A-ZÀ-Þ]/.test(nama.trim()) || nama.trim().split(/\s+/).every(w => ST_BULAN.test(w.replace(/[^A-Za-z]/g, '')))) return;
+        if (nama.trim().split(/\s+/).length > 12) return;
+        bawa = nama; tambah(p, nama, x[2], b.trim());
+        (x[3].match(new RegExp(`,\\s*(${ST_TAHUN})\\b`, 'g')) || []).forEach(y => tambah(p, nama, y.replace(/[,\s]/g, ''), b.trim()));
+      });
+    }
+    // b) Nama (tahun), Nama dkk. (tahun: halaman)
+    // Hanya 160 karakter sebelum "(tahun)" yang dibaca, supaya teks panjang tetap cepat diperiksa
+    const reY = new RegExp(`\\((${ST_TAHUN})(?:\\s*[:,][^()]*)?\\)`, 'g'), reN = /(?:(?:[A-ZÀ-Þ][\wÀ-ÿ'’.-]*|dan|&|dkk\.?|et\s+al\.?),?\s+)+$/;
+    while ((m = reY.exec(t))) {
+      const awal = t.slice(Math.max(0, m.index - 160), m.index).match(reN); if (!awal) continue;
+      const nama = awal[0].trim().split(/\s+/);
+      while (nama.length && (ST_UMUM.has(stNorm(nama[0])) || /^[,&]$/.test(nama[0]))) nama.shift();
+      if (nama.length && !nama.every(w => ST_BULAN.test(w.replace(/[^A-Za-z]/g, '')) || !/^[A-ZÀ-Þ]/.test(w))) tambah(p, nama.join(' '), m[1], nama.join(' ') + ' (' + m[1] + ')');
+    }
+  });
+  return { par, sitasi: out };
+}
+function sitasiPeriksa(teks, pustaka) {
+  let isi = String(teks || ''), pus = String(pustaka || '');
+  if (!pus.trim()) { const m = isi.match(/^[ \t]*(daftar\s+(pustaka|rujukan|referensi)|referensi)\s*:?[ \t]*$/im); if (m) { pus = isi.slice(m.index); isi = isi.slice(0, m.index); } }
+  const E = sitasiPustaka(pus), { par, sitasi: S } = sitasiTeks(isi), temuan = [];
+  const add = (level, judul, saran, kutip) => temuan.push({ level, judul, saran, kutip: kutip || '' });
+  const kata = c => stNorm(c.nama).split(' ');
+  const memuat = (c, e) => { const w = ' ' + stNorm(c.nama) + ' '; return !!e.kunci && (w.includes(' ' + e.kunci + ' ') || (!e.balik && e.kunci.split(' ').length > 1 && e.kunci.split(' ').map(x => x[0]).join('') === stNorm(c.nama))); };
+  // Penulis pertama harus sama; kalau yang cocok hanya penulis kedua, itu sumber lain
+  const pas = c => E.filter(e => e.tahun && e.tahun === c.tahun && memuat(c, e));
+  const dipakai = new Set(), pasang = [];
+  const lihat = new Set();
+  S.forEach(c => {
+    const k = stNorm(c.nama) + c.tahun, calon = pas(c);
+    const e = calon.sort((a, b) => kata(c).indexOf(a.kunci.split(' ')[0]) - kata(c).indexOf(b.kunci.split(' ')[0]))[0];
+    if (e) { dipakai.add(e.i); c.e = e.i; }
+    if (lihat.has(k)) return; lihat.add(k); pasang.push({ c, e: e || null });
+    if (e) {
+      if (e.depan.some(w => kata(c).includes(w)) && !/\bdan\b|&|,/.test(c.nama)) add('perbaiki', `Sitasi memakai nama lengkap: “${c.nama}”`, `Di dalam teks cukup nama belakang: ${e.nama} (${c.tahun}).`, c.asli);
+      return;
+    }
+    const bedaTahun = E.find(x => x.tahun && memuat(c, x)), mirip = E.find(x => x.tahun === c.tahun && x.kunci.length > 3 && kata(c).some(w => w.length > 3 && stBeda(w, x.kunci) <= 2));
+    if (!E.length) return;
+    if (bedaTahun) { dipakai.add(bedaTahun.i); add('perbaiki', `Tahun berbeda untuk ${bedaTahun.nama}`, `Di teks tertulis ${c.tahun}, di daftar pustaka ${bedaTahun.tahun}. Buka sumbernya dan samakan. (Jika memang dua sumber berbeda, tambahkan yang ${c.tahun} ke daftar pustaka.)`, c.asli); }
+    else if (mirip) { dipakai.add(mirip.i); add('perbaiki', `Ejaan nama berbeda: “${c.nama}” dan “${mirip.nama}”`, 'Tulis nama persis seperti di sumbernya, sama di teks dan di daftar pustaka.', c.asli); }
+    else add('perbaiki', `“${c.nama}, ${c.tahun}” tidak ada di daftar pustaka`, 'Tambahkan data lengkap sumbernya. Jika bukan sitasi (misalnya nama peristiwa dan tahunnya), abaikan.', c.asli);
+  });
+  if (S.length || par.length) E.forEach(e => { if (!dipakai.has(e.i)) add('perbaiki', `“${e.nama}” tidak pernah dikutip`, 'Ada di daftar pustaka, tetapi sitasinya tidak ditemukan di teks. Kutip di tempat yang memakainya, atau hapus dari daftar pustaka.', e.t.slice(0, 110) + (e.t.length > 110 ? '…' : '')); });
+  E.forEach(e => {
+    const pendek = e.t.slice(0, 110) + (e.t.length > 110 ? '…' : '');
+    if (!e.tahun) add('perbaiki', `Tahun tidak ditemukan: “${e.nama.slice(0, 40)}”`, 'Setiap entri daftar pustaka memuat tahun terbit sesudah nama.', pendek);
+    if (/\b(Prof|Dr|Drs|Ir|S\.Pd|M\.Pd|M\.Hum|S\.Kom|M\.Kom|M\.Si|Ph\.D)\b\.?/.test(e.kepala)) add('perbaiki', `Gelar ikut ditulis: “${e.kepala.slice(0, 50)}”`, 'Gelar dibuang di daftar pustaka.', pendek);
+    else if (e.tahun && !e.balik && e.kunci.split(' ').length === 2) add('cek', `Nama belum dibalik? “${e.nama}”`, 'Nama orang ditulis nama belakang dulu, lalu koma. Abaikan jika ini nama lembaga.', pendek);
+    if (/https?:|www\./i.test(e.t) && !/doi\.org/i.test(e.t) && !/\b(diakses|diambil|retrieved)\b/i.test(e.t)) add('cek', `Sumber internet tanpa tanggal akses: “${e.nama}”`, 'Gaya modul menulis “Diakses dari … pada (tanggal)”.', pendek);
+  });
+  for (let i = 1; i < E.length; i++) if (E[i - 1].kunci && E[i].kunci && E[i - 1].kunci.localeCompare(E[i].kunci, 'id') > 0) { add('perbaiki', 'Daftar pustaka belum urut abjad', `“${E[i].nama}” seharusnya sebelum “${E[i - 1].nama}”. Urutkan menurut nama belakang.`); break; }
+  const gaya = new Set(E.map(e => e.gaya).filter(Boolean));
+  if (gaya.size > 1) add('perbaiki', 'Dua gaya penulisan tercampur', 'Sebagian entri menulis tahun dalam kurung (gaya APA), sebagian tanpa kurung (gaya modul). Pilih satu gaya untuk semua entri.');
+  const semua = par.join('\n');
+  if (/\bet\s+al\b/i.test(semua) && /\bdkk\b/i.test(semua)) add('perbaiki', '“et al.” dan “dkk.” dipakai bersamaan', 'Pilih satu: “dkk.” (gaya modul) atau “et al.” (gaya APA).');
+  let m; const reM = new RegExp(`\\bmenurut\\s+([A-ZÀ-Þ][^().;]{0,60}?(?:dkk\\.|al\\.)?)\\s*\\((${ST_TAHUN})[^)]*\\)\\s*,?\\s+(menjelaskan|menyatakan|mengatakan|mengemukakan|berpendapat|menyebutkan|bahwa)\\b`, 'gi');
+  while ((m = reM.exec(semua))) add('perbaiki', `“Menurut … ${m[3]}”`, m[3].toLowerCase() === 'bahwa' ? 'Sesudah “Menurut X (tahun),” langsung tulis isi pendapatnya, tanpa “bahwa”.' : `Pilih satu pola: “Menurut ${m[1].trim()} (${m[2]}), …” atau “${m[1].trim()} (${m[2]}) ${m[3].toLowerCase()} bahwa …”.`, m[0]);
+  const perPar = par.map((t, p) => S.filter(c => c.p === p).length);
+  if (S.length && par.length > 2) perPar.forEach((j, p) => { if (!j && p > 0 && p < par.length - 1 && ptKata(par[p]).length > 14) add('cek', `Paragraf ${p + 1} tanpa sitasi`, 'Boleh saja jika isinya pemikiran sendiri. Jika ada data, definisi, atau pendapat orang lain, tambahkan sumbernya.', par[p].slice(0, 110) + (par[p].length > 110 ? '…' : '')); });
+  return { kosong: !par.length && !E.length, E, S, pasang, temuan, perPar };
+}
+const LAB_SITASI = {
+  init: () => ({ values: { teks: '', pustaka: '' } }),
+  live(d, s) {
+    const r = sitasiPeriksa(s.values.teks, s.values.pustaka);
+    if (r.kosong) return '<p class="text-sm text-slate-600">Tempel esai dan daftar pustakamu, atau pilih salah satu contoh di atas.</p>';
+    const pb = r.temuan.filter(t => t.level === 'perbaiki').length, ck = r.temuan.length - pb;
+    const catat = !r.S.length ? '<p class="text-sm font-bold text-amber-800">Belum ada sitasi berpola nama + tahun, misalnya (Halik, 2015) atau Halik (2015).</p>' : !r.E.length ? '<p class="text-sm font-bold text-amber-800">Daftar pustaka masih kosong. Tempel di kotak kedua supaya bisa dicocokkan.</p>' : '';
+    const MAX = 40, kartu = r.temuan.slice().sort((a, b) => (a.level === b.level ? 0 : a.level === 'perbaiki' ? -1 : 1)).slice(0, MAX).map(t => `<li class="rounded-xl border ${t.level === 'perbaiki' ? 'border-rose-200 bg-rose-50/60' : 'border-amber-200 bg-amber-50/60'} p-3">
+        <span class="text-[11px] font-bold ${t.level === 'perbaiki' ? 'text-rose-700' : 'text-amber-800'}">${t.level === 'perbaiki' ? 'Perlu diperbaiki' : 'Perlu dicek'}</span>
+        <p class="mt-0.5 text-sm font-bold text-slate-900 break-words">${esc(t.judul)}</p>${t.kutip ? `<p class="mt-1 text-sm text-slate-700 break-words">${esc(t.kutip)}</p>` : ''}<p class="mt-1 text-xs sm:text-sm text-slate-700">${esc(t.saran)}</p></li>`).join('');
+    return `<div class="flex flex-wrap gap-2 text-xs sm:text-sm">
+        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">${r.S.length} sitasi • ${r.E.length} entri daftar pustaka</span>
+        <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 font-bold">${pb} perlu diperbaiki</span>
+        <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold">${ck} perlu dicek</span></div>
+      ${catat}
+      ${r.pasang.length && r.E.length ? `<div>${labCap('Pasangan yang ditemukan')}<ul class="mt-1.5 space-y-1">${r.pasang.slice(0, MAX).map(x => `<li class="text-sm break-words ${x.e ? 'text-slate-800' : 'text-rose-800'}"><strong>${x.e ? '✓' : '✗'} ${esc(x.c.nama)}, ${esc(x.c.tahun)}</strong> → ${x.e ? esc(x.e.t.slice(0, 70)) + (x.e.t.length > 70 ? '…' : '') : 'tidak ada pasangan yang sama persis'}</li>`).join('')}</ul></div>` : ''}
+      ${r.perPar.length ? `<p class="text-xs text-slate-600">Sitasi per paragraf: ${r.perPar.map((j, i) => `P${i + 1} = ${j}`).join(' • ')}</p>` : ''}
+      ${kartu ? `<ul class="space-y-2">${kartu}</ul>` : r.S.length && r.E.length ? '<p class="text-sm font-bold text-emerald-800">✓ Semua sitasi punya pasangan dan semua entri dikutip. Sekarang cek apakah isi kutipannya sesuai dengan sumber.</p>' : ''}`;
+  },
+  render(d, s, n) {
+    const kotak = (k, l, rows, ph) => `<label class="block min-w-0"><span class="text-xs font-bold uppercase tracking-wider text-slate-500">${l}</span>
+        <textarea data-live="${n}" data-key="${k}" rows="${rows}" lang="id" placeholder="${ph}" class="mt-1 block w-full px-3 py-2.5 rounded-xl border-[1.5px] border-ink bg-white text-sm leading-relaxed outline-none focus:ring-2 focus:ring-indigo-300">${esc(s.values[k])}</textarea></label>`;
+    return `<div class="mb-3 flex flex-wrap gap-2">${(d.contoh || []).map((c, i) => labBtn(n, 'contoh', i, esc(c.label), false)).join('')}${labBtn(n, 'clear', '', 'Kosongkan', false)}</div>
+      <div class="grid gap-3 lg:grid-cols-2">${kotak('teks', 'Isi esai', 9, 'Satu paragraf per baris.')}${kotak('pustaka', 'Daftar pustaka', 9, 'Satu sumber per baris.')}</div>
+      <div id="lab-live-${n}" class="mt-3 rounded-xl border-[1.5px] border-ink bg-white p-3 sm:p-4 space-y-3 min-w-0" aria-live="polite">${LAB_SITASI.live(d, s)}</div>`;
+  },
+  on: {
+    contoh(d, s, i) { const c = d.contoh[+i]; s.values.teks = c.teks; s.values.pustaka = c.pustaka; },
+    clear(d, s) { s.values.teks = ''; s.values.pustaka = ''; }
+  }
+};
+
+// ---------------------------------------------------------------------
 //  AIK P15: hafalan ayat (tutup kata, sambung potongan, susun potongan)
 //  Teks ayat ada di sumber/ayat_aik_p15.js. Urutan pilihan dibuat dari nomor soal (bukan acak) supaya bisa dites.
 // ---------------------------------------------------------------------
@@ -1491,4 +1753,4 @@ const LAB_HAFALAN = {
   }
 };
 
-const LABS = { 'lab-5k': LAB_5K, 'lab-imbuhan': LAB_IMBUHAN, 'lab-kalimat': LAB_KALIMAT, 'lab-kalimat-en': LAB_SENTENCE, 'lab-jam': LAB_CLOCK, 'lab-rute': LAB_ROUTE, 'lab-bedah': LAB_BEDAH, 'lab-periksa': LAB_PERIKSA, 'lab-paragraf': LAB_PARAGRAF, 'lab-judul': LAB_JUDUL, 'lab-pustaka': LAB_PUSTAKA, 'lab-tanya': LAB_TANYA, 'lab-banding': LAB_BANDING, 'lab-angka': LAB_ANGKA, 'lab-hafalan': LAB_HAFALAN };
+const LABS = { 'lab-5k': LAB_5K, 'lab-imbuhan': LAB_IMBUHAN, 'lab-kalimat': LAB_KALIMAT, 'lab-kalimat-en': LAB_SENTENCE, 'lab-jam': LAB_CLOCK, 'lab-rute': LAB_ROUTE, 'lab-bedah': LAB_BEDAH, 'lab-periksa': LAB_PERIKSA, 'lab-paragraf': LAB_PARAGRAF, 'lab-judul': LAB_JUDUL, 'lab-pustaka': LAB_PUSTAKA, 'lab-tanya': LAB_TANYA, 'lab-banding': LAB_BANDING, 'lab-angka': LAB_ANGKA, 'lab-susun': LAB_SUSUN, 'lab-revisi': LAB_REVISI, 'lab-sitasi': LAB_SITASI, 'lab-hafalan': LAB_HAFALAN };

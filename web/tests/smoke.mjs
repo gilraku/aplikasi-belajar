@@ -24,6 +24,7 @@ const server = http.createServer((req, res) => {
 }).listen(0);
 const URL0 = `http://127.0.0.1:${server.address().port}${BASE}`;
 
+const TENTANG_HTML = new Set(['pemrograman-web-dinamis', 'alat-kerja-web', 'jaringan-keamanan-web']);
 const fails = [];
 const fail = m => { fails.push(m); console.log('  ✗ ' + m); };
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) // PW_CHROMIUM: pakai browser lain bila versinya tidak cocok;
@@ -48,6 +49,8 @@ try {
     if (st.c !== r.c || st.m !== r.m || st.tab !== r.tab) fail(`${cur}: terbuka halaman yang salah (${st.c}/${st.m}/${st.tab})`);
     else if (/Materi gagal dimuat/.test(st.text)) fail(`${cur}: data pertemuan gagal dimuat`);
     else if (st.text.trim().length < 40) fail(`${cur}: isi halaman kosong`);
+    // Tag tata letak yang tidak dirender rich() (mis. blockquote) akan terbaca sebagai teks. Matkul yang memang membahas HTML dilewati.
+    else if (!TENTANG_HTML.has(r.c)) { const t = st.text.match(/<\/?(blockquote|table|tbody|thead|tr|td|th|div|h[1-6]|hr|a|p|ul|ol|li|strong|em|br)\b[^<>]*>/); if (t) fail(`${cur}: tag ${t[0]} tampil sebagai teks`); }
     if (r.tab === 'materi' || r.tab === 'cheatsheet') {
       const ref = await page.evaluate(() => { const m = S.meeting, want = (m.referensi || []).length && S.tab === ((m.materi || []).length ? 'materi' : 'cheatsheet');
         const box = $('blk-ref'); return { want: !!want, has: !!box, links: box ? box.querySelectorAll('a[href^="https://"][target="_blank"][rel~="noopener"]').length : 0, urls: (m.referensi || []).filter(x => x.url).length, inline: (m.referensi || []).filter(x => x.bagian).length, baca: [...document.querySelectorAll('#appMain span')].filter(e => e.textContent === 'Baca juga:').length }; });
@@ -318,6 +321,38 @@ try {
     await pen.fill('Prof. Dr. Imam Suyitno, M.Pd.');
     if (!(await main.getByText('Suyitno, Imam', { exact: true }).count())) fail('lab-pustaka BIndo P11 tidak membalik nama penulis');
     if (!(await pen.evaluate(el => document.activeElement === el))) fail('lab-pustaka BIndo P11 kehilangan fokus saat mengetik');
+  }
+
+  {
+    // BIndo P12–P15: susun paragraf, bengkel revisi, pencocok sitasi, pemeriksa esai
+    const main = page.locator('#appMain');
+    const btn = t => main.getByRole('button', { name: t, exact: true });
+    const lab = async t => page.evaluate(t => S.meeting.simulator.find(b => b.type === t), t);
+    await visit('bahasa-indonesia', 'p12', 'simulator');
+    const su = (await lab('lab-susun')).items[0];
+    await btn(su.sumbang.t).click();
+    await btn('Periksa urutan').click();
+    if (!(await main.getByText('Ada kalimat sumbang yang ikut masuk').count())) fail('lab-susun BIndo P12 tidak menandai kalimat sumbang');
+    await btn('Kosongkan').click();
+    for (const k of su.kal) await btn(k.t).click();
+    await btn('Periksa urutan').click();
+    if (!(await main.getByText('✓ Paragraf tersusun').count())) fail('lab-susun BIndo P12 tidak menerima urutan yang benar');
+    await visit('bahasa-indonesia', 'p13', 'simulator');
+    const rv = (await lab('lab-revisi')).items[0];
+    for (const b of rv.bag.filter(b => b.x)) await btn(b.t).first().click();
+    await main.getByRole('button', { name: rv.opsi.find(o => o.ok).t }).first().click();
+    if (!(await btn('Kalimat berikutnya →').count())) fail('lab-revisi BIndo P13 tidak selesai setelah masalah ditemukan dan revisi dipilih');
+    await visit('bahasa-indonesia', 'p14', 'simulator');
+    await btn('Contoh cocok').click();
+    if (!(await main.getByText('✓ Semua sitasi punya pasangan').count())) fail('lab-sitasi BIndo P14 menandai contoh yang sudah cocok');
+    const es = main.locator('textarea[data-key="teks"]');
+    await es.fill('Budaya memengaruhi komunikasi (Mulyana, 2010).');
+    if (!(await main.getByText('1 sitasi').count())) fail('lab-sitasi BIndo P14 tidak memperbarui hasil saat mengetik');
+    if (!(await es.evaluate(el => document.activeElement === el))) fail('lab-sitasi BIndo P14 kehilangan fokus saat mengetik');
+    await visit('bahasa-indonesia', 'p15', 'simulator');
+    await main.locator('textarea[data-key="teks"]').fill('Judul Uji\nKita perlu menjaga data (Halik, 2015). Dua kalimat. Tiga kalimat.\nDaftar Pustaka\nHalik, A. (2015). Judul saya.');
+    if (!(await main.getByText('Kata ganti orang “Kita”').count())) fail('lab-periksa BIndo P15 tidak menandai kata ganti orang');
+    if (await main.getByText('Kata ganti orang “saya”').count()) fail('lab-periksa BIndo P15 ikut memeriksa daftar pustaka');
   }
 
   await visit('bahasa-inggris', 'p3', 'simulator');

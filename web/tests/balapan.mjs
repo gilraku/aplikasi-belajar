@@ -233,9 +233,11 @@ try {
         await page.waitForFunction(() => +document.querySelector('.bl [data-r="now"]').textContent > 0, null, { timeout: 4000 });
         if (await r('pp').textContent() === 'Jeda') await r('pp').click();
         await r('scrub').fill('1'); ok(await angka() === 1, cur, 'geser'); ok(await r('ctl').isVisible(), cur, 'kendali hilang');
-        await r('fw').click(); ok(await angka() === 2, cur, 'maju satu langkah'); await page.waitForTimeout(150); ok(await angka() === 2, cur, 'jeda');
+        // Soalnya acak: angka yang dicari bisa ketemu di langkah 1 atau 2, jadi "maju" sudah sampai akhir dan tombol ke hasil hilang
+        const akhir = +await r('scrub').getAttribute('max'), dua = Math.min(2, akhir);
+        if (akhir > 1) await r('fw').click(); ok(await angka() === dua, cur, 'maju satu langkah'); await page.waitForTimeout(150); ok(await angka() === dua, cur, 'jeda');
         await r('scrub').fill(String(Math.round(+await r('scrub').getAttribute('max') * .5))); await muat('tengah'); await foto('2tengah');
-        if (await r('skip').isVisible()) await r('skip').click();
+        if (await r('skip').isVisible()) await r('skip').click(); else await r('scrub').fill(String(akhir));
       }
       await sesuai('hasil'); await muat('hasil'); await foto('3hasil');
       await r('bk').click(); ok(await r('res').isVisible(), cur, 'hasil hilang saat mundur');
