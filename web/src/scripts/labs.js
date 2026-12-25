@@ -256,7 +256,7 @@ const LAB_KALIMAT = {
 };
 
 // ---------------------------------------------------------------------
-//  Bahasa Inggris: perakit kalimat (to be & present simple)
+//  Bahasa Inggris: perakit kalimat (to be & present simple; tense lain di enTense)
 // ---------------------------------------------------------------------
 const EN_SUBJ = { I: { p: 1 }, You: { p: 2 }, He: { p: 3, sg: true }, She: { p: 3, sg: true }, It: { p: 3, sg: true }, We: { p: 4 }, They: { p: 6 } };
 function enSubj(sub) { const k = EN_SUBJ[sub]; return k || { p: 3, sg: true, noun: true }; }
@@ -305,6 +305,91 @@ function enBuild(sub, vb, form) {
   const ansDo = ansS === 'I' || ansS === 'you' || k.p >= 4 ? 'do' : 'does';
   return { html: `${hl(doW.charAt(0).toUpperCase() + doW.slice(1))} ${esc(low)} ${esc(v)} ${esc(rest)}?`, say: `${doW} ${low} ${v} ${rest}?`, why, extra: `Jawaban singkat: <strong>Yes, ${esc(ansS)} ${hl(ansDo)}.</strong> / <strong>No, ${esc(ansS)} ${hl(ansDo + "n't")}.</strong>` };
 }
+// Bahasa Inggris P9–P15: kalimat yang sama dalam berbagai tense / pola masa depan
+const EN_V2 = { be: 'was', become: 'became', begin: 'began', buy: 'bought', come: 'came', cost: 'cost', do: 'did', drink: 'drank', eat: 'ate', fall: 'fell', find: 'found', get: 'got', give: 'gave', go: 'went', have: 'had', know: 'knew', leave: 'left', lose: 'lost', make: 'made', meet: 'met', read: 'read', ride: 'rode', run: 'ran', say: 'said', see: 'saw', sit: 'sat', sleep: 'slept', speak: 'spoke', spend: 'spent', steal: 'stole', swim: 'swam', take: 'took', tell: 'told', think: 'thought', wear: 'wore', win: 'won', write: 'wrote' };
+const EN_CVC = /^[^aeiou]*[aeiou][^aeiouwxy]$|^begin$/; // satu suku kata, konsonan + vokal + konsonan: stop, plan, sit, get (begin: tekanan di akhir)
+function enEd(v) {
+  if (EN_V2[v]) return { w: EN_V2[v], tak: true, why: `<em>${v}</em> tidak beraturan (irregular): V2-nya <strong>${EN_V2[v]}</strong>, harus dihafal.` };
+  if (/e$/.test(v)) return { w: v + 'd', why: `<em>${v}</em> sudah berakhiran -e, jadi cukup tambah <em>-d</em>.` };
+  if (/[^aeiou]y$/.test(v)) return { w: v.slice(0, -1) + 'ied', why: `<em>${v}</em> berakhiran konsonan + y, jadi y → <em>-ied</em>.` };
+  if (EN_CVC.test(v)) return { w: v + v.slice(-1) + 'ed', why: `<em>${v}</em> berpola konsonan + vokal + konsonan, jadi huruf akhirnya digandakan: <em>${v + v.slice(-1)}ed</em>.` };
+  return { w: v + 'ed', why: `<em>${v}</em> beraturan (regular): tambah <em>-ed</em>.` };
+}
+function enIng(v) {
+  if (/ie$/.test(v)) return { w: v.slice(0, -2) + 'ying', why: `<em>${v}</em> berakhiran -ie, jadi ie → <em>-ying</em>.` };
+  if (/[^eoy]e$/.test(v) && v !== 'be') return { w: v.slice(0, -1) + 'ing', why: `<em>${v}</em> berakhiran -e: buang e, lalu tambah <em>-ing</em>.` };
+  if (EN_CVC.test(v)) return { w: v + v.slice(-1) + 'ing', why: `<em>${v}</em> berpola konsonan + vokal + konsonan, jadi huruf akhirnya digandakan: <em>${v + v.slice(-1)}ing</em>.` };
+  return { w: v + 'ing', why: `Tambah <em>-ing</em>: <em>${v}ing</em>.` };
+}
+const EN_TENSE = {
+  pres: 'Present simple', cont: 'Present continuous', past: 'Past simple', going: 'be going to', want: 'want to', like: 'would like to', will: 'will', might: 'might'
+};
+function enTense(tense, sub, vb, form, waktu) {
+  const k = enSubj(sub), low = sub === 'I' ? 'I' : k.noun ? sub.charAt(0).toLowerCase() + sub.slice(1) : sub.toLowerCase();
+  const hl = t => `<span class="stabilo">${esc(t)}</span>`, cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const pron = enPron(sub), pl = pron === 'I' ? 'I' : pron.toLowerCase();
+  const ansS = k.p === 1 ? 'you' : k.p === 2 ? 'I' : pl;
+  const v = vb.be ? 'be' : vb.v, tunggal = k.sg || k.p <= 2;
+  const rest = (vb.be ? (tunggal ? vb.sg : vb.pl) : vb.rest || '') + (waktu ? ' ' + waktu : '');
+  const beOf = x => x === 'I' ? 'am' : /^(he|she|it)$/i.test(x) || (x === sub && k.sg) ? 'is' : 'are';
+  const pendek = (aux, no) => `Jawaban singkat: <strong>Yes, ${esc(ansS)} ${hl(aux)}.</strong> / <strong>No, ${esc(ansS)} ${hl(no)}.</strong>`;
+  // susun kalimat dari potongan [teks, disorot?]
+  const jadi = (parts, end, why, extra) => {
+    const isi = parts.filter(p => p[0]);
+    const html = isi.map(([t, on]) => on ? hl(t) : esc(t)).join(' ') + end;
+    return { html, say: isi.map(p => p[0]).join(' ') + end, why, extra };
+  };
+  if (tense === 'pres') {
+    const r = enBuild(sub, vb.be ? vb : Object.assign({}, vb, { rest }), form);
+    return Object.assign(r, { why: ['<strong>Present simple</strong>: kebiasaan atau hal yang biasanya benar.'].concat(r.why) });
+  }
+  if (tense === 'past') {
+    if (vb.be) {
+      const be = tunggal && k.p !== 2 ? 'was' : 'were', ansBe = ansS === 'I' || /^(he|she|it)$/.test(ansS) ? 'was' : 'were';
+      const why = [`Bentuk lampau <em>be</em>: <strong>${esc(sub)}</strong> memakai <strong>${be}</strong>. I/he/she/it → was, you/we/they → were.`];
+      if (form === 'pos') return jadi([[sub], [be, 1], [rest]], '.', why);
+      if (form === 'neg') return jadi([[sub], [be + "n't", 1], [rest]], '.', why.concat(['Negatif: tambah not langsung ke was/were. Tidak memakai <em>didn\'t</em>.']), `Lengkapnya: ${esc(sub)} ${be} not ${esc(rest)}.`);
+      return jadi([[cap(be), 1], [low], [rest]], '?', why.concat(['Pertanyaan: was/were pindah ke depan subjek. Tidak memakai <em>did</em>.']), pendek(ansBe, ansBe + "n't"));
+    }
+    const p = enEd(v);
+    if (form === 'pos') return jadi([[sub], [p.w, 1], [rest]], '.', ['Kejadian yang sudah selesai → kata kerja bentuk V2.', p.why, 'V2 sama untuk semua subjek, tidak ada tambahan -s.']);
+    if (form === 'neg') return jadi([[sub], ["didn't", 1], [v, 1], [rest]], '.', ["Negatif: <strong>didn't + V1</strong> untuk semua subjek.", p.w === v ? '' : `Tanda lampau sudah dibawa <em>didn't</em>, jadi kata kerjanya kembali ke V1: <em>${esc(v)}</em>, bukan <em>${esc(p.w)}</em>.`]);
+    return jadi([['Did', 1], [low], [v, 1], [rest]], '?', ['Pertanyaan: <strong>Did + subjek + V1</strong>.', p.w === v ? '' : `Tanda lampau sudah dibawa <em>did</em>, jadi: <em>${esc(v)}</em>, bukan <em>${esc(p.w)}</em>.`], pendek('did', "didn't"));
+  }
+  if (tense === 'cont' || tense === 'going') {
+    const be = k.p === 1 ? 'am' : k.sg ? 'is' : 'are', ansBe = beOf(ansS), no = ansBe === 'am' ? "'m not" : ansBe + "n't";
+    const singkat = sub === 'I' ? "I'm" : sub + (be === 'is' ? "'s" : "'re");
+    let inti, why;
+    if (tense === 'cont') { const g = enIng(v); inti = [[g.w, 1]]; why = ['Sedang berlangsung sekarang atau di sekitar sekarang → <strong>am/is/are + verb-ing</strong>.', `<strong>${esc(sub)}</strong> memakai <strong>${be}</strong>.`, g.why]; }
+    else if (v === 'go') { inti = [['going', 1]]; why = ['Rencana → <strong>am/is/are + going to + V1</strong>.', 'Khusus kata kerja <em>go</em>, <em>to go</em> biasanya dihilangkan: <em>going home</em>, bukan <em>going to go home</em>.']; }
+    else { inti = [['going to', 1], [v]]; why = ['Rencana atau niat yang sudah dipikirkan → <strong>am/is/are + going to + V1</strong>.', `<strong>${esc(sub)}</strong> memakai <strong>${be}</strong>; kata kerja sesudah <em>to</em> tetap V1.`]; }
+    const ekor = inti.map(x => x[0]).join(' ') + ' ' + rest;
+    if (form === 'pos') return jadi([[sub], [be, 1], ...inti, [rest]], '.', why, `Disingkat: <strong>${esc(singkat)}</strong> ${esc(ekor)}.`);
+    if (form === 'neg') return jadi([[sub], [be + ' not', 1], ...inti, [rest]], '.', why.concat(['Negatif: <em>not</em> sesudah am/is/are, tanpa <em>don\'t</em>.']), `Disingkat: <strong>${esc(sub === 'I' ? "I'm not" : sub + ' ' + be + "n't")}</strong> ${esc(ekor)}.`);
+    const ya = `Jawaban singkat: <strong>Yes, ${esc(ansS)} ${hl(ansBe)}.</strong> / <strong>No, ${esc(ansS)}${no[0] === "'" ? '' : ' '}${hl(no)}.</strong>`;
+    return jadi([[cap(be), 1], [low], ...inti, [rest]], '?', why.concat(['Pertanyaan: am/is/are pindah ke depan subjek.']), ya);
+  }
+  if (tense === 'want') {
+    const doW = k.sg ? 'does' : 'do', ansDo = /^(he|she|it)$/.test(ansS) ? 'does' : 'do';
+    const why = ['Keinginan → <strong>want to + V1</strong>. <em>want</em> diperlakukan seperti present simple biasa.'];
+    if (form === 'pos') return jadi([[sub], [k.sg ? 'wants to' : 'want to', 1], [v], [rest]], '.', why.concat([k.sg ? `<strong>${esc(sub)}</strong> orang ketiga tunggal → <em>wants</em>. Yang mendapat -s adalah <em>want</em>, bukan <em>${esc(v)}</em>.` : '']));
+    if (form === 'neg') return jadi([[sub], [doW + "n't want to", 1], [v], [rest]], '.', why.concat([`Negatif memakai <strong>${doW}n't</strong>.`]));
+    return jadi([[cap(doW), 1], [low], ['want to', 1], [v], [rest]], '?', why.concat([`Pertanyaan memakai <strong>${doW}</strong> di depan.`]), pendek(ansDo, ansDo + "n't"));
+  }
+  const m = tense === 'like' ? 'would' : tense;
+  const W = {
+    like: ['Keinginan yang diucapkan sopan → <strong>would like to + V1</strong>, sama untuk semua subjek.'],
+    will: ['Pembicara <strong>yakin</strong> hal itu terjadi → <strong>will + V1</strong>, sama untuk semua subjek (tanpa -s, tanpa <em>to</em>).'],
+    might: ['<strong>Mungkin</strong> terjadi, pembicara tidak yakin → <strong>might + V1</strong>, sama untuk semua subjek (tanpa -s, tanpa <em>to</em>).']
+  }[tense];
+  const l = tense === 'like' ? [['like to', 1]] : [], ekor = (l.length ? 'like to ' : '') + v + ' ' + rest;
+  if (form === 'pos') return jadi([[sub], [m, 1], ...l, [v], [rest]], '.', W, tense === 'might' ? '<em>might</em> tidak punya bentuk singkat.' : `Disingkat: <strong>${esc(sub + (tense === 'like' ? "'d" : "'ll"))}</strong> ${esc(ekor)}.`);
+  if (form === 'neg') return tense === 'might'
+    ? jadi([[sub], ['might not', 1], [v], [rest]], '.', W.concat(['Negatif: <em>might not</em> = mungkin <strong>tidak</strong> terjadi.']))
+    : jadi([[sub], [tense === 'like' ? "wouldn't" : "won't", 1], ...l, [v], [rest]], '.', W.concat([tense === 'will' ? "Negatif: <em>will not</em> disingkat <strong>won't</strong> (bukan <em>willn't</em>)." : "Negatif: <em>would not</em> = <strong>wouldn't</strong>."]));
+  if (tense === 'might') return jadi([['Do you think'], [low], ['might', 1], [v], [rest]], '?', W.concat(['Pertanyaan langsung (<em>Might you…?</em>) jarang dipakai. Yang wajar: <em>Do you think … might …?</em>']));
+  return jadi([[cap(m), 1], [low], ...l, [v], [rest]], '?', W.concat([`Pertanyaan: <em>${m}</em> pindah ke depan subjek, tanpa do/does.`]), pendek(m, tense === 'like' ? "wouldn't" : "won't"));
+}
 function enNounBuild(it, form) {
   const hl = t => `<span class="stabilo">${t}</span>`;
   const note = it.note ? [it.note] : [];
@@ -329,7 +414,8 @@ function enNounBuild(it, form) {
   return { html: `${hl('How much')} ${esc(w)} ${hl('is')} there?`, say: `How much ${w} is there?`, why: [`<strong>${esc(w)}</strong> tidak dihitung satu per satu (uncountable) → pakai <strong>How much … is there?</strong>`].concat(note) };
 }
 const LAB_SENTENCE = {
-  init: d => ({ sub: (d.start || {}).sub || 'She', vb: (d.start || {}).vb || 0, form: (d.start || {}).form || 'pos' }),
+  init: d => ({ sub: (d.start || {}).sub || 'She', vb: (d.start || {}).vb || 0, form: (d.start || {}).form || 'pos', tense: (d.start || {}).tense || (d.tenses || [])[0] }),
+  bangun: (d, s, vb) => d.tenses ? enTense(s.tense, s.sub, vb, s.form, (d.waktu || {})[s.tense]) : enBuild(s.sub, vb, s.form),
   render(d, s, n) {
     const row = (label, html) => `<div class="flex flex-wrap items-center gap-2"><span class="w-full sm:w-24 text-xs font-bold uppercase tracking-wider text-slate-500">${label}</span>${html}</div>`;
     let r, controls;
@@ -341,8 +427,9 @@ const LAB_SENTENCE = {
     } else {
       const subs = d.subjects || ['I', 'You', 'He', 'She', 'We', 'They'];
       const vbs = d.verbs || [], vb = vbs[s.vb] || vbs[0]; if (!vb) return '';
-      r = enBuild(s.sub, vb, s.form);
-      controls = `${row('Subjek', subs.map(x => labBtn(n, 'sub', x, esc(x), x === s.sub)).join(''))}
+      r = LAB_SENTENCE.bangun(d, s, vb);
+      controls = `${(d.tenses || []).length > 1 ? row('Pola', d.tenses.map(x => labBtn(n, 'tense', x, EN_TENSE[x], x === s.tense)).join('')) : ''}
+        ${row('Subjek', subs.map(x => labBtn(n, 'sub', x, esc(x), x === s.sub)).join(''))}
         ${row('Kata kerja', vbs.map((x, i) => labBtn(n, 'vb', i, esc(x.label), i === s.vb)).join(''))}
         ${row('Bentuk', [['pos', 'Positif'], ['neg', 'Negatif'], ['q', 'Pertanyaan']].map(([k, l]) => labBtn(n, 'form', k, l, k === s.form)).join(''))}`;
     }
@@ -357,10 +444,10 @@ const LAB_SENTENCE = {
       </div>`;
   },
   on: {
-    sub(d, s, x) { s.sub = x; }, vb(d, s, i) { s.vb = +i; }, form(d, s, f) { s.form = f; },
+    sub(d, s, x) { s.sub = x; }, vb(d, s, i) { s.vb = +i; }, form(d, s, f) { s.form = f; }, tense(d, s, t) { s.tense = t; },
     say(d, s) {
       if (d.nouns) { const it = (d.nouns || [])[s.vb]; if (it) labSpeak(enNounBuild(it, s.form).say); return false; }
-      const vb = (d.verbs || [])[s.vb]; if (vb) labSpeak(enBuild(s.sub, vb, s.form).say); return false;
+      const vb = (d.verbs || [])[s.vb]; if (vb) labSpeak(LAB_SENTENCE.bangun(d, s, vb).say); return false;
     }
   }
 };
@@ -1019,4 +1106,204 @@ const LAB_PUSTAKA = {
   }
 };
 
-const LABS = { 'lab-5k': LAB_5K, 'lab-imbuhan': LAB_IMBUHAN, 'lab-kalimat': LAB_KALIMAT, 'lab-kalimat-en': LAB_SENTENCE, 'lab-jam': LAB_CLOCK, 'lab-rute': LAB_ROUTE, 'lab-bedah': LAB_BEDAH, 'lab-periksa': LAB_PERIKSA, 'lab-paragraf': LAB_PARAGRAF, 'lab-judul': LAB_JUDUL, 'lab-pustaka': LAB_PUSTAKA };
+// ---------------------------------------------------------------------
+//  Bahasa Inggris P10 & P13: tebak question word dari bagian kalimat yang ditanyakan
+// ---------------------------------------------------------------------
+const LAB_TANYA = {
+  init: () => ({ c: 0, sel: null, ok: {}, msg: null, salah: 0 }),
+  render(d, s, n) {
+    const it = d.items[s.c] || d.items[0];
+    const bisa = it.kal.map((x, i) => x.tanya ? i : -1).filter(i => i >= 0);
+    const ok = i => s.ok[s.c + ':' + i], selesai = bisa.filter(ok).length;
+    const cur = s.sel != null ? it.kal[s.sel] : null;
+    const semua = d.items.reduce((a, x) => a + x.kal.filter(y => y.tanya).length, 0), sudah = Object.keys(s.ok).length;
+    return `<div class="flex flex-wrap gap-1.5 mb-3" role="group" aria-label="Pilih kalimat">${d.items.map((x, i) => labBtn(n, 'item', i, `${esc(x.nama)}${x.kal.every((y, j) => !y.tanya || s.ok[i + ':' + j]) ? ' ✓' : ''}`, i === s.c)).join('')}</div>
+      <div class="rounded-xl border-[1.5px] border-ink bg-indigo-50 p-3 sm:p-4">
+        ${labCap('Klik bagian yang ingin ditanyakan')}
+        <div class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-base sm:text-lg font-bold text-ink">${it.kal.map((x, i) => x.tanya
+          ? `<button ${act(n, 'pilih', i)} aria-pressed="${s.sel === i}" class="px-2.5 py-1.5 rounded-lg border-[1.5px] text-left ${s.sel === i ? 'border-ink bg-ink text-white' : ok(i) ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-dashed border-slate-400 bg-white text-ink hover:border-ink'}">${esc(x.t)}</button>`
+          : `<span>${esc(x.t)}</span>`).join('')}</div>
+        ${it.arti ? `<p class="mt-2 text-xs sm:text-sm text-slate-600">${it.arti}</p>` : ''}
+      </div>
+      <div class="mt-3" aria-live="polite">${!cur ? `<p class="text-sm text-slate-600">Jawabannya sudah ada di kalimat. Pilih satu bagian bergaris putus-putus, lalu tentukan kata tanya yang menanyakannya.</p>` : ok(s.sel) ? `
+        <div class="rounded-xl border border-emerald-400 bg-emerald-50 p-3 sm:p-4 space-y-1.5">
+          <p class="font-display text-xl sm:text-2xl font-extrabold text-ink break-words"><span class="stabilo">${esc(cur.tanya)}</span>${esc(cur.q.slice(cur.tanya.length))}</p>
+          <p class="text-sm text-emerald-900">→ ${esc(cur.jawab || cur.t)}</p>
+          <p class="text-sm text-slate-700">${cur.why}</p>
+          <button ${act(n, 'say')} class="mt-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 hover:border-ink text-slate-700">🔊 Dengarkan</button>
+        </div>` : `
+        <p class="text-sm font-bold text-slate-800 mb-2">Kata tanya untuk “${esc(cur.t)}”?</p>
+        <div class="flex flex-wrap gap-1.5">${it.kata.map(w => labBtn(n, 'kata', w, esc(w), false)).join('')}</div>
+        ${s.msg ? `<p class="mt-2 text-sm text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">${s.msg}</p>` : ''}
+        ${s.salah >= 2 ? `<button ${act(n, 'buka')} class="mt-2 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">Tunjukkan jawabannya</button>` : ''}`}</div>
+      <p class="mt-3 text-xs text-slate-500">Kalimat ini: ${selesai} dari ${bisa.length} bagian. Seluruhnya: ${sudah} dari ${semua}.</p>`;
+  },
+  on: {
+    item(d, s, i) { s.c = +i; s.sel = null; s.msg = null; s.salah = 0; },
+    pilih(d, s, i) { s.sel = +i; s.msg = null; s.salah = 0; },
+    kata(d, s, w) {
+      const x = d.items[s.c].kal[s.sel]; if (!x) return;
+      if (w === x.tanya) { s.ok[s.c + ':' + s.sel] = true; s.msg = null; return; }
+      s.salah++; s.msg = `<strong>${esc(w)}</strong> menanyakan ${(d.arti || {})[w] || 'hal lain'}. ${(x.salah || {})[w] || `“${esc(x.t)}” bukan itu.`}`;
+    },
+    buka(d, s) { s.ok[s.c + ':' + s.sel] = true; s.msg = null; },
+    say(d, s) { const x = d.items[s.c].kal[s.sel]; if (x) labSpeak(x.q); return false; }
+  }
+};
+
+// ---------------------------------------------------------------------
+//  Bahasa Inggris P11: comparative & superlative dari data nyata di tabel
+// ---------------------------------------------------------------------
+const EN_BANDING = { good: ['better', 'best'], bad: ['worse', 'worst'], far: ['further', 'furthest'] };
+function enBanding(a) {
+  if (EN_BANDING[a]) return { c: EN_BANDING[a][0], s: EN_BANDING[a][1], why: `<em>${a}</em> tidak beraturan: <strong>${a} → ${EN_BANDING[a][0]} → the ${EN_BANDING[a][1]}</strong>. Hafalkan.` };
+  const suku = (a.replace(/e$/, '').replace(/([^aeiou])y$/, '$1i').match(/[aeiou]+/g) || ['']).length;
+  if (/[^aeiou]y$/.test(a) && suku <= 2) return { c: a.slice(0, -1) + 'ier', s: a.slice(0, -1) + 'iest', why: `<em>${a}</em> berakhiran -y: y → <strong>-ier / -iest</strong>.` };
+  if (suku > 1) return { c: 'more ' + a, s: 'most ' + a, lebih: true, why: `<em>${a}</em> ${suku === 2 ? 'dua suku kata (bukan akhiran -y)' : 'tiga suku kata atau lebih'} → <strong>more / the most</strong>, kata sifatnya tidak berubah.` };
+  if (/e$/.test(a)) return { c: a + 'r', s: a + 'st', why: `<em>${a}</em> sudah berakhiran -e → cukup tambah <strong>-r / -st</strong>.` };
+  if (EN_CVC.test(a)) return { c: a + a.slice(-1) + 'er', s: a + a.slice(-1) + 'est', why: `<em>${a}</em> satu suku kata berpola konsonan + vokal + konsonan → huruf akhir <strong>digandakan</strong>, lalu -er / -est.` };
+  return { c: a + 'er', s: a + 'est', why: `<em>${a}</em> satu suku kata → tambah <strong>-er / -est</strong>.` };
+}
+const LAB_BANDING = {
+  init: () => ({ a: 0, x: 0, y: 1 }),
+  hitung(d, s) {
+    const f = d.sifat[s.a], v = i => d.barang[i].v[f.k] * f.arah;
+    const [menang, kalah] = v(s.x) >= v(s.y) ? [s.x, s.y] : [s.y, s.x];
+    const juara = d.barang.reduce((b, _, i) => v(i) > v(b) ? i : b, 0), r = enBanding(f.adj);
+    const nm = i => d.barang[i].nama, cap = t => t.charAt(0).toUpperCase() + t.slice(1), ekor = f.ekor ? ' ' + f.ekor : '';
+    return { r, f, menang, kalah, juara, seri: v(s.x) === v(s.y),
+      banding: v(s.x) === v(s.y) ? `${cap(nm(s.x))} is as ${f.adj}${ekor} as ${nm(s.y)}.` : `${cap(nm(menang))} is ${r.c}${ekor} than ${nm(kalah)}.`,
+      super: `${cap(nm(juara))} is the ${r.s}${f.ekor ? ' car' + ekor : ''} of the three.` };
+  },
+  render(d, s, n) {
+    const h = LAB_BANDING.hitung(d, s), { r, f } = h;
+    const tebal = (t, w) => esc(t).replace(esc(w), `<span class="stabilo">${esc(w)}</span>`);
+    const row = (label, html) => `<div class="flex flex-wrap items-center gap-2"><span class="w-full sm:w-24 text-xs font-bold uppercase tracking-wider text-slate-500">${label}</span>${html}</div>`;
+    return `<div class="space-y-2.5">
+        ${row('Adjective', d.sifat.map((x, i) => labBtn(n, 'a', i, esc(x.adj + (x.ekor ? ' ' + x.ekor : '')), i === s.a)).join(''))}
+        ${row('Barang 1', d.barang.map((x, i) => labBtn(n, 'x', i, esc(x.nama), i === s.x)).join(''))}
+        ${row('Barang 2', d.barang.map((x, i) => labBtn(n, 'y', i, esc(x.nama), i === s.y)).join(''))}
+      </div>
+      <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200"><table class="w-full text-left text-xs sm:text-sm">
+        <thead><tr class="bg-slate-800 text-white"><th class="p-2.5 font-bold">Mobil</th>${d.kolom.map(c => `<th class="p-2.5 font-bold whitespace-nowrap">${c.k === f.k ? '▶ ' : ''}${esc(c.t)}</th>`).join('')}</tr></thead>
+        <tbody class="divide-y divide-slate-200">${d.barang.map((b, i) => `<tr class="${i === s.x || i === s.y ? '' : 'opacity-60'}"><td class="p-2.5 font-bold whitespace-nowrap">${esc(b.nama)}</td>${d.kolom.map(c => `<td class="p-2.5 whitespace-nowrap">${c.k === f.k ? `<span class="stabilo font-bold">${esc(b.t[c.k])}</span>` : esc(b.t[c.k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <div class="mt-4 grid gap-3 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]" aria-live="polite">
+        <div class="rounded-xl border-[1.5px] border-ink bg-indigo-50 p-3 sm:p-4 space-y-3">
+          <div>${labCap('Dua barang: comparative')}<p class="mt-1 font-display text-xl sm:text-2xl font-extrabold text-ink break-words">${tebal(h.banding, h.seri ? `as ${f.adj}` : r.c)}</p></div>
+          <div>${labCap('Ketiganya: superlative')}<p class="mt-1 font-display text-xl sm:text-2xl font-extrabold text-ink break-words">${tebal(h.super, 'the ' + r.s)}</p></div>
+          <button ${act(n, 'say')} class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 hover:border-ink text-slate-700">🔊 Dengarkan</button>
+        </div>
+        <div class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 space-y-1.5 text-sm text-slate-700">${labCap('Kenapa begini?')}<p>${r.why}</p>
+          <p>${h.seri ? 'Nilainya sama, jadi tidak ada yang lebih: pakai <strong>as … as</strong> (➕ tambahan).' : 'Membandingkan dua barang memakai <strong>than</strong> (daripada).'}</p><p>Yang “paling” selalu memakai <strong>the</strong>.</p>
+          <p class="text-slate-500">Salah: <s>${esc(r.lebih ? f.adj.replace(/e$/, '') + 'er' : 'more ' + r.c)}</s>. Pilih salah satu, -er atau more.</p></div>
+      </div>
+      ${d.catatan ? `<p class="mt-3 text-xs text-slate-500">${d.catatan}</p>` : ''}`;
+  },
+  on: {
+    a(d, s, i) { s.a = +i; },
+    x(d, s, i) { if (+i === s.y) s.y = s.x; s.x = +i; },
+    y(d, s, i) { if (+i === s.x) s.x = s.y; s.y = +i; },
+    say(d, s) { const h = LAB_BANDING.hitung(d, s); labSpeak(h.banding + ' ' + h.super); return false; }
+  }
+};
+
+// ---------------------------------------------------------------------
+//  Bahasa Inggris P9 & P13: cara membaca tahun, tanggal, dan angka besar
+// ---------------------------------------------------------------------
+const EN_SAT = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+const EN_PUL = ',,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety'.split(',');
+const EN_BLN = 'January February March April May June July August September October November December'.split(' ');
+const EN_ORD = { one: 'first', two: 'second', three: 'third', five: 'fifth', eight: 'eighth', nine: 'ninth', twelve: 'twelfth' };
+const en99 = x => x < 20 ? EN_SAT[x] : EN_PUL[Math.floor(x / 10)] + (x % 10 ? '-' + EN_SAT[x % 10] : '');
+const en999 = x => x < 100 ? en99(x) : EN_SAT[Math.floor(x / 100)] + ' hundred' + (x % 100 ? ' and ' + en99(x % 100) : '');
+function enAngka(x) { // bilangan bulat 0 … 999 triliun
+  if (x < 1000) return en999(x);
+  const g = []; let i = 0; const NM = ['', ' thousand', ' million', ' billion', ' trillion'];
+  for (let y = x; y > 0; y = Math.floor(y / 1000), i++) { const r = y % 1000; if (r) g.unshift({ r, i }); }
+  return g.map((o, j) => (j && o.i === 0 && o.r < 100 ? 'and ' : '') + en999(o.r) + NM[o.i]).join(' ');
+}
+const enOrd = x => en99(x).replace(/[a-z]+$/, w => EN_ORD[w] || (/y$/.test(w) ? w.slice(0, -1) + 'ieth' : w + 'th'));
+function enTahun(y) {
+  if (y % 1000 === 0) return enAngka(y);
+  const a = Math.floor(y / 100), b = y % 100;
+  if (y > 2000 && y < 2010) return 'two thousand and ' + en99(b);
+  if (y < 1000) return enAngka(y);
+  return en99(a) + ' ' + (b === 0 ? 'hundred' : b < 10 ? 'oh ' + en99(b) : en99(b));
+}
+const EN_BACA = {
+  tahun: {
+    label: 'Tahun', ph: 'mis. 1985',
+    baca(t) {
+      if (!/^\d{3,4}$/.test(t)) return { galat: 'Ketik tahun 3–4 angka, misalnya <strong>1985</strong>.' };
+      const y = +t; if (y < 100 || y > 2099) return { galat: 'Coba tahun antara 100 dan 2099.' };
+      const abad = Math.ceil(y / 100), des = Math.floor(y / 10) * 10, p = en99(Math.floor(y / 100)), d2 = des % 100;
+      const out = [{ k: 'Tahun', tulis: 'in ' + y, w: 'in ' + enTahun(y) }];
+      if (d2 >= 20 && y >= 1000) out.push({ k: 'Dekade', tulis: `in the ${des}s`, w: `in the ${p} ${EN_PUL[d2 / 10].replace(/y$/, 'ies')}` });
+      out.push({ k: 'Abad', tulis: `in the ${abad}${abad % 10 === 1 && abad !== 11 ? 'st' : abad % 10 === 2 && abad !== 12 ? 'nd' : abad % 10 === 3 && abad !== 13 ? 'rd' : 'th'} century`, w: `in the ${enOrd(abad)} century` });
+      const why = [y < 1000 || (y >= 2000 && y < 2010) ? (y < 1000 ? 'Tahun tiga angka dibaca seperti bilangan biasa.' : 'Tahun 2000–2009 dibaca sebagai bilangan: <em>two thousand (and …)</em>.') : `Dipecah dua-dua: <strong>${String(y).slice(0, 2)} | ${String(y).slice(2)}</strong>.` + (y % 100 > 0 && y % 100 < 10 ? ' Angka 0 di tengah dibaca <em>oh</em>.' : '')];
+      why.push(y % 100 ? `Abad = angka di depan dua digit terakhir ditambah satu: ${Math.floor(y / 100)} + 1 = ${abad}.` : `Tahun kelipatan 100 tidak ditambah satu: ${y} masih termasuk abad ke-${abad}.`);
+      why.push('Tahun, dekade, dan abad semuanya memakai <strong>in</strong>.');
+      return { out, why };
+    }
+  },
+  tanggal: {
+    label: 'Tanggal', ph: 'mis. 7/5/1943 (hari/bulan/tahun)',
+    baca(t) {
+      const m = t.match(/^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*(\d{4}))?$/);
+      if (!m) return { galat: 'Ketik hari/bulan/tahun, misalnya <strong>7/5/1943</strong>.' };
+      const d = +m[1], b = +m[2], y = m[3] ? +m[3] : null;
+      if (b < 1 || b > 12 || d < 1 || d > new Date(y || 2024, b, 0).getDate()) return { galat: `Tanggal ${esc(t)} tidak ada. Urutannya hari/bulan/tahun.` };
+      if (y != null && (y < 1000 || y > 2099)) return { galat: 'Coba tahun antara 1000 dan 2099.' };
+      const o = enOrd(d), suf = o.slice(-2), th = y ? ', ' + enTahun(y) : '', B = EN_BLN[b - 1];
+      return { out: [{ k: 'Cara 1', tulis: `${d}${suf} ${B}${y ? ' ' + y : ''}`, w: `the ${o} of ${B}${th}` }, { k: 'Cara 2', tulis: `${B} ${d}${suf}${y ? ', ' + y : ''}`, w: `${B} the ${o}${th}` }],
+        why: ['Tanggal memakai bilangan <strong>urut</strong> (first, second, third, fourth …), bukan <em>one, two, three</em>.', '<em>the</em> dan <em>of</em> <strong>diucapkan</strong> walaupun tidak ditulis.', `Untuk hari tertentu pakai <strong>on</strong>: <em>on the ${o} of ${B}</em>. Tanpa tanggal pakai <strong>in</strong>: <em>in ${B}</em>.`] };
+    }
+  },
+  angka: {
+    label: 'Angka dan satuan', ph: 'mis. 5,000,000 atau 50 kph',
+    baca(t) {
+      const m = t.match(/^([\d.,]+)\s*(kph|kg|km|cm|m|%|°c|c)?$/i);
+      if (!m) return { galat: 'Ketik angka, boleh dengan satuan kph, kg, km, m, cm, %, atau °C.' };
+      let a = m[1]; const why = [];
+      if (/^\d{1,3}(\.\d{3}){2,}$/.test(a)) { a = a.replace(/\./g, ','); why.push(`Di Inggris pemisah ribuan memakai <strong>koma</strong>: ditulis ${a}.`); }
+      if (!/^(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/.test(a)) return { galat: 'Koma hanya untuk pemisah ribuan (5,000) dan titik untuk desimal (5.5).' };
+      const [bulat, des] = a.replace(/,/g, '').split('.'), x = +bulat;
+      if (bulat.length > 15) return { galat: 'Angkanya terlalu besar. Coba sampai ratusan triliun.' };
+      const w = enAngka(x) + (des ? ' point ' + des.split('').map(c => EN_SAT[+c]).join(' ') : ''), satu = x === 1 && !des;
+      const S = { kph: ['kilometres per hour', 'kilometre per hour'], kg: ['kilos', 'kilo'], km: ['kilometres', 'kilometre'], cm: ['centimetres', 'centimetre'], m: ['metres', 'metre'], '%': ['per cent', 'per cent'], '°c': ['degrees Celsius', 'degree Celsius'], c: ['degrees Celsius', 'degree Celsius'] }[(m[2] || '').toLowerCase()];
+      const tampil = bulat.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (des ? '.' + des : '') + (m[2] ? (m[2] === '%' ? '%' : ' ' + m[2].replace(/^c$/i, '°C')) : '');
+      if (des) why.push('Titik desimal dibaca <strong>point</strong>, lalu angka di belakangnya disebut satu per satu.');
+      if (x >= 100) why.push('<em>hundred, thousand, million, billion</em> <strong>tanpa -s</strong> kalau didahului angka: <em>five million</em>, bukan <em>five millions</em>.');
+      if (/ and /.test(w)) why.push('Bahasa Inggris British memakai <strong>and</strong> sebelum puluhan/satuan: <em>five hundred and five</em>.');
+      if (x >= 1e9) why.push('<strong>billion</strong> = 1.000.000.000 (miliar), bukan triliun.');
+      if (S) why.push(`Satuan dibaca lengkap: <strong>${S[0]}</strong>.`);
+      if (!why.length) why.push('Angka 21–99 ditulis dengan tanda hubung: <em>twenty-one</em>, <em>ninety-nine</em>.');
+      return { out: [{ k: 'Dibaca', tulis: tampil, w: w + (S ? ' ' + S[satu ? 1 : 0] : '') }], why };
+    }
+  }
+};
+const LAB_ANGKA = {
+  init: d => ({ mode: d.mode[0], values: { teks: (d.contoh[d.mode[0]] || [])[0] || '' } }),
+  live(d, s) {
+    const t = String(s.values.teks || '').trim(), r = EN_BACA[s.mode].baca(t);
+    if (r.galat) return `<p class="text-sm text-slate-600">${r.galat}</p>`;
+    return `<div class="space-y-3">${r.out.map(o => `<div>${labCap(o.k)}<p class="mt-0.5 text-sm font-bold text-slate-700">${esc(o.tulis)}</p><p class="font-display text-xl sm:text-2xl font-extrabold text-ink break-words"><span class="stabilo">${esc(o.w)}</span></p></div>`).join('')}
+      <ul class="space-y-1 text-sm text-slate-700 border-t border-slate-200 pt-3">${r.why.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+  },
+  render(d, s, n) {
+    const M = EN_BACA[s.mode];
+    return `${d.mode.length > 1 ? `<div class="flex flex-wrap gap-1.5 mb-3" role="group" aria-label="Pilih jenis">${d.mode.map(m => labBtn(n, 'mode', m, EN_BACA[m].label, m === s.mode)).join('')}</div>` : ''}
+      <label class="block"><span class="text-xs font-bold uppercase tracking-wider text-slate-500">${M.label}</span>
+        <input data-live="${n}" data-key="teks" type="text" inputmode="${s.mode === 'tahun' ? 'numeric' : 'text'}" autocomplete="off" value="${esc(s.values.teks)}" placeholder="${M.ph}" class="mt-1 block w-full max-w-sm px-3 py-2.5 rounded-xl border-[1.5px] border-ink bg-white text-base font-bold outline-none focus:ring-2 focus:ring-indigo-300"></label>
+      <div class="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Contoh">${(d.contoh[s.mode] || []).map(c => labBtn(n, 'isi', c, esc(c), s.values.teks === c)).join('')}</div>
+      <div id="lab-live-${n}" class="mt-3 rounded-xl border-[1.5px] border-ink bg-indigo-50 p-3 sm:p-4 min-w-0" aria-live="polite">${LAB_ANGKA.live(d, s)}</div>
+      <button ${act(n, 'say')} class="mt-2 px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 hover:border-ink text-slate-700">🔊 Dengarkan</button>`;
+  },
+  on: {
+    mode(d, s, m) { s.mode = m; s.values.teks = (d.contoh[m] || [])[0] || ''; },
+    isi(d, s, t) { s.values.teks = t; },
+    say(d, s) { const r = EN_BACA[s.mode].baca(String(s.values.teks || '').trim()); if (!r.galat) labSpeak(r.out.map(o => o.w).join('. '), 'en-GB'); return false; }
+  }
+};
+
+const LABS = { 'lab-5k': LAB_5K, 'lab-imbuhan': LAB_IMBUHAN, 'lab-kalimat': LAB_KALIMAT, 'lab-kalimat-en': LAB_SENTENCE, 'lab-jam': LAB_CLOCK, 'lab-rute': LAB_ROUTE, 'lab-bedah': LAB_BEDAH, 'lab-periksa': LAB_PERIKSA, 'lab-paragraf': LAB_PARAGRAF, 'lab-judul': LAB_JUDUL, 'lab-pustaka': LAB_PUSTAKA, 'lab-tanya': LAB_TANYA, 'lab-banding': LAB_BANDING, 'lab-angka': LAB_ANGKA };

@@ -339,6 +339,15 @@ try {
   await page.locator('#appMain').getByRole('button', { name: 'How much / many', exact: true }).click();
   if (!(await page.locator('#appMain').getByText('How many cups of coffee are there?').count())) fail('lab-kalimat-en BIng P7 tidak membentuk pertanyaan How many');
 
+  await visit('bahasa-inggris', 'p9', 'simulator');
+  await page.locator('#appMain').getByRole('button', { name: 'Negatif', exact: true }).first().click();
+  if (!(await page.locator('#appMain').getByText(/didn't|wasn't|weren't/).count())) fail('lab-kalimat-en BIng P9 tidak membentuk kalimat negatif lampau');
+  await visit('bahasa-inggris', 'p13', 'simulator');
+  const angka = page.locator('#appMain [data-live][data-key="teks"]').first();
+  await angka.fill('250,000');
+  if (!(await page.locator('#appMain').getByText('two hundred and fifty thousand', { exact: true }).count())) fail('lab-angka BIng P13 salah membaca 250,000');
+  if (!(await angka.evaluate(el => document.activeElement === el))) fail('lab-angka BIng P13 kehilangan fokus saat mengetik');
+
   cur = 'Web P7–P8: perilaku dan penyimpanan draf';
   for (const [meeting, labs] of [['p7', [4, 6]], ['p8', [13]]]) {
     await visit(web, meeting, 'simulator');
