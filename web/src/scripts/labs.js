@@ -694,17 +694,33 @@ function ptKalimat(par) {
   return out;
 }
 const ptKata = s => (String(s).match(/[A-Za-zÀ-ÿ0-9]+(?:-[A-Za-zÀ-ÿ0-9]+)*/g) || []);
+const PT_PERN = /pernyataan\s+(keaslian|orisinalitas)|yang\s+bertanda\s+tangan|^\W*pernyataan\b.*\b(klaim|asli|orisinal)|\btugas\s+ini\s+(adalah\s+|benar-benar\s+)?(asli|orisinal)/i;
+const PT_IDEN = /^(nama|nim|kelas|prodi|program\s+studi|mata\s+kuliah|dosen(\s+pengampu)?|tugas(\s+\d+)?)\b[^:]{0,20}:/i;
+// Banyak baris di atas judul yang berisi identitas atau pernyataan keaslian
+function ptAtas(baris) {
+  let n = 0, pern = false;
+  while (n < baris.length && n < 12) {
+    const b = baris[n];
+    if (PT_PERN.test(b)) pern = true;
+    else if (!PT_IDEN.test(b) && !(pern && /\bmenyatakan\b|\btugas\s+ini\b/i.test(b))) break;
+    n++;
+  }
+  return n < baris.length ? { n, pern } : { n: 0, pern: false }; // hanya pernyataan yang ditempel: aturan lama
+}
 function periksaTeks(d, teks) {
   const temuan = [];
-  const add = (no, level, judul, saran, kal, idx, len, par) => temuan.push({ no, level, judul, saran, kal: kal || '', idx: idx == null ? -1 : idx, len: len || 0, par: par == null ? -1 : par });
-  const baris = String(teks || '').replace(/\r/g, '').split('\n').map(x => x.trim()).filter(Boolean);
+  // petaNo: tugas lain memakai aturan yang sama dengan nomor catatan berbeda (Tugas 2 di P15)
+  const add = (no, level, judul, saran, kal, idx, len, par) => temuan.push({ no: (d.petaNo && d.petaNo[no]) || no, level, judul, saran, kal: kal || '', idx: idx == null ? -1 : idx, len: len || 0, par: par == null ? -1 : par });
+  const semua = String(teks || '').replace(/\r/g, '').split('\n').map(x => x.trim()).filter(Boolean);
+  // Pernyataan keaslian dan identitas di atas judul (seperti Contoh Tugas 2) dilewati, isi sesudahnya tetap diperiksa
+  const atas = ptAtas(semua), baris = semua.slice(atas.n);
   // Bagian pernyataan keaslian tidak ikut diperiksa (lazim memakai "saya")
-  const iPern = baris.findIndex(x => /pernyataan\s+(keaslian|orisinalitas)|yang\s+bertanda\s+tangan/i.test(x));
+  const iPern = baris.findIndex(x => PT_PERN.test(x));
   // Daftar pustaka juga dilewati (esai ilmiah): isinya nama, tahun, dan judul, bukan kalimat
   const iPus = baris.findIndex((x, i) => i > 0 && /^(daftar\s+(pustaka|rujukan|referensi)|referensi)\s*:?$/i.test(x));
   const batas = [iPern, iPus].filter(i => i >= 0);
   const isi = batas.length ? baris.slice(0, Math.min(...batas)) : baris;
-  if (!isi.length) return { kosong: true, temuan, kata: 0, paragraf: 0, judul: '', pernyataan: iPern >= 0 };
+  if (!isi.length) return { kosong: true, temuan, kata: 0, paragraf: 0, judul: '', pernyataan: iPern >= 0 || atas.pern };
   // Judul: baris pertama yang pendek
   const b0 = isi[0], k0 = ptKata(b0);
   const capRatio = k0.filter(w => /^[A-Z]/.test(w)).length / Math.max(1, k0.length);
@@ -788,8 +804,14 @@ function periksaTeks(d, teks) {
       }
     });
   });
-  if (pars.length && kata < (d.minKata || 350)) add(23, 'cek', `Baru ${kata} kata`, `${d.pesanPendek || `Tugas minimal 1 halaman. Sebagai perkiraan kasar, satu halaman A4 (huruf 12, spasi 1,5) memuat sekitar ${d.minKata || 350}–400 kata.`} Kembangkan penjelasan argumennya, bukan mengulang kalimat.`);
-  return { kosong: false, temuan, kata, paragraf: pars.length, judul, pernyataan: iPern >= 0, pustaka: iPus >= 0 };
+  if (d.bersitasi && pars.length) {
+    const B = d.bersitasi, isiPar = pars.join('\n'), langsung = (no, judul, saran) => temuan.push({ no, level: 'cek', judul, saran, kal: '', idx: -1, len: 0, par: -1 });
+    if (iPern < 0 && !atas.pern) langsung(B.pernyataan, 'Pernyataan orisinalitas belum terlihat', 'Lengkapi tulisan dengan pernyataan keaslian/orisinalitas karya. Abaikan jika memang tidak ikut ditempel.');
+    if (!sitasiTeks(isiPar).sitasi.length && !/[¹²³⁴-⁹]|[a-zà-ÿ][.,”"]*\d{1,2}(?=\s|$)/.test(isiPar)) langsung(B.kutipan, 'Belum ada kutipan', 'Tidak ditemukan bodynote seperti (Halik, 2015) atau angka footnote. Tambahkan penjelasan dari pustaka untuk klaim yang perlu didukung.');
+    if (iPus < 0) langsung(B.pustaka, 'Daftar pustaka belum terlihat', 'Tulis judul “Daftar Pustaka” di baris sendiri sesudah paragraf terakhir, lalu semua sumber yang dikutip. Abaikan jika memang tidak ikut ditempel.');
+  }
+  if (pars.length && kata < (d.minKata ?? 350)) add(23, 'cek', `Baru ${kata} kata`, `${d.pesanPendek || `Tugas minimal 1 halaman. Sebagai perkiraan kasar, satu halaman A4 (huruf 12, spasi 1,5) memuat sekitar ${d.minKata || 350}–400 kata.`} Kembangkan penjelasan argumennya, bukan mengulang kalimat.`);
+  return { kosong: false, temuan, kata, paragraf: pars.length, judul, pernyataan: iPern >= 0, atas: atas.n > 0, pustaka: iPus >= 0 };
 }
 function ptKutip(t) {
   if (!t.kal) return '';
@@ -816,6 +838,7 @@ const LAB_PERIKSA = {
         <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">${r.kata} kata • ${r.paragraf} paragraf${r.judul ? ' • judul terdeteksi' : ''}</span>
       </div>
       ${r.pernyataan ? '<p class="text-xs text-slate-500">Bagian pernyataan keaslian dan sesudahnya tidak ikut diperiksa.</p>' : ''}
+      ${r.atas ? '<p class="text-xs text-slate-500">Pernyataan atau identitas di atas judul tidak ikut diperiksa.</p>' : ''}
       ${r.pustaka ? '<p class="text-xs text-slate-500">Daftar pustaka tidak ikut diperiksa.</p>' : ''}
       ${r.temuan.length ? '' : '<p class="text-sm font-bold text-emerald-800">✓ Tidak ada pelanggaran yang bisa dikenali otomatis. Lanjutkan dengan daftar cek manual di bawah.</p>'}
       ${ord.length ? `<ul class="space-y-2">${kartu}</ul>` : ''}${ord.length > MAX ? `<p class="text-xs text-slate-500">Menampilkan ${MAX} dari ${ord.length} temuan. Perbaiki yang ini dulu, lalu periksa lagi.</p>` : ''}`;

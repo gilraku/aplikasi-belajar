@@ -25,6 +25,7 @@ const ctx = { esc, rich: s => String(s), act: () => '', document: { addEventList
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.resolve('src/scripts/labs.js'), 'utf8') + ';this.LABS = LABS; this.acak = susunAcak; this.P = periksaTeks; this.C = sitasiPeriksa; this.ST = sitasiTeks; this.SP = sitasiPustaka;', ctx);
 const { LABS } = ctx;
+const dBahasa = { ...dP, bersitasi: null }; // potongan paragraf: hanya aturan bahasanya, bukan kelengkapan Tugas 2
 
 // 1) susun
 {
@@ -46,7 +47,7 @@ const { LABS } = ctx;
     if (!s.st[i].ok || !L.render(dS, s, 0).includes('✓ Paragraf tersusun')) bad('lab-susun', it.nama, 'urutan benar ditolak');
     // hanya kalimat pertama yang boleh tanpa penghubung/rujukan: kalau tidak, urutannya bisa lebih dari satu
     const teks = [it.nama, ...it.kal.map(k => k.t)].join('\n');
-    if (ctx.P(dP, 'Judul Uji\n' + it.kal.map(k => k.t).join(' ')).temuan.some(t => t.no !== 23)) bad('lab-susun', it.nama, 'paragraf contoh melanggar catatan koreksi', teks.slice(0, 60), ctx.P(dP, 'Judul Uji\n' + it.kal.map(k => k.t).join(' ')).temuan.map(t => t.judul));
+    if (ctx.P(dBahasa, 'Judul Uji\n' + it.kal.map(k => k.t).join(' ')).temuan.some(t => t.no !== 23)) bad('lab-susun', it.nama, 'paragraf contoh melanggar catatan koreksi', teks.slice(0, 60), ctx.P(dBahasa, 'Judul Uji\n' + it.kal.map(k => k.t).join(' ')).temuan.map(t => t.judul));
   });
 }
 
@@ -65,7 +66,7 @@ const { LABS } = ctx;
     L.on.opsi(dR, s, benar);
     if (it.note && !L.render(dR, s, 0).includes(it.note)) bad('lab-revisi', i + 1, 'catatan tidak tampil setelah benar');
     // revisi yang benar tidak boleh melanggar aturan yang diajarkan sendiri
-    const t = ctx.P(dP, 'Judul Uji\nKalimat pertama. ' + it.opsi[benar].t.replace(/^… yang/, 'Media itu') + ' Kalimat ketiga.').temuan.filter(x => ![5, 23].includes(x.no));
+    const t = ctx.P(dBahasa, 'Judul Uji\nKalimat pertama. ' + it.opsi[benar].t.replace(/^… yang/, 'Media itu') + ' Kalimat ketiga.').temuan.filter(x => ![5, 23].includes(x.no));
     if (t.length) bad('lab-revisi', i + 1, 'revisi yang benar masih melanggar', t.map(x => x.judul).join(' | '));
   });
   if (posisi.size < 3) bad('lab-revisi: letak jawaban benar kurang bervariasi', [...posisi]);
@@ -114,9 +115,25 @@ const { LABS } = ctx;
 {
   const t = 'Peran Media bagi Budaya\nMedia sosial memudahkan orang berbagi. Liedfray et al. (2022) menyebutnya dialog interaktif. Jaringan itu terus tumbuh.\nDaftar Pustaka\nLiedfray, T., Waani, F. J., & Lasut, J. J. (2022). Peran Media Sosial. Jurnal Ilmiah Society, 2(1).';
   const r = ctx.P(dP, t);
-  if (r.paragraf !== 1 || r.temuan.some(x => x.no !== 23)) bad('pemeriksa esai: daftar pustaka ikut diperiksa', r.paragraf, r.temuan.map(x => x.judul));
+  if (r.paragraf !== 1 || r.temuan.map(x => x.no).join() !== '2') bad('pemeriksa esai: daftar pustaka ikut diperiksa', r.paragraf, r.temuan.map(x => x.judul));
   const n = new Set(ctx.P(dP, dP.contoh).temuan.map(x => x.no));
-  for (const no of [3, 8, 11, 13, 16, 18, 19]) if (!n.has(no)) bad('teks latihan pemeriksa esai tidak memicu catatan no.', no);
+  for (const no of [2, 3, 8, 10, 12, 15, 17, 18]) if (!n.has(no)) bad('teks latihan pemeriksa esai tidak memicu catatan no.', no);
+  if (Math.max(...n) > 22) bad('nomor di luar 22 catatan Tugas 2', [...n]);
+  // Kelengkapan Tugas 2: pernyataan (2), kutipan (21), daftar pustaka (22)
+  const isi = 'Media sosial memudahkan orang berbagi. Jaringan itu terus tumbuh. Budaya daerah ikut dikenal', pus = '\nDaftar Pustaka\nHalik, A. (2015). Peran Media Massa.';
+  const nomor = (d, t) => Array.from(ctx.P(d, t).temuan, x => x.no).sort((a, b) => a - b).join();
+  const cocok = (nama, t, h, d = dP) => { const r = nomor(d, t); if (r !== h) bad('kelengkapan Tugas 2:', nama, '→', r, 'seharusnya', h || '(kosong)'); };
+  const PERN = 'Pernyataan (klaim): Tugas ini asli (orisinal) dan ditulis secara mandiri.\n';
+  cocok('tanpa apa-apa', `Peran Media\n${isi}.`, '2,21,22');
+  cocok('lengkap, bentuk Contoh Tugas 2', `${PERN}Peran Media\n${isi} (Halik, 2015).${pus}`, '');
+  cocok('identitas + pernyataan panjang', `Nama: Budi\nNIM: 123\nPernyataan Orisinalitas\nSaya menyatakan bahwa tugas ini hasil karya saya sendiri.\nPeran Media\n${isi} (Halik, 2015).${pus}`, '');
+  cocok('footnote', `${PERN}Peran Media\n${isi}.1${pus}`, '');
+  cocok('footnote superskrip', `${PERN}Peran Media\n${isi}.²${pus}`, '');
+  cocok('pernyataan di akhir', `Peran Media\n${isi} (Halik, 2015).${pus}\nPernyataan Keaslian\nSaya menulis sendiri tugas ini.`, '');
+  cocok('kesalahan sesudah pernyataan tetap terlihat', `${PERN}Peran Media\nMenurut saya media itu penting. ${isi} (Halik, 2015).${pus}`, '3');
+  const rA = ctx.P(dP, `${PERN}Peran Media\n${isi} (Halik, 2015).${pus}`); if (rA.judul !== 'Peran Media' || !rA.atas) bad('judul sesudah pernyataan tidak dikenali', rA.judul);
+  // P7 (Tugas 1) tidak ikut menuntut sumber dan tetap memakai nomornya sendiri
+  const d7 = sim('p7', 'lab-periksa'); cocok('P7', `${PERN}Peran Media Bagi Budaya\n${isi}, karena murah.`, '11,19,23', d7);
   const jahat = '<img src=x onerror=alert(1)>';
   const h = LABS['lab-sitasi'].render(dC, { values: { teks: `${jahat} (Halik${jahat}, 2015). Halik ${jahat} (2016) x.`, pustaka: `${jahat}, A. (2015). ${jahat}` } }, 0);
   if (/<img/i.test(h)) bad('lab-sitasi: masukan tidak di-escape');

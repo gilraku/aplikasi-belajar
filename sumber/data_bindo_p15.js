@@ -7,7 +7,7 @@ module.exports = {
   hero: {
     badge: "Materi 15 • Bahasa Indonesia • Disusun mandiri",
     title: "Pemeriksaan Terakhir Sebelum Dikumpulkan",
-    text: "Baca esaimu <strong>empat kali</strong>, masing-masing dengan satu tujuan. Nilai sendiri dengan <strong>rubrik</strong>, tempel di <strong>Pemeriksa Esai Ilmiah</strong>, lalu ulangi inti <strong>P9–P15</strong> sebagai bekal UAS."
+    text: "Baca esaimu <strong>empat kali</strong>, masing-masing dengan satu tujuan. Nilai sendiri dengan <strong>rubrik</strong>, tempel di <strong>Pemeriksa Tugas 2</strong>, lalu ulangi inti <strong>P9–P15</strong> sebagai bekal UAS."
   },
   cheatsheet: [
     { type: "callout", tone: "warn", heading: "📌 Bukan dari modul LMS", html: "P15 di LMS berisi evaluasi penulisan teks argumentasi ilmiah, tanpa modul yang ditemukan. Rubrik di halaman ini buatan Sinau untuk menilai diri sendiri, bukan rubrik dosen." },
@@ -15,9 +15,9 @@ module.exports = {
     { type: "table", label: "Interaktif 2 • Rubrik", title: "Ciri Tulisan yang Kuat (➕ buatan Sinau)", headers: ["Aspek", "Cirinya"], rows: [
       ["Tesis", "Jelas di akhir pembuka, memuat sikap dan alasan"], ["Argumen", "Klaim, alasan, bukti, tafsiran lengkap"], ["Sumber", "Relevan, dijelaskan, cocok dua arah"], ["Susunan", "Paragraf bersambung dan kembali ke tesis"], ["Bahasa", "Kalimat efektif, ejaan konsisten"]
     ] },
-    { type: "table", label: "Interaktif 3 • Catatan Tugas 1", title: "Masih Dipakai di Esai Ilmiah?", headers: ["Catatan", "Statusnya"], rows: [
-      ["Tanpa kata ganti orang", "Tetap"], ["Minimal 3 kalimat per paragraf", "Tetap"], ["Letak kata hubung dan koma", "Tetap"], ["Kata baku, istilah asing miring", "Tetap"], ["Tanpa penjelasan dari pustaka (no. 12)", "Berbeda: contoh Tugas 2 memakai sitasi"], ["Berkas dan tata letak", "Cek instruksi Tugas 2"]
-    ], modes: [{ label: "Yang berbeda", target: "row", row: 4, title: "Hanya soal sumber", text: "Penalaran tetap milik sendiri, tetapi kini didukung sumber yang disebut dengan benar." }] },
+    { type: "table", label: "Interaktif 3 • Catatan Tugas 2", title: "Lima Butir Terpenting dari Dosen", headers: ["No.", "Cara mengeceknya"], rows: [
+      ["1 • PDF", "Buka lagi berkasnya sesudah diekspor"], ["2 • Orisinalitas", "Ada di berkas dan isinya benar"], ["11 • Sendiri + pustaka", "Uji dua warna: kalimat sendiri dan kalimat dari sumber sama-sama ada"], ["21 • Kutipan", "Satu gaya dari awal sampai akhir"], ["22 • Daftar pustaka", "Sesudah paragraf terakhir, cocok dua arah"]
+    ], modes: [{ label: "Sisanya", target: "none", title: "17 butir lain mengatur bahasa dan bentuk", text: "Sebagian besar bisa ditandai otomatis oleh Pemeriksa Tugas 2 di tab Simulator." }] },
     { type: "table", label: "Interaktif 4 • Istilah UAS", title: "Pasangan Istilah yang Sering Tertukar", headers: ["Istilah", "Bedanya"], rows: [
       ["Deskriptif / deskripsi", "Tanpa kalimat utama (letak) / menggambarkan benda (isi)"],
       ["Topik / tema / judul", "Pokok pembicaraan / amanat utama / nama karangan"],
@@ -27,7 +27,7 @@ module.exports = {
       ["Revisi / uji baca", "Isi dan susunan / kesalahan kecil"],
       ["Argumentasi / persuasi", "Meyakinkan dengan bukti / mengajak berbuat"]
     ] },
-    { type: "list", label: "Interaktif 5 • Daftar Cek", title: "Sebelum Mengumpulkan", items: ["Tesis ada di pembuka dan ditegaskan di penutup", "Setiap paragraf punya satu gagasan dan minimal tiga kalimat", "Sitasi dan daftar pustaka cocok dua arah", "Daftar pustaka urut abjad dan satu gaya", "Tidak ada kata ganti orang dan kata tidak baku", "Istilah asing dan judul jurnal dicetak miring", "Pernyataan orisinalitas ditulis dan benar", "Format, panjang, dan tenggat dicocokkan dengan instruksi di LMS"] }
+    { type: "list", label: "Interaktif 5 • Daftar Cek", title: "Sebelum Mengumpulkan", items: ["Tesis ada di pembuka dan ditegaskan di penutup", "Setiap paragraf punya satu gagasan dan minimal tiga kalimat", "Sitasi dan daftar pustaka cocok dua arah", "Daftar pustaka urut abjad dan satu gaya", "Tidak ada kata ganti orang dan kata tidak baku", "Istilah asing dan judul jurnal dicetak miring", "Pernyataan orisinalitas ditulis dan benar", "Berkas PDF sudah dibuka lagi; tenggat dicek di LMS"] }
   ],
   simulator: [
     lab.periksa,
@@ -59,7 +59,7 @@ module.exports = {
   flashcards: [
     { tag: "P15", q: "Empat putaran baca sebelum mengumpulkan?", a: "Sebagai pembaca → argumen dan sumber → bahasa → bentuk." },
     { tag: "P15", q: "Apa itu rubrik?", a: "Daftar aspek penilaian beserta ciri setiap tingkatnya, supaya penilaian tidak hanya berdasarkan kesan." },
-    { tag: "P15", q: "Catatan Tugas 1 yang berbeda untuk esai bersitasi?", a: "No. 12: tidak mengambil penjelasan dari pustaka. Contoh Tugas 2 justru memakai sitasi." },
+    { tag: "P15", q: "Uji dua warna untuk catatan no. 11?", a: "Tandai kalimat sendiri dan kalimat dari sumber dengan warna berbeda. Keduanya harus ada di tulisan." },
     { tag: "P15", q: "Arti “asli (orisinal)” dalam pernyataan tugas?", a: "Bukan salinan karya orang lain. Mengutip boleh, asalkan sumbernya disebut." },
     { tag: "P15", q: "Pertanyaan yang baik untuk teman pembaca?", a: "Apa pendapat utama tulisan ini? Bagian mana yang harus dibaca dua kali? Alasan mana yang paling lemah?" },
     { tag: "P15", q: "Argumentasi vs persuasi?", a: "Argumentasi meyakinkan dengan alasan dan bukti; persuasi mengajak pembaca berbuat sesuatu." },
@@ -68,7 +68,7 @@ module.exports = {
   quiz: [
     { q: "Pada putaran baca pertama, yang sebaiknya dilakukan adalah…", opts: ["memperbaiki koma", "membaca tanpa memperbaiki, lalu menyebutkan pendapat utamanya", "mengganti jenis huruf", "mencocokkan daftar pustaka"], ans: 1, exp: "Tujuannya memeriksa apakah tesis sampai ke pembaca." },
     { q: "Rubrik berguna karena…", opts: ["menentukan panjang tulisan", "memberi ukuran yang jelas untuk setiap aspek", "menggantikan instruksi dosen", "menghitung jumlah kata"], ans: 1, exp: "Penilaian memakai ciri, bukan kesan." },
-    { q: "Catatan koreksi Tugas 1 yang tetap berlaku untuk esai bersitasi adalah…", opts: ["tidak memakai sumber pustaka", "tidak memakai kata ganti orang", "tidak memakai daftar pustaka", "tidak memakai judul"], ans: 1, exp: "Aturan bahasa tetap; yang berbeda adalah pemakaian sumber." },
+    { q: "Aturan Tugas 1 yang tetap berlaku di Tugas 2 adalah…", opts: ["tidak memakai sumber pustaka", "tidak memakai kata ganti orang", "tidak memakai daftar pustaka", "tidak memakai judul"], ans: 1, exp: "Aturan bahasa tetap; yang berbeda adalah pemakaian sumber." },
     { q: "Tulisan yang mengutip tiga jurnal dengan benar…", opts: ["tidak bisa disebut asli", "tetap asli jika penalaran dan kalimatnya milik penulis", "harus dihapus kutipannya", "termasuk plagiat"], ans: 1, exp: "Asli bukan berarti tanpa sumber." },
     { q: "Pertanyaan yang paling berguna untuk teman pembaca adalah…", opts: ["“Bagus tidak?”", "“Apa pendapat utama tulisan ini menurutmu?”", "“Bisa tuliskan ulang?”", "“Sudah panjang, kan?”"], ans: 1, exp: "Jawabannya menunjukkan apakah tesis terbaca." },
     { q: "Paragraf yang kalimat utamanya di awal dan ditegaskan lagi di akhir disebut…", opts: ["deduktif", "induktif", "campuran", "deskriptif"], ans: 2, exp: "Ulangan P9: variatif atau campuran." },
@@ -83,7 +83,7 @@ _Disusun mandiri; rubriknya bukan rubrik dosen._
 
 *Empat kali baca:* sebagai pembaca → argumen dan sumber → bahasa → bentuk.
 *Rubrik diri:* tesis, argumen, sumber, susunan, bahasa.
-*Catatan Tugas 1:* aturan bahasa tetap; no. 12 (tanpa pustaka) berbeda.
+*Catatan Tugas 2 terpenting:* 1 PDF, 2 orisinalitas, 11 sendiri + pustaka, 21 kutipan satu gaya, 22 daftar pustaka.
 *Asli:* bukan salinan; mengutip boleh asalkan sumber disebut.
 
 *Rangkuman UAS*

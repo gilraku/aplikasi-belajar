@@ -1,6 +1,6 @@
 // Materi Lengkap Bahasa Indonesia P12–P15: menulis, merevisi, dan mengevaluasi esai argumentasi ilmiah (Tugas 2).
 // LMS tidak menyediakan modul untuk pertemuan ini: P12 hanya memuat PDF "Contoh Tugas 2", P13–P15 berupa pendampingan.
-// Disusun sendiri dari contoh itu, modul P9–P11, catatan koreksi Tugas 1 (P7), EYD V, Permendikbudristek 39/2021,
+// Disusun sendiri dari contoh itu, catatan dosen untuk Tugas 2 (22 butir), modul P9–P11, EYD V, Permendikbudristek 39/2021,
 // dan panduan menulis Purdue OWL serta UNC Writing Center. Tidak memuat esai jadi, hanya panduan dan potongan pola.
 const { box, arrow, svg, text, diagram } = require("./svg.js");
 const A = (title, html, label) => ({ type: "article", label, title, html });
@@ -64,29 +64,56 @@ const toulmin = diagram({
 
 module.exports = {
   p12: [
-    bukanModul("Di LMS, Pertemuan 12 hanya memuat satu berkas: PDF <strong>Contoh Tugas 2</strong>, dengan kegiatan “pendampingan dan pengembangan paragraf argumentasi ilmiah”. Penjelasan di halaman ini disusun sendiri dari contoh tersebut, modul P9–P11, catatan koreksi Tugas 1, dan panduan menulis akademik. Panjang, topik, dan batas waktu Tugas 2 <strong>tidak</strong> ditulis di sini karena belum terlihat di contoh: cek instruksinya di LMS."),
+    bukanModul("Di LMS, Pertemuan 12 hanya memuat satu berkas: PDF <strong>Contoh Tugas 2</strong>, dengan kegiatan “pendampingan dan pengembangan paragraf argumentasi ilmiah”. Penjelasan di halaman ini disusun sendiri dari contoh tersebut, <strong>catatan dosen untuk Tugas 2</strong>, modul P9–P11, dan panduan menulis akademik. Panjang tulisan dan batas waktu tidak disebut di catatan itu, jadi cek di LMS."),
     tbl("Apa yang Dikerjakan di P12–P15?", ["Pertemuan", "Kegiatan di LMS", "Yang dipelajari di Sinau"], [
       ["<a href=\"#/c/bahasa-indonesia/m/p12\">P12</a>", "Pendampingan dan pengembangan paragraf argumentasi ilmiah + Contoh Tugas 2", "<strong>Menulis</strong>: tesis, kerangka, paragraf argumentasi, memasukkan sumber"],
       ["<a href=\"#/c/bahasa-indonesia/m/p13\">P13</a>", "Evaluasi dan pendampingan penyusunan teks argumentasi ilmiah (judul: Revisi)", "<strong>Merevisi</strong>: empat lapisan, dari isi sampai ejaan"],
       ["<a href=\"#/c/bahasa-indonesia/m/p14\">P14</a>", "Evaluasi dan pendampingan teks argumentasi ilmiah", "<strong>Mengevaluasi argumen dan sumber</strong>: kekuatan bukti, sesat pikir, sitasi, plagiat"],
       ["<a href=\"#/c/bahasa-indonesia/m/p15\">P15</a>", "Evaluasi penulisan teks argumentasi ilmiah", "<strong>Evaluasi akhir</strong>: menilai utuh, memeriksa bahasa dan format, rangkuman P9–P15"]
     ]),
+    tbl("Catatan Dosen untuk Tugas 2 (22 Butir)", ["Kelompok", "No.", "Yang diminta"], [
+      ["Paling penting", "1", "Kirim berkas dalam bentuk <strong>PDF</strong> supaya bisa langsung dibaca di LMS"],
+      ["Paling penting", "2", "Sertakan <strong>pernyataan keaslian/orisinalitas</strong> karya"],
+      ["Paling penting", "11", "Kembangkan <strong>Tugas 1</strong> (pemikiran sendiri), lalu tambahkan penjelasan dari pustaka. <strong>Berganti topik juga boleh</strong>"],
+      ["Paling penting", "21", "Kutipan boleh memakai gaya apa pun: pilih <strong>bodynote</strong> atau <strong>footnote</strong>"],
+      ["Paling penting", "22", "<strong>Daftar pustaka</strong> di bagian akhir, sesudah paragraf terakhir"],
+      ["Bentuk tulisan", "14, 20", "Berbentuk paragraf, bukan poin bernomor dan bukan makalah. Boleh ditulis tangan. Jika diketik: rata kanan-kiri, awal paragraf menjorok 1 tab (7–8 ketukan)"],
+      ["Paragraf", "5, 12", "Minimal 3 kalimat (utama, penjelas, penegas). <em>Namun, oleh karena itu, dengan demikian, jadi, selain itu</em> tidak membuka paragraf"],
+      ["Kata ganti", "3, 4", "Tanpa <em>saya, aku, kami, kita, mereka</em>. “Kita buat” menjadi “dibuat”"],
+      ["Kata hubung", "8, 16, 17, 18", "<em>Sehingga, sedangkan, dan, yang, maka, tetapi, bahwa</em> tidak membuka kalimat. Baik … maupun …; tidak hanya … tetapi (juga) …. Tanpa koma sebelum <em>karena, dengan, meskipun, jika, agar, untuk, sehingga, maka</em> di tengah kalimat"],
+      ["Kata dan ejaan", "6, 7, 13, 15, 19", "Kata baku, kalimat efektif, ejaan benar. Kata yang tidak ada di kamus dicetak miring. “Di jalan” dipisah, “dijalankan” digabung. Singkatan didahului kepanjangannya"],
+      ["Judul", "9, 10", "Satu bentuk huruf. Kata hubung di judul ditulis kecil, kecuali jika seluruh judul memakai huruf kapital"]
+    ], [
+      { label: "5 terpenting", target: "none", title: "Nomor 1, 2, 11, 21, dan 22", text: "Dosen menulisnya di bagian bawah catatan: “Catatan paling penting Tugas 2 ada di poin 1, 2, 11, 21, dan 22”." },
+      { label: "Nomor bergeser", target: "none", title: "Jangan memakai nomor dari catatan Tugas 1", text: "Mulai butir ke-9, nomornya berbeda dengan 23 catatan Tugas 1 (P7). Contoh: larangan koma sebelum “karena” adalah no. 19 di Tugas 1 dan no. 18 di Tugas 2." }
+    ]),
     A("Apa Itu Esai Argumentasi Ilmiah?", `<p><strong>Esai argumentasi ilmiah</strong> adalah tulisan pendek yang membela satu pendapat dengan <strong>penalaran</strong> dan <strong>sumber yang bisa diperiksa</strong>. Ada tiga kata kunci:</p>
 <ul>
-<li><strong>Esai</strong>: karangan prosa yang membahas satu masalah dari sudut pandang penulis. Tidak memakai Bab I, II, III seperti makalah (P10).</li>
+<li><strong>Esai</strong>: karangan prosa yang membahas satu masalah dari sudut pandang penulis. Tidak memakai Bab I, II, III seperti makalah (P10). Catatan Tugas 2 no. 14 juga meminta bentuk paragraf, bukan makalah.</li>
 <li><strong>Argumentasi</strong>: tujuannya meyakinkan pembaca dengan alasan dan bukti. Bukan sekadar menjelaskan (eksposisi) dan bukan mengajak (persuasi).</li>
 <li><strong>Ilmiah</strong>: bahasanya baku dan objektif, dan setiap data atau pendapat orang lain diberi sitasi serta masuk daftar pustaka (P11).</li>
 </ul>
 <p><strong>Kapan dipakai:</strong> saat ada persoalan yang punya lebih dari satu pandangan dan penulis perlu mengambil sikap. Jika topiknya hanya bisa dijelaskan (“Apa itu media sosial?”), yang cocok adalah teks eksposisi.</p>`, "Bagian 1"),
-    tbl("Tugas 1 dan Tugas 2: Apa Bedanya?", ["Hal", "Tugas 1 (P7)", "Esai ilmiah seperti Contoh Tugas 2"], [
-      ["Dasar argumen", "Pemikiran dan pengamatan sendiri", "Pemikiran sendiri <strong>didukung sumber</strong>"],
-      ["Sumber pustaka", "Tidak mengambil penjelasan dari pustaka (catatan koreksi no. 12)", "Ada sitasi di teks, misalnya (Khatimah, 2018)"],
-      ["Daftar pustaka", "Tidak ada", "Ada, di akhir tulisan, urut abjad"],
+    tbl("Tugas 1 dan Tugas 2: Apa Bedanya?", ["Hal", "Tugas 1 (P7)", "Tugas 2"], [
+      ["Topik", "Dipilih saat Tugas 1", "Melanjutkan Tugas 1, atau berganti topik (no. 11)"],
+      ["Dasar argumen", "Pemikiran dan pengamatan sendiri", "Pemikiran sendiri <strong>ditambah penjelasan dari pustaka</strong> (no. 11)"],
+      ["Sumber pustaka", "Tidak mengambil penjelasan dari pustaka (no. 12)", "Wajib ada kutipan, gaya bebas: bodynote atau footnote (no. 21)"],
+      ["Daftar pustaka", "Tidak ada", "Ada, sesudah paragraf terakhir (no. 22)"],
       ["Struktur", "Tesis → argumen → penegasan ulang", "Sama: pembuka → isi → penutup, lalu daftar pustaka"],
-      ["Pernyataan orisinalitas", "Ada", "Ada: “Tugas ini asli (orisinal) dan ditulis secara mandiri”"],
-      ["Aturan bahasa", "Tanpa kata ganti orang, paragraf minimal 3 kalimat, kata baku, dan seterusnya", "Tetap relevan karena soal bahasa, bukan soal sumber"]
-    ], [{ label: "Yang berubah", target: "row", row: 1, title: "Aturan sumber berbalik", text: "Di Tugas 1, menjelaskan memakai pustaka justru dikoreksi. Di contoh Tugas 2, sitasi menjadi bagian tulisan. Jadi, jangan membawa kebiasaan “tanpa sumber” dari Tugas 1." },
-      { label: "Yang tetap", target: "row", row: 5, title: "Catatan bahasa masih berlaku", text: "23 catatan koreksi Tugas 1 sebagian besar mengatur bahasa. Pemeriksa di P15 memakai aturan yang sama." }]),
+      ["Pernyataan orisinalitas", "Ada (no. 2)", "Ada (no. 2). Bentuk di contoh: “Tugas ini asli (orisinal) dan ditulis secara mandiri”"],
+      ["Cara menulis", "Tidak dari HP; diketik atau tulis tangan, minimal 1 halaman (no. 21–23)", "Diketik rapi atau tulis tangan (no. 20). Panjang minimal tidak disebut"],
+      ["Aturan bahasa", "Tanpa kata ganti orang, paragraf minimal 3 kalimat, kata baku, dan seterusnya", "Sama. Hanya nomor butirnya yang bergeser"]
+    ], [{ label: "Yang berubah", target: "row", row: 2, title: "Aturan sumber berbalik", text: "Di Tugas 1, menjelaskan memakai pustaka justru dikoreksi. Di Tugas 2, kutipan dan daftar pustaka termasuk butir yang paling penting." },
+      { label: "Yang tetap", target: "row", row: 7, title: "Aturan bahasanya sama", text: "Kesalahan yang sudah dikoreksi di Tugas 1 sebaiknya tidak muncul lagi. Pemeriksa di P15 menandainya dengan nomor catatan Tugas 2." }]),
+    { type: "steps", label: "Langkah demi Langkah", title: "Mengembangkan Tugas 1 Menjadi Tugas 2", items: [
+      { title: "Perbaiki Tugas 1 lebih dulu", how: "Buka hasil koreksinya dan benahi kesalahan bahasanya. Catatan yang sama masih dipakai di Tugas 2." },
+      { title: "Ringkas setiap paragraf menjadi satu klaim", how: "Tulis satu kalimat untuk setiap paragraf. Dari sini terlihat pendapat mana yang sudah ada.", fail: "Paragraf yang tidak bisa diringkas belum punya klaim. Perjelas dulu sebelum mencari sumber." },
+      { title: "Tandai klaim yang perlu dukungan", how: "Beri tanda pada pernyataan yang akan ditanya “dari mana tahunya?”: sebab-akibat, kecenderungan umum, pengertian istilah, dan angka." },
+      { title: "Cari sumber untuk klaim yang ditandai", how: "Satu sumber yang tepat untuk satu klaim lebih berguna daripada banyak sumber yang hanya mirip topiknya. Catat nama, tahun, judul, dan halamannya." },
+      { title: "Sisipkan sesudah alasan, lalu jelaskan", how: "Urutannya: klaim → alasan (dari Tugas 1) → kutipan → tafsiran. Penalaran lama tetap dipakai, sumber menguatkannya.", ok: "paragraf masih bisa dipahami sebagai pendapat penulis ketika kutipannya ditutup." },
+      { title: "Susun daftar pustaka dan baca ulang", how: "Tulis daftar pustaka sesudah paragraf terakhir. Periksa juga tesisnya: mungkin perlu dipersempit setelah membaca sumber." }
+    ] },
+    tip("Kapan lebih baik berganti topik?", "Catatan no. 11 membolehkannya. Pertimbangkan jika isi Tugas 1 hanya bisa didukung pengalaman pribadi, sumbernya tidak ditemukan sesudah dicari dengan beberapa kata kunci, atau pendapatnya sudah berubah. Jika topik lama masih punya sumber, melanjutkannya menghemat waktu karena klaim dan alasannya sudah ada."),
     A("Dari Topik ke Tesis", `<p>Tiga istilah ini sering tertukar:</p>
 <ul>
 <li><strong>Topik</strong>: pokok pembicaraan. Berupa kata atau frasa. Contoh: <em>media sosial dan budaya</em>.</li>
@@ -120,7 +147,7 @@ module.exports = {
     ], [{ label: "Urutan boleh berubah?", target: "none", title: "Boleh, asalkan unsurnya lengkap", text: "Pola di atas deduktif (klaim di awal). Bukti juga boleh didahulukan lalu ditutup klaim (induktif, P9). Untuk esai pendek, pola deduktif lebih mudah diikuti pembaca." }], "Tabel Interaktif", "Contoh di kolom terakhir hanya untuk menunjukkan pola, bukan untuk disalin."),
     A("Memasukkan Sumber: Sebut, Isi, Jelaskan", `<p>Kutipan tidak bisa berdiri sendiri. Setiap kali memakai sumber, lakukan tiga hal:</p>
 <ol>
-<li><strong>Sebut</strong> siapa yang mengatakan dan tahunnya: <em>Halik (2015) menjelaskan bahwa …</em></li>
+<li><strong>Sebut</strong> siapa yang mengatakan dan tahunnya: <em>Halik (2015) menjelaskan bahwa …</em> Jika memilih footnote, tahun dan data lengkapnya pindah ke bawah halaman (<a href="#/c/bahasa-indonesia/m/p11">P11</a>).</li>
 <li><strong>Isi</strong>: sampaikan gagasannya, sebaiknya dengan parafrase. Kutipan langsung dipakai jika susunan katanya memang penting, misalnya definisi atau bunyi aturan.</li>
 <li><strong>Jelaskan</strong> hubungannya dengan klaim: <em>Artinya, …</em></li>
 </ol>
@@ -160,17 +187,17 @@ module.exports = {
       { label: "Benang merah", target: "row", row: 2, title: "Setiap paragraf menyebut kata kunci judul", text: "Judulnya memuat <em>media sosial</em> dan <em>komunikasi antarbudaya</em>. Paragraf 3 hanya membahas yang kedua. Satu kalimat tafsiran tentang media sosial sudah cukup untuk menyambungkannya." },
       { label: "Sitasi", target: "row", row: 4, title: "Bagian terkuat dari contoh ini", text: "Tiga sitasi di teks, tiga entri di daftar pustaka, tidak ada yang tertinggal. Pola ini yang paling perlu ditiru. Cara mengeceknya ada di simulator P14." }
     ]),
-    tip("Pakai contoh sebagai pola, bukan sebagai bahan", "Contoh dari LMS menunjukkan <strong>bentuk</strong> yang diharapkan: judul, pernyataan orisinalitas, empat paragraf, dan daftar pustaka. Isinya milik penulis contoh. Pilih topik sendiri, atau sudut pandang yang berbeda jika topiknya memang ditentukan. Sinau sengaja tidak menyediakan esai jadi: pernyataan “asli dan ditulis secara mandiri” hanya benar jika tulisannya memang buatan sendiri.", "info"),
+    tip("Pakai contoh sebagai pola, bukan sebagai bahan", "Contoh dari LMS menunjukkan <strong>bentuk</strong> yang diharapkan: judul, pernyataan orisinalitas, empat paragraf, dan daftar pustaka. Isinya milik penulis contoh. Lanjutkan topik Tugas 1 milik sendiri, atau pilih topik baru. Sinau sengaja tidak menyediakan esai jadi: pernyataan “asli dan ditulis secara mandiri” hanya benar jika tulisannya memang buatan sendiri.", "info"),
     rv("Cek Pemahaman", "Jawab Dulu, Lalu Buka", [
       { prompt: "“Komunikasi antarbudaya di era digital.” Ini topik atau tesis?", answer: "Topik.", reason: "Berupa frasa, belum ada sikap yang bisa dibela atau dibantah." },
       { prompt: "Paragraf berhenti tepat sesudah “… (Halik, 2015).” Unsur apa yang hilang?", answer: "Tafsiran (dan penegas).", reason: "Pembaca belum diberi tahu apa arti kutipan itu bagi klaim." },
       { prompt: "Boleh menambahkan data baru di paragraf penutup?", answer: "Tidak.", reason: "Penutup menyimpulkan. Data baru membutuhkan pembahasan, jadi tempatnya di paragraf isi." },
-      { prompt: "Apa beda utama sumber argumen di Tugas 1 dan contoh Tugas 2?", answer: "Tugas 1 dari pemikiran sendiri; contoh Tugas 2 didukung sitasi dan daftar pustaka.", reason: "Penalarannya tetap milik penulis di kedua tugas." }
+      { prompt: "Tugas 1 sudah selesai dikoreksi. Apa yang ditambahkan supaya menjadi Tugas 2?", answer: "Penjelasan dari pustaka berupa kutipan, dan daftar pustaka di akhir.", reason: "Catatan no. 11, 21, dan 22. Penalarannya tetap milik penulis." }
     ])
   ],
 
   p13: [
-    bukanModul("Di LMS, Pertemuan 13 (<strong>Revisi Pengembangan Paragraf Ilmiah</strong>) hanya memuat presensi, dengan kegiatan “evaluasi dan pendampingan penyusunan teks argumentasi ilmiah”. Halaman ini menjelaskan cara merevisi dengan bahan dari Contoh Tugas 2, modul P5 dan P9, catatan koreksi Tugas 1, dan EYD V."),
+    bukanModul("Di LMS, Pertemuan 13 (<strong>Revisi Pengembangan Paragraf Ilmiah</strong>) hanya memuat presensi, dengan kegiatan “evaluasi dan pendampingan penyusunan teks argumentasi ilmiah”. Halaman ini menjelaskan cara merevisi dengan bahan dari Contoh Tugas 2, modul P5 dan P9, catatan dosen untuk Tugas 2, dan EYD V."),
     A("Revisi, Penyuntingan, dan Uji Baca", `<p>Ketiganya sering disebut “mengedit”, padahal pekerjaannya berbeda:</p>
 <ul>
 <li><strong>Revisi</strong> = melihat ulang <strong>isi dan susunan</strong>. Bisa menambah, menghapus, atau memindahkan paragraf.</li>
@@ -218,7 +245,7 @@ module.exports = {
 <li><strong>Huruf miring untuk istilah asing</strong>: <em>online, feedback</em>. Lebih baik pakai padanannya: daring, umpan balik.</li>
 <li><strong>Nama merek</strong> mengikuti penulisan resminya: WhatsApp, bukan Whatsapp.</li>
 </ul>`, "Bagian 5"),
-    tip("“Akan tetapi” dan “tetapi” tidak sama", "<ul><li><strong>Akan tetapi,</strong> adalah penghubung <em>antarkalimat</em>. Boleh membuka kalimat di tengah paragraf, dan diikuti koma. Yang salah di contoh hanya huruf kecilnya.</li><li><strong>tetapi</strong> adalah penghubung <em>di dalam kalimat</em>. Tidak membuka kalimat, dan didahului koma: “murah, tetapi lambat”.</li><li>Keduanya tidak dipakai untuk membuka <strong>paragraf</strong> (catatan koreksi no. 13).</li></ul>", "warn"),
+    tip("“Akan tetapi” dan “tetapi” tidak sama", "<ul><li><strong>Akan tetapi,</strong> adalah penghubung <em>antarkalimat</em>. Boleh membuka kalimat di tengah paragraf, dan diikuti koma. Yang salah di contoh hanya huruf kecilnya.</li><li><strong>tetapi</strong> adalah penghubung <em>di dalam kalimat</em>. Tidak membuka kalimat, dan didahului koma: “murah, tetapi lambat”.</li><li>Keduanya tidak dipakai untuk membuka <strong>paragraf</strong> (catatan Tugas 2 no. 12).</li></ul>", "warn"),
     tbl("Membaca Komentar Dosen: Artinya dan Tindakannya", ["Komentar", "Biasanya berarti", "Yang dikerjakan"], [
       ["“Kurang fokus”", "Tesis belum jelas atau paragraf melebar", "Kerangka terbalik; hapus yang tidak mendukung tesis"],
       ["“Perdalam” atau “kembangkan”", "Klaim belum dijelaskan", "Tambah alasan, contoh, atau tafsiran, bukan mengulang kalimat"],
@@ -295,7 +322,7 @@ module.exports = {
 <ol>
 <li><strong>Baca sebagai pembaca.</strong> Tanpa memperbaiki apa pun. Setelah selesai, tulis satu kalimat: “Penulis berpendapat bahwa …”. Jika kalimat itu tidak sama dengan tesismu, kembali ke lapisan isi (P13).</li>
 <li><strong>Baca argumen dan sumber.</strong> Setiap klaim punya alasan dan bukti? Sitasi cocok dengan daftar pustaka? (P14)</li>
-<li><strong>Baca bahasanya.</strong> Nyaring, kalimat demi kalimat. Pakai Pemeriksa Esai Ilmiah di tab Simulator.</li>
+<li><strong>Baca bahasanya.</strong> Nyaring, kalimat demi kalimat. Pakai Pemeriksa Tugas 2 di tab Simulator.</li>
 <li><strong>Baca bentuknya.</strong> Judul, spasi, huruf miring, nomor halaman, nama berkas.</li>
 </ol>`, "Bagian 1"),
     tbl("Rubrik Penilaian Diri (➕ buatan Sinau, bukan rubrik dosen)", ["Aspek", "Belum", "Cukup", "Kuat"], [
@@ -308,22 +335,20 @@ module.exports = {
       { label: "Contoh Tugas 2", target: "col", col: 2, title: "Jika contoh di LMS dinilai dengan rubrik ini", text: "Tesis: cukup (muncul di akhir paragraf 2). Argumen: cukup (tafsiran sering hilang). Sumber: cukup mendekati kuat (cocok dua arah). Susunan: cukup. Bahasa: cukup (kapital, salah ketik, beberapa kalimat tanpa induk). Ini pembacaan Sinau, bukan nilai dari dosen." },
       { label: "Cara memakai", target: "none", title: "Perbaiki yang “belum” dulu", text: "Satu aspek yang “belum” lebih merugikan daripada dua aspek yang “cukup”. Tulis bukti penilaiannya: paragraf berapa dan kalimat mana." }
     ]),
-    A("Catatan Koreksi Tugas 1: Mana yang Masih Dipakai?", `<p>Catatan koreksi Tugas 1 ada 23 butir (P7). Untuk esai bersitasi, sebagian besar masih berguna karena mengatur bahasa. Satu butir jelas berbeda, yaitu larangan mengambil penjelasan dari pustaka.</p>`, "Bagian 2"),
-    tbl("Catatan Tugas 1 di Esai Bersitasi", ["Catatan", "Untuk esai ilmiah", "Keterangan"], [
-      ["No. 3–4: tanpa kata ganti orang", "Tetap", "“Kita dapat melihat” → “Terlihat bahwa”"],
-      ["No. 5: paragraf minimal 3 kalimat", "Tetap", "Paragraf argumentasi lengkap biasanya 4–6 kalimat"],
-      ["No. 8 dan 13: kata hubung di awal", "Tetap", "sehingga, dan, tetapi tidak membuka kalimat; oleh karena itu, selain itu tidak membuka paragraf"],
-      ["No. 12: tanpa penjelasan dari pustaka", "<strong>Berbeda</strong>", "Contoh Tugas 2 justru memakai sitasi. Penalarannya tetap milik penulis"],
-      ["No. 14: kata asing dimiringkan", "Tetap", "Berlaku juga untuk judul jurnal di daftar pustaka"],
-      ["No. 20: singkatan didahului kepanjangan", "Tetap", "Badan Pusat Statistik (BPS), lalu cukup BPS"],
-      ["No. 1, 21–23: berkas dan tata letak", "Cek instruksi", "Bisa saja berbeda di Tugas 2"]
-    ]),
+    A("Daftar Cek dari Catatan Dosen", `<p>Catatan Tugas 2 ada 22 butir, dan dosen menandai <strong>nomor 1, 2, 11, 21, dan 22</strong> sebagai yang paling penting. Jadikan lima butir itu pemeriksaan pertama, baru sesudahnya bahasa dan format. Isi lengkapnya ada di <a href="#/c/bahasa-indonesia/m/p12">P12</a>.</p>`, "Bagian 2"),
+    tbl("Lima Butir Terpenting: Sudah atau Belum?", ["No.", "Yang diminta", "Cara mengeceknya", "Kekeliruan yang mungkin terjadi"], [
+      ["1", "Berkas PDF", "Buka lagi PDF-nya sesudah diekspor, lihat setiap halaman", "Mengirim .docx, atau spasi dan huruf berubah saat diekspor"],
+      ["2", "Pernyataan orisinalitas", "Ada di berkas yang sama, dan isinya memang benar", "Ditulis sebagai formalitas, padahal ada bagian yang disalin"],
+      ["11", "Pemikiran sendiri + penjelasan dari pustaka", "Tandai dua warna: kalimat sendiri dan kalimat dari sumber. Keduanya harus ada", "Isi Tugas 1 dikirim ulang tanpa sumber, atau sebaliknya hanya rangkaian kutipan"],
+      ["21", "Kutipan dengan gaya yang dipilih", "Semua kutipan memakai satu gaya: bodynote saja atau footnote saja", "Paragraf 1 memakai (Halik, 2015), paragraf 3 memakai angka footnote"],
+      ["22", "Daftar pustaka sesudah paragraf terakhir", "Cocokkan dua arah dengan simulator di <a href=\"#/c/bahasa-indonesia/m/p14\">P14</a>", "Sumber dikutip tetapi tidak ada di daftar, atau sebaliknya"]
+    ], [{ label: "Uji dua warna", target: "row", row: 2, title: "Cara cepat memeriksa no. 11", text: "Paragraf yang seluruhnya berwarna “sumber” berarti pendapat penulis hilang. Paragraf isi yang seluruhnya berwarna “sendiri” belum punya pendukung." }]),
     A("Pernyataan Orisinalitas", `<p>Di atas judul Contoh Tugas 2 tertulis: “Pernyataan (klaim): Tugas ini asli (orisinal) dan ditulis secara mandiri.”</p>
 <ul>
 <li><strong>Asli</strong> berarti bukan salinan karya orang lain. Mengutip tetap boleh karena sumbernya disebut.</li>
 <li><strong>Ditulis secara mandiri</strong> berarti kalimat dan susunannya buatan penulis sendiri, bukan dibuatkan.</li>
 </ul>
-<p>Tugas 1 melarang teks buatan AI. Contoh Tugas 2 tidak menyebut AI secara khusus, jadi baca instruksinya atau tanyakan ke dosen. Memakai alat untuk memeriksa ejaan berbeda dengan meminta alat menuliskan esainya.</p>`, "Bagian 3"),
+<p>Pernyataan ini diminta di catatan Tugas 2 no. 2 dan termasuk butir terpenting. Tugas 1 melarang teks buatan AI. Catatan Tugas 2 tidak menyebut AI, tetapi tetap meminta “hasil pemikiran sendiri (orisinal)”. Memakai alat untuk memeriksa ejaan berbeda dengan meminta alat menuliskan esainya.</p>`, "Bagian 3"),
     A("Meminta Teman Membaca", `<p>Penulis sulit melihat kekurangan tulisannya sendiri karena sudah tahu maksudnya. Pembaca lain tidak. Supaya masukannya berguna, ajukan pertanyaan yang spesifik, bukan “bagus tidak?”:</p>
 <ul>
 <li>Apa pendapat utama tulisan ini menurutmu?</li>
@@ -343,7 +368,7 @@ module.exports = {
     ], [{ label: "Prioritas belajar", target: "row", row: 0, title: "Mulai dari yang ada modulnya", text: "P9–P11 punya modul dan latihan soal, jadi paling aman dipelajari lebih dulu. P12–P15 di LMS berupa praktik; kisi-kisi UAS-nya belum diketahui." }]),
     rv("Cek Pemahaman", "Jawab Dulu, Lalu Buka", [
       { prompt: "Mengapa putaran baca pertama tidak boleh sambil memperbaiki?", answer: "Supaya terlihat apakah pesan utamanya sampai.", reason: "Begitu berhenti memperbaiki koma, perhatian pindah dari isi ke detail." },
-      { prompt: "Catatan koreksi Tugas 1 mana yang berbeda untuk esai bersitasi?", answer: "No. 12, tentang tidak mengambil penjelasan dari pustaka.", reason: "Contoh Tugas 2 memakai sitasi dan daftar pustaka." },
+      { prompt: "Lima butir mana yang paling penting menurut dosen?", answer: "No. 1, 2, 11, 21, dan 22.", reason: "PDF, pernyataan orisinalitas, pemikiran sendiri ditambah pustaka, kutipan, dan daftar pustaka." },
       { prompt: "Apakah mengutip membuat tulisan tidak asli?", answer: "Tidak, selama sumbernya disebut dan penalarannya milik penulis.", reason: "Asli berarti bukan salinan, bukan berarti tanpa sumber." },
       { prompt: "Teman menulis ulang satu paragrafmu agar lebih baik. Boleh dipakai?", answer: "Sebaiknya tidak.", reason: "Paragraf itu menjadi tulisan orang lain. Minta tanda atau pertanyaan, lalu tulis ulang sendiri." }
     ])

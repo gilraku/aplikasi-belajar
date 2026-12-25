@@ -10,7 +10,7 @@ module.exports = {
     text: "Pertemuan 13 di LMS berisi pendampingan tanpa modul. Halaman ini menunjukkan urutan merevisi dalam <strong>empat lapisan</strong> (isi, paragraf, kalimat, ejaan), cara membuat <strong>kerangka terbalik</strong>, dan latihan memperbaiki sepuluh kalimat dari Contoh Tugas 2."
   },
   cheatsheet: [
-    { type: "callout", tone: "warn", heading: "📌 Bukan dari modul LMS", html: "P13 di LMS hanya memuat presensi (pendampingan). Isi halaman ini disusun dari Contoh Tugas 2, modul P5 dan P9, catatan koreksi Tugas 1, dan EYD V." },
+    { type: "callout", tone: "warn", heading: "📌 Bukan dari modul LMS", html: "P13 di LMS hanya memuat presensi (pendampingan). Isi halaman ini disusun dari Contoh Tugas 2, modul P5 dan P9, catatan dosen untuk Tugas 2, dan EYD V." },
     { type: "flow", label: "Interaktif 1 • Urutan Revisi", title: "Dari Besar ke Kecil", items: ["1. Isi", "2. Paragraf", "3. Kalimat", "4. Ejaan"], highlight: 0, note: "Paragraf yang keluar topik mungkin dihapus, jadi komanya tidak perlu diperbaiki dulu." },
     { type: "table", label: "Interaktif 2 • Lapisan", title: "Pertanyaan untuk Setiap Lapisan", headers: ["Lapisan", "Pertanyaan", "Tindakan"], rows: [
       ["Isi", "Apakah setiap paragraf mendukung tesis?", "Hapus, gabung, pecah, pindahkan"],

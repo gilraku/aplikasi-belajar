@@ -111,13 +111,13 @@ const revisi = {
         { t: "Hal ini menunjukkan bahwa kemajuan teknologi komunikasi semakin canggih.", w: "Kata kerjanya sudah tepat, tetapi “kemajuan … canggih” belum diperbaiki." }],
       note: "Tangga kekuatan kata kerja: <em>mengisyaratkan → menunjukkan → membuktikan</em>. Pakai “membuktikan” hanya jika buktinya menutup kemungkinan lain." },
     { src: "Contoh Tugas 2, paragraf 2", lapis: "Kalimat", bag: [
-      { t: "Maka dari itu,", x: 1, w: "Catatan koreksi Tugas 1 no. 8 meminta “maka” tidak membuka kalimat. Pakai “Oleh karena itu,”." },
+      { t: "Maka dari itu,", x: 1, w: "Catatan Tugas 2 no. 8 meminta “maka” tidak membuka kalimat. Pakai “Oleh karena itu,”." },
       { t: "tanpa disadari bahwa", x: 1, w: "Membuat seluruh kalimat menjadi anak kalimat, sehingga tidak ada induk kalimatnya." },
       { t: "peran media sosial sebagai media komunikasi antarbudaya sangat penting." }],
       opsi: [
         { t: "Oleh karena itu, media sosial berperan penting sebagai media komunikasi antarbudaya.", ok: 1, w: "Ada subjek (media sosial) dan predikat (berperan penting)." },
         { t: "Oleh karena itu, tanpa disadari bahwa media sosial berperan penting sebagai media komunikasi antarbudaya.", w: "“Tanpa disadari bahwa” masih menghilangkan induk kalimat." },
-        { t: "Sehingga media sosial berperan penting sebagai media komunikasi antarbudaya.", w: "“Sehingga” tidak membuka kalimat (catatan koreksi no. 8)." }],
+        { t: "Sehingga media sosial berperan penting sebagai media komunikasi antarbudaya.", w: "“Sehingga” tidak membuka kalimat (catatan Tugas 2 no. 8)." }],
       note: "Kalimat ini sebenarnya <strong>tesis</strong> esai, tetapi baru muncul di akhir paragraf 2. Pada lapisan isi, kalimat seperti ini dipindahkan ke akhir paragraf pembuka." },
     { src: "Contoh Tugas 2, paragraf 4", lapis: "Kalimat", bag: [
       { t: "Meninjau lebih jauh bahwa", x: 1, w: "Siapa yang meninjau? Tidak disebut, dan “bahwa” mengubah sisanya menjadi anak kalimat." },
@@ -165,22 +165,24 @@ const sitasi = {
   ]
 };
 
-// P15 • pemeriksa bahasa untuk esai bersitasi: aturan sama dengan Tugas 1 (P7), kecuali larangan memakai sumber pustaka
+// P15 • pemeriksa bahasa untuk Tugas 2. Logikanya sama dengan Pemeriksa Tugas 1 (P7), nomornya memakai catatan Tugas 2 (22 butir).
 const P7 = require("./lab_bindo_periksa.js");
 const periksa = Object.assign({}, P7, {
-  label: "Simulator • Pemeriksa Esai Ilmiah", title: "Pemeriksaan Bahasa Terakhir Sebelum Dikumpulkan",
-  desc: "Tempel esaimu lengkap dengan judul. Aturannya diambil dari catatan koreksi Tugas 1, yang isinya soal bahasa dan tetap berguna untuk esai ilmiah. Bagian sesudah judul “Daftar Pustaka” tidak ikut diperiksa. Teks tidak dikirim dan tidak disimpan. Ikuti instruksi Tugas 2 di LMS jika ada yang berbeda.",
-  labelManual: "Cek",
-  pesanPendek: "Sebagai perkiraan kasar, satu halaman A4 (huruf 12, spasi 1,5) memuat sekitar 350–400 kata. Cocokkan dengan panjang yang diminta di instruksi Tugas 2.",
+  label: "Simulator • Pemeriksa Tugas 2", title: "Periksa Bahasa, Kutipan, dan Kelengkapan Tugas 2",
+  desc: "Tempel esaimu lengkap dari pernyataan orisinalitas sampai daftar pustaka. Pemeriksa menandai pelanggaran yang bisa dikenali otomatis dari 22 catatan dosen untuk Tugas 2, dengan nomor catatannya. Isi daftar pustaka tidak ikut diperiksa bahasanya. Teks tidak dikirim dan tidak disimpan.",
+  // nomor catatan Tugas 1 → nomor catatan Tugas 2 (nomor 1–8 sama)
+  petaNo: { 9: 9, 10: 9, 11: 10, 13: 12, 14: 13, 15: 14, 16: 15, 17: 16, 18: 17, 19: 18, 20: 19 },
+  minKata: 0, // catatan Tugas 2 tidak menyebut panjang minimal
+  bersitasi: { pernyataan: 2, kutipan: 21, pustaka: 22 },
   manual: [
-    { no: 1, t: "Tesis terlihat di paragraf pembuka dan dijawab kembali di penutup" },
-    { no: 2, t: "Setiap paragraf isi punya klaim, alasan, bukti, dan tafsiran" },
-    { no: 3, t: "Semua data dan pendapat orang lain diberi sitasi" },
-    { no: 4, t: "Sitasi dan daftar pustaka sudah dicocokkan (simulator P14)" },
-    { no: 5, t: "Parafrase memakai susunan kalimat sendiri, bukan hanya mengganti beberapa kata" },
-    { no: 6, t: "Istilah asing dan judul jurnal atau buku dicetak miring" },
-    { no: 7, t: "Pernyataan orisinalitas ada dan isinya benar" },
-    { no: 8, t: "Format berkas, panjang, dan batas waktu sesuai instruksi di LMS" }
+    { no: 1, t: "Dikirim sebagai berkas PDF, dan PDF-nya sudah dibuka lagi" },
+    { no: 2, t: "Pernyataan orisinalitas ada dan isinya benar" },
+    { no: 11, t: "Pendapat sendiri (dari Tugas 1 atau topik baru) ditambah penjelasan dari pustaka" },
+    { no: 21, t: "Semua kutipan memakai satu gaya: bodynote saja atau footnote saja" },
+    { no: 22, t: "Daftar pustaka ada sesudah paragraf terakhir dan cocok dengan kutipannya (simulator P14)" },
+    { no: 14, t: "Berbentuk paragraf, bukan poin dan bukan makalah dengan bab" },
+    { no: 20, t: "Rata kanan-kiri, awal paragraf menjorok 1 tab (7–8 ketukan), atau tulisan tangan yang rapi" },
+    { no: 6, t: "Sudah dibaca ulang: setiap kalimat punya subjek dan predikat, dan tidak mubazir" }
   ],
   contoh: "Pentingnya Literasi Digital Bagi Mahasiswa\nLiterasi digital adalah kemampuan memakai teknologi dengan bijak. Menurut saya kemampuan ini penting. Sehingga setiap mahasiswa perlu mempelajarinya.\nSelain itu, banyak informasi beredar tanpa di periksa. Khatimah (2018) membahas peran media bagi masyarakat. Pembaca sering percaya, karena judulnya menarik.\nLiterasi digital tidak hanya soal alat, juga soal sikap. Mahasiswa yang terlatih akan memeriksa sumber dulu. Tapi latihan itu jarang diberikan dikelas.\nDaftar Pustaka\nKhatimah, H. (2018). Posisi dan Peran Media dalam Kehidupan Masyarakat. Tasamuh, 16(1), 119–138."
 });
