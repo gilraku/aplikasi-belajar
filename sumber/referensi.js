@@ -184,6 +184,13 @@ module.exports = {
     R('QS. At-Tahrim 66:6', 'https://quran.com/66/6', QURAN, 'AR', 'Memelihara diri dan keluarga dari api neraka.', 'Aktivitas Keluarga'),
   ],
 
+  'aik/p15': [
+    R('QS. Al-Baqarah 2:284–286', 'https://quran.com/2/284-286', QURAN, 'AR', 'Teks, terjemah, dan suara per kata dari banyak qari.', 'Dengarkan, Tirukan'),
+    R('Hadis turunnya ayat 284–286 (HR. Muslim no. 125)', 'https://sunnah.com/muslim:125', 'Sunnah.com', 'AR', 'Kisah para sahabat ketika ayat 284 turun.', 'Kenapa Ketiga Ayat'),
+    R('Hadis dua ayat terakhir al-Baqarah (HR. Bukhari no. 5009)', 'https://sunnah.com/bukhari:5009', 'Sunnah.com', 'AR', 'Keutamaan membacanya pada malam hari.', 'Kenapa Ketiga Ayat'),
+    R('HandBrake', 'https://handbrake.fr/', 'HandBrake', 'EN', 'Aplikasi gratis untuk mengecilkan ukuran video.', 'Berapa Bitrate'),
+  ],
+
   // ===================== PEMROGRAMAN WEB DINAMIS =====================
   'pemrograman-web-dinamis/p1': [
     R('An overview of HTTP', 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview', MDN, 'EN', 'Request–response, header, dan cara browser berbicara dengan server.', 'HTTP: Percakapan'),
