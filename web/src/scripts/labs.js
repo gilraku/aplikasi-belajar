@@ -975,7 +975,7 @@ const LAB_JUDUL = {
   init: () => ({ values: { judul: '' } }),
   live(d, s) {
     const r = judulPerbaiki(d, s.values.judul);
-    if (r.kosong) return '<p class="text-sm text-slate-600">Ketik judul, atau pilih salah satu judul dari latihan soal modul di atas.</p>';
+    if (r.kosong) return '<p class="text-sm text-slate-600">Ketik judul, atau pilih salah satu contoh judul di atas.</p>';
     const aman = !r.catat.some(c => c.jenis !== 'asing' && c.jenis !== 'panjang');
     return `<div class="space-y-2">${labCap('Judul setelah dirapikan')}
         <p class="font-display text-lg sm:text-xl font-extrabold text-ink break-words">${esc(r.hasil)}</p>
@@ -1094,7 +1094,7 @@ const LAB_PUSTAKA = {
     const field = ([k, l, t]) => `<label class="block min-w-0"><span class="text-xs font-bold text-slate-600">${esc(l)}</span>${t === 'area'
       ? `<textarea data-live="${n}" data-key="${k}" rows="2" class="mt-1 block w-full px-3 py-2 rounded-lg border-[1.5px] border-slate-300 focus:border-ink bg-white text-sm outline-none">${esc(s.values[k] || '')}</textarea>`
       : `<input data-live="${n}" data-key="${k}" type="text" value="${esc(s.values[k] || '')}" class="mt-1 block w-full px-3 py-2 rounded-lg border-[1.5px] border-slate-300 focus:border-ink bg-white text-sm outline-none">`}</label>`;
-    return `${(d.presets || []).length ? `<div class="mb-3 space-y-1.5">${labCap('Contoh dari modul dan latihan')}<div class="flex flex-wrap gap-1.5">${d.presets.map((p, i) => labBtn(n, 'preset', i, p.label, s.preset === i)).join('')}${labBtn(n, 'kosong', '', 'Kosongkan', false)}</div></div>` : ''}
+    return `${(d.presets || []).length ? `<div class="mb-3 space-y-1.5">${labCap(d.labelContoh || 'Contoh dari modul dan latihan')}<div class="flex flex-wrap gap-1.5">${d.presets.map((p, i) => labBtn(n, 'preset', i, p.label, s.preset === i)).join('')}${labBtn(n, 'kosong', '', 'Kosongkan', false)}</div></div>` : ''}
       <div class="flex flex-wrap gap-1.5 mb-3" role="group" aria-label="Jenis sumber">${PUS_JENIS.map(([k, l]) => labBtn(n, 'jenis', k, l, j === k)).join('')}</div>
       <div class="grid gap-2 sm:grid-cols-2">${PUS_FIELDS[j].map(field).join('')}${field(['hlm', 'Halaman yang dikutip (untuk kutipan)'])}${field(['asli', 'Penulis asli, jika mengutip dari sumber kedua'])}</div>
       <div id="lab-live-${n}" class="mt-3 space-y-2 min-w-0" aria-live="polite">${LAB_PUSTAKA.live(d, s)}</div>`;
