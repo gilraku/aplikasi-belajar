@@ -138,10 +138,10 @@ module.exports = {
       title: "Fitrah dan Akal Menuju Allah",
       items: [
         { title: "Agama tauhid sesuai fitrah", sumber: "QS. ar-Rum [30]: 30 (awal ayat)", tone: "emerald",
-          arab: "فَأَقِمْ وَجْهَكَ لِلدِّينِ حَنِيفًا ۚ فِطْرَتَ اللَّهِ الَّتِي فَطَرَ النَّاسَ عَلَيْهَا",
+          arab: "فَاَقِمْ وَجْهَكَ لِلدِّيْنِ حَنِيْفًا ۗ فِطْرَتَ اللّٰهِ الَّتِيْ فَطَرَ النَّاسَ عَلَيْهَا",
           arti: "Maka hadapkanlah wajahmu dengan lurus kepada agama (Islam); (sesuai) fitrah Allah disebabkan Dia telah menciptakan manusia menurut (fitrah) itu." },
         { title: "Ulul albab memikirkan ciptaan", sumber: "QS. Ali ‘Imran [3]: 190", tone: "sky",
-          arab: "إِنَّ فِي خَلْقِ السَّمَاوَاتِ وَالْأَرْضِ وَاخْتِلَافِ اللَّيْلِ وَالنَّهَارِ لَآيَاتٍ لِأُولِي الْأَلْبَابِ",
+          arab: "اِنَّ فِيْ خَلْقِ السَّمٰوٰتِ وَالْاَرْضِ وَاخْتِلَافِ الَّيْلِ وَالنَّهَارِ لَاٰيٰتٍ لِّاُولِى الْاَلْبَابِ",
           arti: "Sesungguhnya dalam penciptaan langit dan bumi, dan pergantian malam dan siang terdapat tanda-tanda (kebesaran Allah) bagi orang yang berakal." }
       ]
     }

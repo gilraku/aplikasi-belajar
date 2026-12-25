@@ -39,8 +39,8 @@ module.exports = {
       ["ā, ī, ū", "huruf mad", "Vokal panjang 2 harakat, kecuali ada hukum mad lain.", "<em>qālū</em>, <em>nasīnā</em>"]
     ], [{ label: "Pasangan yang sering tertukar", target: "row", row: 0, title: "‘ain, hamzah, dan k", text: "<em>sami‘nā</em> sering terucap “samiknā” atau “saminā”. Coba tahan suara di tengah tenggorokan sebelum melanjutkan ke <em>nā</em>." }], "Bagian 2 • Cara Baca"),
     A("Di Mana Boleh Berhenti", `<p>Ayat-ayat ini panjang, jadi atur napas di tempat yang tepat. Di teks di atas ada dua tanda berhenti. Letaknya di atas akhir kata:</p>
-<ul><li>${ar("الْاَرْضِ ۗ")} (tanda kecil qaf-lam-ya): boleh disambung, tetapi <strong>berhenti lebih utama</strong>.</li>
-<li>${ar("اَخْطَأْنَا ۚ")} (tanda kecil jim): <strong>boleh berhenti, boleh disambung</strong>.</li></ul>
+<ul><li>${ar("الْاَرْضِ ۗ")} (tanda kecil qaf-lam-ya): boleh disambung, tetapi <strong>berhenti lebih utama</strong>.</li>
+<li>${ar("اَخْطَأْنَا ۚ")} (tanda kecil jim): <strong>boleh berhenti, boleh disambung</strong>.</li></ul>
 <p>Saat berhenti, huruf terakhir dibaca <strong>sukun</strong>: <em>rusulihī</em> menjadi <em>rusulih</em>, <em>qadīrun</em> menjadi <em>qadīr</em>. Tulisan Latin di halaman ini sudah mengikuti bunyi saat berhenti di akhir potongan.</p>
 <p>Kalau napas habis di tengah potongan, berhentilah, lalu <strong>ulangi dari satu atau dua kata sebelumnya</strong> supaya maknanya tetap tersambung. Jangan langsung melanjutkan dari kata berikutnya.</p>`, "Bagian 3"),
     alur,

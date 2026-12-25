@@ -38,15 +38,15 @@ module.exports = {
       title: "QS. an-Nas 1–3: Rabb, Malik, Ilah",
       items: [
         { title: "Ayat 1–3", sumber: "QS. an-Nas [114]: 1–3", tone: "emerald",
-          arab: "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ",
+          arab: "قُلْ اَعُوْذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ اِلٰهِ النَّاسِ",
           arti: "Katakanlah, “Aku berlindung kepada Tuhannya manusia, Raja manusia, sembahan manusia.”",
           note: "<strong>Rabb</strong> → Tauhid <strong>Rububiyah</strong> • <strong>Malik</strong> → Tauhid <strong>Mulkiyah</strong> • <strong>Ilah</strong> → Tauhid <strong>Uluhiyah</strong>. Urutannya sama dengan dalil at-Talazum di bawah. Mudah dihafal!" },
         { title: "Tauhid Uluhiyah dalam shalat", sumber: "QS. al-Fatihah [1]: 5", tone: "amber",
-          arab: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+          arab: "اِيَّاكَ نَعْبُدُ وَاِيَّاكَ نَسْتَعِيْنُ",
           arti: "Hanya kepada Engkaulah kami menyembah dan hanya kepada Engkaulah kami mohon pertolongan.",
           note: "Diucapkan minimal 17 kali sehari: ibadah dan permohonan pertolongan hanya kepada Allah." },
         { title: "Tauhid Asma’ wa Sifat", sumber: "QS. al-Ikhlas [112]: 1", tone: "indigo",
-          arab: "قُلْ هُوَ اللَّهُ أَحَدٌ",
+          arab: "قُلْ هُوَ اللّٰهُ اَحَدٌ",
           arti: "Katakanlah (Muhammad), “Dialah Allah, Yang Maha Esa.”" }
       ]
     },
@@ -77,7 +77,7 @@ module.exports = {
       title: "Tanpa Tauhid, Amal Terhapus",
       items: [
         { sumber: "QS. al-Kahfi [18]: 105", tone: "rose",
-          arab: "أُولَٰئِكَ الَّذِينَ كَفَرُوا بِآيَاتِ رَبِّهِمْ وَلِقَائِهِ فَحَبِطَتْ أَعْمَالُهُمْ فَلَا نُقِيمُ لَهُمْ يَوْمَ الْقِيَامَةِ وَزْنًا",
+          arab: "اُولٰۤىِٕكَ الَّذِيْنَ كَفَرُوْا بِاٰيٰتِ رَبِّهِمْ وَلِقَاۤىِٕهٖ فَحَبِطَتْ اَعْمَالُهُمْ فَلَا نُقِيْمُ لَهُمْ يَوْمَ الْقِيٰمَةِ وَزْنًا",
           arti: "Mereka itu orang-orang yang kufur terhadap ayat-ayat Tuhan mereka dan (kufur terhadap) pertemuan dengan-Nya. Maka terhapuslah amalan-amalan mereka, dan Kami tidak memberikan penimbangan terhadap (amal) mereka pada hari Kiamat.",
           note: "Tauhid adalah <strong>landasan</strong>: sebaik apa pun amal, tanpa iman kepada Allah dan hari akhir, amal itu tidak bernilai di akhirat." }
       ]

@@ -1,4 +1,4 @@
-// Isi UAS (P16) AIK. Teks ayat diambil dari ayat_aik_uas.js (quran-json), tidak diketik ulang.
+// Isi UAS (P16) AIK. Teks ayat diambil dari ayat_aik_uas.js (Mushaf Standar Indonesia), tidak diketik ulang.
 const { A, tip, tbl, brs, rv, ex, det, K, Q } = require("./uas_util.js");
 const { diagram, svg, box, arrow, text } = require("./svg.js");
 const ayat = require("./ayat_aik_uas.js");

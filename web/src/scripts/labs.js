@@ -1602,7 +1602,7 @@ const HAF_QARI = [
 const HAF_PUTAR = { el: null, n: 0, s: null };
 // Nomor ayat dihitung dari awal mushaf: 7 ayat al-Fatihah + nomor ayat al-Baqarah
 // Huruf Arab di tengah kalimat Latin diisolasi supaya urutannya tidak terbalik.
-const hafCampur = t => esc(t).replace(/[\u0600-\u06FF]+/g, '<bdi lang="ar">$&</bdi>');
+const hafCampur = t => esc(t).replace(/[\u0600-\u06FF]+/g, '<bdi class="ar" lang="ar">$&</bdi>');
 const hafUrl = (q, no, cadangan) => cadangan ? `https://everyayah.com/data/${HAF_QARI[q].ea}/002${no}.mp3` : `https://cdn.islamic.network/quran/audio/64/${HAF_QARI[q].id}/${7 + no}.mp3`;
 function hafStop(status) {
   const P = HAF_PUTAR; if (P.el) { P.el.onended = P.el.onerror = P.el.onplaying = P.el.ontimeupdate = null; P.el.pause(); P.el = null; }

@@ -51,7 +51,7 @@ module.exports = {
       title: "Iman Pasti Diuji",
       items: [
         { title: "Ayat 2 dari rujukan al-‘Ankabut 1–4", sumber: "QS. al-‘Ankabut [29]: 2", tone: "sky",
-          arab: "أَحَسِبَ النَّاسُ أَنْ يُتْرَكُوا أَنْ يَقُولُوا آمَنَّا وَهُمْ لَا يُفْتَنُونَ",
+          arab: "اَحَسِبَ النَّاسُ اَنْ يُّتْرَكُوْٓا اَنْ يَّقُوْلُوْٓا اٰمَنَّا وَهُمْ لَا يُفْتَنُوْنَ",
           arti: "Apakah manusia mengira bahwa mereka akan dibiarkan (hanya dengan) mengatakan, “Kami telah beriman,” dan mereka tidak diuji?" }
       ]
     },
@@ -73,7 +73,7 @@ module.exports = {
           title: "Manusia Tidak Diciptakan Main-Main",
           items: [
             { sumber: "QS. al-Mu’minun [23]: 115",
-              arab: "أَفَحَسِبْتُمْ أَنَّمَا خَلَقْنَاكُمْ عَبَثًا وَأَنَّكُمْ إِلَيْنَا لَا تُرْجَعُونَ",
+              arab: "اَفَحَسِبْتُمْ اَنَّمَا خَلَقْنٰكُمْ عَبَثًا وَّاَنَّكُمْ اِلَيْنَا لَا تُرْجَعُوْنَ",
               arti: "Maka apakah kamu mengira bahwa Kami menciptakan kamu main-main (tanpa ada maksud) dan bahwa kamu tidak akan dikembalikan kepada Kami?" }
           ]
         },
@@ -94,9 +94,9 @@ module.exports = {
         { title: "Etimologi (bahasa)", sumber: "Asal kata", tone: "amber",
           arab: "عَبَدَ – يَعْبُدُ – عَبْدًا – عِبَادَةً",
           latin: "‘abada – ya‘budu – ‘abdan – ‘ibādatan",
-          arti: "التَّذَلُّلُ وَالْخُضُوعُ وَالْاِنْقِيَادُ = <strong>merendahkan diri, tunduk, dan patuh</strong>." },
+          arti: "التَّذَلُّلُ وَالْخُضُوعُ وَالِانْقِيَادُ = <strong>merendahkan diri, tunduk, dan patuh</strong>." },
         { title: "Terminologi (istilah)", sumber: "Definisi masyhur Ibnu Taimiyah", tone: "emerald",
-          arab: "الْعِبَادَةُ اسْمٌ جَامِعٌ لِكُلِّ مَا يُحِبُّهُ اللهُ وَيَرْضَاهُ مِنَ الْأَقْوَالِ وَالْأَعْمَالِ الظَّاهِرَةِ وَالْبَاطِنَةِ",
+          arab: "الْعِبَادَةُ اسْمٌ جَامِعٌ لِكُلِّ مَا يُحِبُّهُ اللّٰهُ وَيَرْضَاهُ مِنَ الْأَقْوَالِ وَالْأَعْمَالِ الظَّاهِرَةِ وَالْبَاطِنَةِ",
           arti: "Ibadah adalah <strong>nama yang mencakup segala sesuatu yang dicintai dan diridai Allah</strong>, baik berupa <strong>ucapan</strong> maupun <strong>perbuatan</strong>, yang <strong>lahir (tampak)</strong> maupun yang <strong>batin (tersembunyi)</strong>.",
           note: "Jadi ibadah bukan hanya shalat & puasa: ucapan baik, kerja halal, dan niat ikhlas di hati juga termasuk." }
       ]
@@ -109,9 +109,9 @@ module.exports = {
       cols: 2,
       items: [
         { badge: "Syarat 1", tone: "amber", title: "Ikhlas karena Allah semata, bebas dari syirik besar dan kecil",
-          text: "Konsekuensi dari syahadat <strong>Laa ilaaha illallah</strong> (<span>لَا إِلٰهَ إِلَّا اللهُ</span>). Menyangkut <strong>niat</strong> (untuk siapa)." },
+          text: "Konsekuensi dari syahadat <strong>Laa ilaaha illallah</strong> (<span>لَا إِلٰهَ إِلَّا اللّٰهُ</span>). Menyangkut <strong>niat</strong> (untuk siapa)." },
         { badge: "Syarat 2", tone: "emerald", title: "Sesuai dengan tuntunan Rasul",
-          text: "Konsekuensi dari syahadat <strong>Muhammad Rasulullah</strong> (<span>مُحَمَّدٌ رَسُولُ اللهِ</span>). Menyangkut <strong>cara</strong> (bagaimana)." }
+          text: "Konsekuensi dari syahadat <strong>Muhammad Rasulullah</strong> (<span>مُحَمَّدٌ رَسُولُ اللّٰهِ</span>). Menyangkut <strong>cara</strong> (bagaimana)." }
       ]
     },
     {
@@ -138,44 +138,44 @@ module.exports = {
         { label: "1. Hanya Allah", blocks: [
           { type: "callout", tone: "tip", html: "<strong>Yang berhak disembah hanya Allah</strong> (lihat juga al-Fatihah: 1–5, “<em>iyyāka na‘budu</em>”)." },
           { type: "ayat", items: [{ sumber: "QS. an-Nisa’ [4]: 36",
-            arab: "وَاعْبُدُوا اللهَ وَلَا تُشْرِكُوا بِهِ شَيْئًا",
+            arab: "وَاعْبُدُوا اللّٰهَ وَلَا تُشْرِكُوْا بِهٖ شَيْـًٔا",
             arti: "Dan sembahlah Allah dan janganlah kamu mempersekutukan-Nya dengan sesuatu apa pun." }] }
         ] },
         { label: "2. Tanpa perantara", blocks: [
           { type: "callout", tone: "tip", html: "<strong>Ibadah tanpa perantara</strong>: Allah itu dekat, kita boleh berdoa langsung kepada-Nya." },
           { type: "ayat", items: [{ sumber: "QS. al-Baqarah [2]: 186",
-            arab: "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ فَلْيَسْتَجِيبُوا لِي وَلْيُؤْمِنُوا بِي لَعَلَّهُمْ يَرْشُدُونَ",
+            arab: "وَاِذَا سَاَلَكَ عِبَادِيْ عَنِّيْ فَاِنِّيْ قَرِيْبٌ ۗ اُجِيْبُ دَعْوَةَ الدَّاعِ اِذَا دَعَانِ ۙ فَلْيَسْتَجِيْبُوْا لِيْ وَلْيُؤْمِنُوْا بِيْ لَعَلَّهُمْ يَرْشُدُوْنَ",
             arti: "Dan apabila hamba-hamba-Ku bertanya kepadamu (Muhammad) tentang Aku, maka sesungguhnya Aku dekat. Aku kabulkan permohonan orang yang berdoa apabila dia berdoa kepada-Ku. Hendaklah mereka itu memenuhi (perintah)-Ku dan beriman kepada-Ku, agar mereka memperoleh kebenaran." }] }
         ] },
         { label: "3. Ikhlas", blocks: [
           { type: "callout", tone: "tip", html: "<strong>Ikhlas adalah syarat ibadah diterima.</strong>" },
           { type: "ayat", items: [{ sumber: "QS. az-Zumar [39]: 11",
-            arab: "قُلْ إِنِّي أُمِرْتُ أَنْ أَعْبُدَ اللهَ مُخْلِصًا لَهُ الدِّينَ",
+            arab: "قُلْ اِنِّيْٓ اُمِرْتُ اَنْ اَعْبُدَ اللّٰهَ مُخْلِصًا لَّهُ الدِّيْنَ",
             arti: "Katakanlah, “Sesungguhnya aku diperintahkan agar menyembah Allah dengan ikhlas menaati-Nya dalam (menjalankan) agama.”" }] }
         ] },
         { label: "4. Sesuai tuntunan", blocks: [
           { type: "callout", tone: "tip", html: "<strong>Ibadah harus sesuai tuntunan</strong> Rasulullah ﷺ. Bukti cinta kepada Allah adalah mengikuti Rasul." },
           { type: "ayat", items: [{ sumber: "QS. Ali ‘Imran [3]: 31",
-            arab: "قُلْ إِنْ كُنْتُمْ تُحِبُّونَ اللهَ فَاتَّبِعُونِي يُحْبِبْكُمُ اللهُ وَيَغْفِرْ لَكُمْ ذُنُوبَكُمْ وَاللهُ غَفُورٌ رَحِيمٌ",
+            arab: "قُلْ اِنْ كُنْتُمْ تُحِبُّوْنَ اللّٰهَ فَاتَّبِعُوْنِيْ يُحْبِبْكُمُ اللّٰهُ وَيَغْفِرْ لَكُمْ ذُنُوْبَكُمْ ۗ وَاللّٰهُ غَفُوْرٌ رَّحِيْمٌ",
             arti: "Katakanlah (Muhammad), “Jika kamu mencintai Allah, ikutilah aku, niscaya Allah mencintaimu dan mengampuni dosa-dosamu.” Allah Maha Pengampun, Maha Penyayang." }] }
         ] },
         { label: "5. Seimbang", blocks: [
           { type: "callout", tone: "tip", html: "<strong>Memelihara keseimbangan ruhani dan jasmani</strong> (dunia & akhirat)." },
           { type: "ayat", items: [{ sumber: "QS. al-Qasas [28]: 77",
-            arab: "وَابْتَغِ فِيمَا آتَاكَ اللهُ الدَّارَ الْآخِرَةَ وَلَا تَنْسَ نَصِيبَكَ مِنَ الدُّنْيَا وَأَحْسِنْ كَمَا أَحْسَنَ اللهُ إِلَيْكَ وَلَا تَبْغِ الْفَسَادَ فِي الْأَرْضِ إِنَّ اللهَ لَا يُحِبُّ الْمُفْسِدِينَ",
+            arab: "وَابْتَغِ فِيْمَآ اٰتٰىكَ اللّٰهُ الدَّارَ الْاٰخِرَةَ وَلَا تَنْسَ نَصِيْبَكَ مِنَ الدُّنْيَا وَاَحْسِنْ كَمَآ اَحْسَنَ اللّٰهُ اِلَيْكَ وَلَا تَبْغِ الْفَسَادَ فِى الْاَرْضِ ۗ اِنَّ اللّٰهَ لَا يُحِبُّ الْمُفْسِدِيْنَ",
             arti: "Dan carilah (pahala) negeri akhirat dengan apa yang telah dianugerahkan Allah kepadamu, tetapi janganlah kamu lupakan bagianmu di dunia, dan berbuatbaiklah (kepada orang lain) sebagaimana Allah telah berbuat baik kepadamu, dan janganlah kamu berbuat kerusakan di bumi. Sungguh, Allah tidak menyukai orang yang berbuat kerusakan." }] }
         ] },
         { label: "6. Mudah", blocks: [
           { type: "callout", tone: "tip", html: "<strong>Ibadah itu mudah dan meringankan</strong>, tidak membebani di luar kemampuan. Dalilnya <strong>tiga ayat</strong>:" },
           { type: "ayat", items: [
             { sumber: "QS. al-Baqarah [2]: 286",
-              arab: "لَا يُكَلِّفُ اللهُ نَفْسًا إِلَّا وُسْعَهَا لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ",
+              arab: "لَا يُكَلِّفُ اللّٰهُ نَفْسًا اِلَّا وُسْعَهَا ۗ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ",
               arti: "Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya. Dia mendapat (pahala) dari (kebajikan) yang dikerjakannya dan dia mendapat (siksa) dari (kejahatan) yang diperbuatnya." },
             { sumber: "QS. al-Baqarah [2]: 185",
-              arab: "يُرِيدُ اللهُ بِكُمُ الْيُسْرَ وَلَا يُرِيدُ بِكُمُ الْعُسْرَ",
+              arab: "يُرِيْدُ اللّٰهُ بِكُمُ الْيُسْرَ وَلَا يُرِيْدُ بِكُمُ الْعُسْرَ",
               arti: "Allah menghendaki kemudahan bagimu, dan tidak menghendaki kesukaran bagimu." },
             { sumber: "QS. al-Hajj [22]: 78",
-              arab: "وَمَا جَعَلَ عَلَيْكُمْ فِي الدِّينِ مِنْ حَرَجٍ",
+              arab: "وَمَا جَعَلَ عَلَيْكُمْ فِى الدِّيْنِ مِنْ حَرَجٍ",
               arti: "…dan Dia tidak menjadikan kesukaran untukmu dalam agama." }
           ] }
         ] }
@@ -187,12 +187,12 @@ module.exports = {
       title: "Manusia sebagai Khalifah di Bumi",
       items: [
         { sumber: "QS. al-Baqarah [2]: 30", tone: "sky",
-          arab: "وَإِذْ قَالَ رَبُّكَ لِلْمَلَائِكَةِ إِنِّي جَاعِلٌ فِي الْأَرْضِ خَلِيفَةً",
+          arab: "وَاِذْ قَالَ رَبُّكَ لِلْمَلٰۤىِٕكَةِ اِنِّيْ جَاعِلٌ فِى الْاَرْضِ خَلِيْفَةً",
           arti: "Dan (ingatlah, wahai Muhammad) ketika Tuhanmu berfirman kepada para malaikat: “Sesungguhnya Aku hendak menjadikan seorang khalifah di muka bumi.”" },
         { title: "Tugas Khalifah 1: Ma’rifatullah (mengenal Allah)", sumber: "QS. ath-Thalaq [65]: 12", tone: "emerald",
-          arab: "اللهُ الَّذِي خَلَقَ سَبْعَ سَمَاوَاتٍ وَمِنَ الْأَرْضِ مِثْلَهُنَّ يَتَنَزَّلُ الْأَمْرُ بَيْنَهُنَّ لِتَعْلَمُوا أَنَّ اللهَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ وَأَنَّ اللهَ قَدْ أَحَاطَ بِكُلِّ شَيْءٍ عِلْمًا",
+          arab: "اَللّٰهُ الَّذِيْ خَلَقَ سَبْعَ سَمٰوٰتٍ وَّمِنَ الْاَرْضِ مِثْلَهُنَّ ۗ يَتَنَزَّلُ الْاَمْرُ بَيْنَهُنَّ لِتَعْلَمُوْٓا اَنَّ اللّٰهَ عَلٰى كُلِّ شَيْءٍ قَدِيْرٌ ۙ وَّاَنَّ اللّٰهَ قَدْ اَحَاطَ بِكُلِّ شَيْءٍ عِلْمًا",
           arti: "Allah-lah yang menciptakan tujuh langit dan seperti itu pula bumi. Perintah Allah berlaku padanya, <strong>agar kamu mengetahui</strong> bahwasanya Allah Mahakuasa atas segala sesuatu, dan sesungguhnya Allah ilmu-Nya benar-benar meliputi segala sesuatu.",
-          note: "Kata kunci <strong>لِتَعْلَمُوا</strong> (<em>litaʿlamū</em> = agar kamu mengetahui): alam diciptakan supaya manusia <strong>mengenal Allah</strong>." }
+          note: "Kata kunci <strong>لِتَعْلَمُوْٓا</strong> (<em>litaʿlamū</em> = agar kamu mengetahui): alam diciptakan supaya manusia <strong>mengenal Allah</strong>." }
       ]
     },
     {
@@ -214,13 +214,13 @@ module.exports = {
       title: "Dalil Tauhid Asma’ wa Shifat",
       items: [
         { sumber: "QS. al-A‘raf [7]: 180", tone: "violet",
-          arab: "وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا",
+          arab: "وَلِلّٰهِ الْاَسْمَاۤءُ الْحُسْنٰى فَادْعُوْهُ بِهَا",
           arti: "Dan Allah memiliki Asma’ul Husna (nama-nama yang terbaik), maka bermohonlah kepada-Nya dengan menyebutnya." },
         { sumber: "QS. al-Isra’ [17]: 110", tone: "violet",
-          arab: "قُلِ ادْعُوا اللهَ أَوِ ادْعُوا الرَّحْمَٰنَ أَيًّا مَا تَدْعُوا فَلَهُ الْأَسْمَاءُ الْحُسْنَىٰ",
+          arab: "قُلِ ادْعُوا اللّٰهَ اَوِ ادْعُوا الرَّحْمٰنَ ۗ اَيًّا مَّا تَدْعُوْا فَلَهُ الْاَسْمَاۤءُ الْحُسْنٰى",
           arti: "Katakanlah (Muhammad), “Serulah Allah atau serulah Ar-Rahman. Dengan nama mana saja kamu dapat menyeru, karena Dia mempunyai nama-nama yang terbaik (Asma’ul Husna).”" },
         { sumber: "QS. al-Hasyr [59]: 23–24", tone: "violet",
-          arab: "هُوَ اللهُ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْمَلِكُ الْقُدُّوسُ السَّلَامُ الْمُؤْمِنُ الْمُهَيْمِنُ الْعَزِيزُ الْجَبَّارُ الْمُتَكَبِّرُ سُبْحَانَ اللهِ عَمَّا يُشْرِكُونَ ۝ هُوَ اللهُ الْخَالِقُ الْبَارِئُ الْمُصَوِّرُ لَهُ الْأَسْمَاءُ الْحُسْنَىٰ يُسَبِّحُ لَهُ مَا فِي السَّمَاوَاتِ وَالْأَرْضِ وَهُوَ الْعَزِيزُ الْحَكِيمُ",
+          arab: "هُوَ اللّٰهُ الَّذِيْ لَآ اِلٰهَ اِلَّا هُوَ ۚ اَلْمَلِكُ الْقُدُّوْسُ السَّلٰمُ الْمُؤْمِنُ الْمُهَيْمِنُ الْعَزِيْزُ الْجَبَّارُ الْمُتَكَبِّرُ ۗ سُبْحٰنَ اللّٰهِ عَمَّا يُشْرِكُوْنَ ۝ هُوَ اللّٰهُ الْخَالِقُ الْبَارِئُ الْمُصَوِّرُ لَهُ الْاَسْمَاۤءُ الْحُسْنٰى ۗ يُسَبِّحُ لَهٗ مَا فِى السَّمٰوٰتِ وَالْاَرْضِ ۚ وَهُوَ الْعَزِيْزُ الْحَكِيْمُ",
           arti: "Dialah Allah, tidak ada tuhan selain Dia. Maharaja, Yang Mahasuci, Yang Mahasejahtera, Yang Menjaga Keamanan, Pemelihara Keselamatan, Yang Mahaperkasa, Yang Mahakuasa, Yang Memiliki Segala Keagungan. Mahasuci Allah dari apa yang mereka persekutukan. Dialah Allah Yang Menciptakan, Yang Mengadakan, Yang Membentuk Rupa, Dia memiliki nama-nama yang indah. Apa yang di langit dan di bumi bertasbih kepada-Nya. Dan Dialah Yang Mahaperkasa, Mahabijaksana." }
       ]
     }
@@ -307,7 +307,7 @@ module.exports = {
     { tag: "Iman", q: "Sebutkan 6 rukun iman secara berurutan!", a: "Iman kepada (1) Allah, (2) Malaikat, (3) Kitab-kitab, (4) Rasul, (5) Hari Akhir, (6) Qadha & Qadar." },
     { tag: "Iman", q: "Bagaimana Muhammad Abduh mendefinisikan orang beriman?", a: "Orang dengan kepercayaan yang sampai dapat <strong>menguasai kehendak atau keinginannya</strong> (rujukan QS. al-‘Ankabut: 1–4)." },
     { tag: "Hidup", q: "Urutkan perjalanan hidup manusia!", a: "Alam Ruh → Alam Dunia → Alam Kubur (Barzakh) → Alam Akhirat → Surga / Neraka." },
-    { tag: "Ayat", q: "Ayat yang menegaskan manusia tidak diciptakan main-main?", a: "QS. al-Mu’minun: 115<br>أَفَحَسِبْتُمْ أَنَّمَا خَلَقْنَاكُمْ عَبَثًا" },
+    { tag: "Ayat", q: "Ayat yang menegaskan manusia tidak diciptakan main-main?", a: "QS. al-Mu’minun: 115<br>اَفَحَسِبْتُمْ اَنَّمَا خَلَقْنٰكُمْ عَبَثًا" },
     { tag: "Ibadah", q: "Arti ibadah secara etimologi?", a: "Dari عَبَدَ – يَعْبُدُ – عِبَادَةً: <strong>merendahkan diri, tunduk, dan patuh</strong> (at-tadzallul, al-khudhu‘, al-inqiyad)." },
     { tag: "Ibadah", q: "Arti ibadah secara terminologi?", a: "Nama yang mencakup <strong>segala yang dicintai & diridai Allah</strong>, berupa ucapan dan perbuatan, yang lahir maupun batin." },
     { tag: "Syarat", q: "Apa 2 syarat diterimanya ibadah?", a: "(1) <strong>Ikhlas</strong> karena Allah, bebas syirik besar & kecil ← syahadat <em>Laa ilaaha illallah</em>.<br>(2) <strong>Sesuai tuntunan Rasul</strong> ← syahadat <em>Muhammad Rasulullah</em>." },

@@ -142,7 +142,7 @@ module.exports = {
         desc: "Dalil populer yang melengkapi slide. Gunakan sebagai penguat; tetap utamakan penjelasan dosen.",
         items: [
           { title: "Tujuan diciptakannya manusia", sumber: "QS. adz-Dzariyat [51]: 56", tone: "emerald",
-            arab: "وَمَا خَلَقْتُ الْجِنَّ وَالْإِنْسَ إِلَّا لِيَعْبُدُونِ",
+            arab: "وَمَا خَلَقْتُ الْجِنَّ وَالْاِنْسَ اِلَّا لِيَعْبُدُوْنِ",
             arti: "Aku tidak menciptakan jin dan manusia melainkan agar mereka beribadah kepada-Ku.",
             note: "Menjawab QS. al-Mu’minun 115: manusia tidak diciptakan main-main, tetapi untuk beribadah." },
           { title: "Dalil syarat 1: ikhlas (niat)", sumber: "HR. al-Bukhari & Muslim", tone: "amber",
