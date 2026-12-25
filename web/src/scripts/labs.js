@@ -1306,4 +1306,189 @@ const LAB_ANGKA = {
   }
 };
 
-const LABS = { 'lab-5k': LAB_5K, 'lab-imbuhan': LAB_IMBUHAN, 'lab-kalimat': LAB_KALIMAT, 'lab-kalimat-en': LAB_SENTENCE, 'lab-jam': LAB_CLOCK, 'lab-rute': LAB_ROUTE, 'lab-bedah': LAB_BEDAH, 'lab-periksa': LAB_PERIKSA, 'lab-paragraf': LAB_PARAGRAF, 'lab-judul': LAB_JUDUL, 'lab-pustaka': LAB_PUSTAKA, 'lab-tanya': LAB_TANYA, 'lab-banding': LAB_BANDING, 'lab-angka': LAB_ANGKA };
+// ---------------------------------------------------------------------
+//  AIK P15: hafalan ayat (tutup kata, sambung potongan, susun potongan)
+//  Teks ayat ada di sumber/ayat_aik_p15.js. Urutan pilihan dibuat dari nomor soal (bukan acak) supaya bisa dites.
+// ---------------------------------------------------------------------
+const HAF_MODE = { baca: 'Dengar dan tajwid', tutup: 'Tutup kata', sambung: 'Sambung potongan', susun: 'Susun potongan' };
+const HAF_LEVEL = ['Lihat semua', 'Tutup sebagian', 'Tutup separuh', 'Kata awal saja', 'Tutup semua'];
+const hafSemua = d => d.ayat.flatMap((a, ai) => a.potong.map((p, pi) => Object.assign({ no: a.no, ai, pi, dari: a.potong.length }, p)));
+const hafAr = p => p.kata.join(' ');
+const hafTutup = (lv, wi) => lv === 4 || (lv === 3 && wi > 0) || (lv === 2 && wi % 2 === 1) || (lv === 1 && wi % 4 === 2);
+function hafAcak(arr, seed) { // acak tetap: seed sama → urutan sama
+  const a = arr.slice(); let x = seed * 7919 + 17;
+  for (let i = a.length - 1; i > 0; i--) { x = (x * 1103515245 + 12345) % 2147483648; const j = Math.floor(x / 65536) % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+// Pilihan untuk "sambung": lanjutan yang benar + 3 pengecoh. Potongan yang kata awalnya sama didahulukan karena itu yang sering tertukar.
+function hafPilihan(d, q, putaran) {
+  const S = hafSemua(d), benar = q + 1, awal = i => S[i].kata[0];
+  const lain = hafAcak(S.map((_, i) => i).filter(i => i !== q && i !== benar), q + putaran * 31);
+  const mirip = lain.filter(i => awal(i) === awal(benar));
+  return hafAcak([benar, ...mirip, ...lain.filter(i => !mirip.includes(i))].slice(0, 4), q * 3 + putaran + 1);
+}
+function hafUrutan(d, ai, putaran) { // urutan awal "susun", tidak boleh kebetulan sudah benar
+  const asli = d.ayat[ai].potong.map((_, i) => i);
+  for (let k = 0; ; k++) { const a = hafAcak(asli, ai + 5 + putaran * 13 + k * 101); if (a.some((v, i) => v !== i)) return a; }
+}
+const hafTeks = (html, cls = '') => `<span class="ayat-ar block ${cls}" dir="rtl" lang="ar">${html}</span>`;
+// Suara murattal: satu pemutar untuk seluruh halaman. Berkas per ayat dari CDN Islamic Network, cadangannya EveryAyah.
+const HAF_QARI = [
+  { nama: 'as-Sudais', id: 'ar.abdurrahmaansudais', ea: 'Abdurrahmaan_As-Sudais_64kbps' },
+  { nama: 'al-Mu‘aiqly', id: 'ar.mahermuaiqly', ea: 'Maher_AlMuaiqly_64kbps' }
+];
+const HAF_PUTAR = { el: null, n: 0, s: null };
+// Nomor ayat dihitung dari awal mushaf: 7 ayat al-Fatihah + nomor ayat al-Baqarah
+// Huruf Arab di tengah kalimat Latin diisolasi supaya urutannya tidak terbalik.
+const hafCampur = t => esc(t).replace(/[\u0600-\u06FF]+/g, '<bdi lang="ar">$&</bdi>');
+const hafUrl = (q, no, cadangan) => cadangan ? `https://everyayah.com/data/${HAF_QARI[q].ea}/002${no}.mp3` : `https://cdn.islamic.network/quran/audio/64/${HAF_QARI[q].id}/${7 + no}.mp3`;
+function hafStop(status) {
+  const P = HAF_PUTAR; if (P.el) { P.el.onended = P.el.onerror = P.el.onplaying = P.el.ontimeupdate = null; P.el.pause(); P.el = null; }
+  const n = P.n, s = P.s; P.s = null;
+  if (s && s.suara) { s.suara = status ? Object.assign(s.suara, { st: status }) : null; if (BLOCKS[n] && BLOCKS[n].state === s) refreshBlock(n); }
+}
+function hafMain(d, s, n, cadangan) {
+  const P = HAF_PUTAR, u = s.suara, el = P.el || (P.el = new Audio());
+  P.n = n; P.s = s; el.src = hafUrl(s.qari, u.antre[u.i], cadangan); el.defaultPlaybackRate = el.playbackRate = s.cepat;
+  const gambar = () => { if (BLOCKS[n] && BLOCKS[n].state === s) refreshBlock(n); };
+  el.onplaying = () => { if (u.st !== 'main') { u.st = 'main'; gambar(); } };
+  el.onerror = () => { if (!cadangan) hafMain(d, s, n, true); else hafStop('galat'); };
+  el.ontimeupdate = () => { if (!(BLOCKS[n] && BLOCKS[n].state === s && document.getElementById('blk-' + n))) hafStop(); }; // pindah halaman: berhenti
+  el.onended = () => { if (++u.ke < s.ulang) { hafMain(d, s, n, cadangan); gambar(); } else if (++u.i < u.antre.length) { u.ke = 0; hafMain(d, s, n); gambar(); } else hafStop(); };
+  const p = el.play(); if (p) p.catch(e => { if (e && e.name === 'NotAllowedError') { u.st = 'jeda'; gambar(); } });
+}
+// Kelas warna tiap kelompok hukum. Kelompoknya juga ditulis di penjelasan, jadi tidak hanya mengandalkan warna.
+const HAF_WARNA = { nun: 'bg-emerald-100 border-emerald-600', mim: 'bg-sky-100 border-sky-600', mad: 'bg-rose-100 border-rose-500', qalqalah: 'bg-violet-100 border-violet-600', lam: 'bg-amber-100 border-amber-600', huruf: 'bg-slate-100 border-slate-500' };
+const hafAyatKe = (d, s) => s.a === d.ayat.length ? d.ayat.map(a => a.no) : [d.ayat[s.a].no];
+const LAB_HAFALAN = {
+  init: d => ({ m: d.mode[0], a: 0, lv: 0, latin: true, arti: true, buka: {}, q: 0, putaran: 0, salah: {}, jadi: false, skor: 0, usai: false, ambil: [], keliru: null, luput: 0, qari: 0, cepat: 1, ulang: 1, suara: null, hukum: null }),
+  render(d, s, n) {
+    const tab = d.mode.length > 1 ? `<div class="flex flex-wrap gap-1.5 mb-3" role="group" aria-label="Pilih latihan">${d.mode.map(m => labBtn(n, 'mode', m, HAF_MODE[m], m === s.m)).join('')}</div>` : '';
+    return tab + LAB_HAFALAN[s.m](d, s, n);
+  },
+  pilihAyat: (d, s, n, semua) => `<div class="flex flex-wrap gap-1.5" role="group" aria-label="Pilih ayat">${d.ayat.map((a, i) => labBtn(n, 'ayat', i, 'Ayat ' + a.no, i === s.a)).join('')}${semua ? labBtn(n, 'ayat', d.ayat.length, 'Semuanya', s.a === d.ayat.length) : ''}</div>`,
+  suara(d, s, n) {
+    const u = s.suara, jalan = u && (u.st === 'main' || u.st === 'muat'), nos = hafAyatKe(d, s);
+    return `<div class="rounded-xl border-[1.5px] border-ink bg-indigo-50 p-3 space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button ${act(n, 'putar')} class="px-4 py-2.5 rounded-xl text-sm font-bold bg-ink text-white">${jalan ? '⏸ Jeda' : u && u.st === 'jeda' ? '▶ Lanjutkan' : `▶ Putar ${nos.length > 1 ? 'ketiga ayat' : 'ayat ' + nos[0]}`}</button>
+          ${u && u.st !== 'galat' ? `<button ${act(n, 'henti')} class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white border border-slate-300 text-slate-700 hover:border-ink">⏹ Berhenti</button>` : ''}
+          <span class="text-sm text-slate-700" aria-live="polite">${!u ? '' : u.st === 'galat' ? '' : `${u.st === 'muat' ? 'Memuat' : u.st === 'jeda' ? 'Dijeda di' : 'Memutar'} ayat ${u.antre[u.i]}${s.ulang > 1 ? `, putaran ${u.ke + 1} dari ${s.ulang}` : ''}`}</span>
+        </div>
+        ${u && u.st === 'galat' ? `<p role="alert" class="text-sm text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">Suara gagal dimuat. Pemutar ini butuh internet. Kalau sudah tersambung tetapi tetap gagal, dengarkan di <a class="underline font-bold" href="https://quran.com/2/284-286" target="_blank" rel="noopener">Quran.com</a>.</p>` : ''}
+        <div class="grid gap-3 sm:grid-cols-3">
+          <div>${labCap('Suara')}<div class="mt-1 flex flex-wrap gap-1.5" role="group" aria-label="Suara">${HAF_QARI.map((q, i) => labBtn(n, 'qari', i, q.nama, i === s.qari)).join('')}</div></div>
+          <div>${labCap('Kecepatan')}<div class="mt-1 flex flex-wrap gap-1.5" role="group" aria-label="Kecepatan">${[[1, 'Biasa'], [0.75, 'Pelan']].map(([v, l]) => labBtn(n, 'cepat', v, l, v === s.cepat)).join('')}</div></div>
+          <div>${labCap('Ulangi tiap ayat')}<div class="mt-1 flex flex-wrap gap-1.5" role="group" aria-label="Ulangi tiap ayat">${[1, 3, 5].map(v => labBtn(n, 'ulangi', v, v + '×', v === s.ulang)).join('')}</div></div>
+        </div>
+        <p class="text-xs text-slate-600">Murattal Syekh Abdurrahman as-Sudais dan Syekh Maher al-Mu‘aiqly, imam Masjidil Haram, Makkah. Rekaman: Islamic Network dan EveryAyah.</p>
+      </div>`;
+  },
+  baca(d, s, n) {
+    const J = d.tajwid, P = hafSemua(d).filter(p => s.a === d.ayat.length || p.ai === s.a);
+    const baris = p => {
+      const T = J.TANDA[p.no][p.pi], id = i => `${p.no}:${p.pi}:${i}`, buka = T.findIndex((_, i) => s.hukum === id(i));
+      let html = '';
+      for (let i = 0; i < p.kata.length; i++) {
+        const t = T.findIndex(x => x.k[0] === i);
+        if (t < 0) { html += `<span>${esc(p.kata[i])}</span>`; continue; }
+        const x = T[t], on = t === buka;
+        html += `<button ${act(n, 'hukum', id(t))} aria-expanded="${on}" class="rounded-md px-1 border-b-[3px] ${HAF_WARNA[J.HUKUM[x.h[0]].grup]} ${on ? 'ring-2 ring-ink' : 'hover:ring-1 hover:ring-ink'}">${esc(p.kata.slice(x.k[0], x.k[1] + 1).join(' '))}</button>`;
+        i = x.k[1];
+      }
+      const x = T[buka];
+      return `<li class="rounded-xl border border-slate-200 bg-white p-3">
+        <div class="text-xs font-bold text-slate-500">${s.a === d.ayat.length ? `Ayat ${p.no}, potongan` : 'Potongan'} ${p.pi + 1}</div>
+        <div class="ayat-ar flex flex-wrap gap-x-1.5 gap-y-1" dir="rtl" lang="ar">${html}</div>
+        <p class="mt-1 text-sm sm:text-base italic text-slate-700">${esc(p.latin)}</p>
+        <p class="mt-1 text-sm text-slate-600">${esc(p.arti)}</p>
+        ${x ? `<div class="mt-2 rounded-lg border border-slate-300 bg-slate-50 p-3 space-y-2" aria-live="polite">
+          <p class="text-sm text-slate-800">Dibaca <strong class="stabilo">${esc(x.bunyi)}</strong>. ${hafCampur(x.ket)}</p>
+          <ul class="space-y-1.5">${x.h.map(h => `<li class="text-sm text-slate-700"><span class="inline-block px-1.5 rounded border-b-[3px] font-bold text-slate-900 ${HAF_WARNA[J.HUKUM[h].grup]}">${esc(J.HUKUM[h].nama)}</span> ${hafCampur(J.HUKUM[h].cara)}</li>`).join('')}</ul></div>` : ''}
+      </li>`;
+    };
+    return `<div class="space-y-3">${LAB_HAFALAN.pilihAyat(d, s, n, true)}${LAB_HAFALAN.suara(d, s, n)}
+      <div class="flex flex-wrap gap-1.5 text-xs font-bold text-slate-900">${Object.entries(J.GRUP).map(([g, l]) => `<span class="px-2 py-0.5 rounded border-b-[3px] ${HAF_WARNA[g]}">${esc(l)}</span>`).join('')}</div>
+      <p class="text-sm text-slate-600">Klik bagian yang berwarna untuk melihat hukum tajwid dan cara membacanya. Dalam tulisan Latin penjelasan, <strong>ñ</strong> berarti nun yang disamarkan (ikhfa).</p>
+      <ol class="space-y-2">${P.map(baris).join('')}</ol></div>`;
+  },
+  tutup(d, s, n) {
+    const P = hafSemua(d).map((p, k) => Object.assign(p, { k })).filter(p => s.a === d.ayat.length || p.ai === s.a);
+    const total = P.reduce((t, p) => t + p.kata.filter((_, i) => hafTutup(s.lv, i)).length, 0);
+    const intip = P.reduce((t, p) => t + p.kata.filter((_, i) => hafTutup(s.lv, i) && s.buka[p.k + ':' + i]).length, 0);
+    const baris = p => `<li class="rounded-xl border border-slate-200 bg-white p-3">
+        <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-500"><span>${s.a === d.ayat.length ? `Ayat ${p.no}, ` : ''}${s.a === d.ayat.length ? 'potongan' : 'Potongan'} ${p.pi + 1}</span></div>
+        <div class="ayat-ar flex flex-wrap gap-x-1.5" dir="rtl" lang="ar">${p.kata.map((w, i) => hafTutup(s.lv, i) && !s.buka[p.k + ':' + i]
+          ? `<button ${act(n, 'buka', p.k + ':' + i)} aria-label="Buka kata ke-${i + 1}" lang="id" class="haf-tutup rounded-md border-[1.5px] border-dashed border-slate-400 bg-slate-100 hover:border-ink"><span class="invisible" aria-hidden="true">${esc(w)}</span></button>`
+          : `<span class="${hafTutup(s.lv, i) ? 'stabilo' : ''}">${esc(w)}</span>`).join('')}</div>
+        ${s.latin ? `<p class="mt-1 text-sm italic text-slate-600">${esc(p.latin)}</p>` : ''}
+        ${s.arti ? `<p class="mt-1 text-sm text-slate-700">${esc(p.arti)}</p>` : ''}
+      </li>`;
+    return `<div class="space-y-3">${LAB_HAFALAN.pilihAyat(d, s, n, true)}
+      <div>${labCap('Seberapa banyak yang ditutup')}<div class="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Seberapa banyak yang ditutup">${HAF_LEVEL.map((t, i) => labBtn(n, 'lv', i, t, i === s.lv)).join('')}</div></div>
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Bantuan">${labBtn(n, 'latin', '', 'Latin', s.latin)}${labBtn(n, 'arti', '', 'Arti', s.arti)}${intip ? `<button ${act(n, 'tutupLagi')} class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-indigo-100">↺ Tutup lagi</button>` : ''}</div>
+      <p class="text-sm text-slate-600" aria-live="polite">${!total ? 'Baca sambil melihat dulu, lalu naikkan tingkat tutupnya.' : `${total} kata ditutup, ${intip} dibuka. ${intip ? 'Kata yang dibuka diberi stabilo: ulangi bagian itu.' : 'Bacalah sampai habis. Klik kotak hanya kalau lupa.'}`}</p>
+      <ol class="space-y-2">${P.map(baris).join('')}</ol></div>`;
+  },
+  sambung(d, s, n) {
+    const S = hafSemua(d), jml = S.length - 1;
+    if (s.usai) return `<div class="rounded-xl border-[1.5px] border-ink bg-emerald-50 p-4 space-y-2" aria-live="polite">
+        <div class="font-display text-lg font-extrabold text-emerald-800">Selesai: ${s.skor} dari ${jml} benar pada percobaan pertama</div>
+        <p class="text-sm text-slate-700">${s.skor === jml ? 'Semua sambungan sudah tepat. Lanjutkan dengan membaca ketiga ayat tanpa melihat.' : 'Sambungan yang sempat keliru muncul lagi di putaran berikutnya. Ulangi sampai semuanya benar pada percobaan pertama.'}</p>
+        <button ${act(n, 'ulang')} class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-ink text-white">↺ Ulangi</button></div>`;
+    const p = S[s.q], b = S[s.q + 1], salah = s.salah[s.q] || [];
+    const opsi = hafPilihan(d, s.q, s.putaran).map(i => {
+      const x = S[i], ok = s.jadi && i === s.q + 1, no = salah.includes(i);
+      return `<button ${act(n, 'jawab', i)} ${s.jadi || no ? 'disabled' : ''} class="block w-full rounded-xl border-[1.5px] px-3 py-1 ${ok ? 'border-emerald-500 bg-emerald-50' : no ? 'border-rose-300 bg-rose-50 opacity-70' : 'border-slate-300 bg-white hover:border-ink'}">${hafTeks(esc(hafAr(x)))}</button>`;
+    }).join('');
+    const akhir = salah.length ? S[salah[salah.length - 1]] : null;
+    return `<div class="space-y-3"><p class="text-xs font-bold text-slate-500">Sambungan ${s.q + 1} dari ${jml}</p>
+      <div class="rounded-xl border-[1.5px] border-ink bg-indigo-50 p-3">${labCap(`Ayat ${p.no}, potongan ${p.pi + 1}`)}${hafTeks(esc(hafAr(p)))}</div>
+      <p class="text-sm font-bold text-slate-800">${b.ai !== p.ai ? `Ayat ${p.no} selesai. Bagaimana ayat ${b.no} dimulai?` : 'Apa lanjutannya?'}</p>
+      <div class="space-y-2">${opsi}</div>
+      <div aria-live="polite">${s.jadi ? `<div class="rounded-xl border border-emerald-400 bg-emerald-50 p-3 space-y-1"><p class="text-sm font-bold text-emerald-900">✓ Benar.</p><p class="text-sm italic text-slate-600">${esc(b.latin)}</p><p class="text-sm text-slate-700">${esc(b.arti)}</p>
+          <button ${act(n, 'lanjut')} class="mt-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-ink text-white">${s.q + 1 < jml ? 'Lanjut →' : 'Lihat hasil'}</button></div>`
+        : akhir ? `<p class="text-sm text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">Itu potongan ke-${akhir.pi + 1} ayat ${akhir.no}: <em>${esc(akhir.latin)}</em>. Ingat artinya: sesudah ini tentang “${esc(b.arti.replace(/^\(.*?\),?\s*/, '').replace(/[“”]/g, ''))}”</p>` : ''}</div></div>`;
+  },
+  susun(d, s, n) {
+    const ai = Math.min(s.a, d.ayat.length - 1), a = d.ayat[ai], sisa = hafUrutan(d, ai, s.putaran).filter(i => !s.ambil.includes(i)), usai = !sisa.length;
+    return `<div class="space-y-3">${LAB_HAFALAN.pilihAyat(d, Object.assign({}, s, { a: ai }), n, false)}
+      <p class="text-sm text-slate-600">Klik potongan sesuai urutan ayat ${a.no}, dari awal sampai akhir.</p>
+      <ol class="rounded-xl border-[1.5px] border-ink bg-indigo-50 p-3 min-h-[4rem]" aria-label="Potongan yang sudah tersusun">${s.ambil.map(i => `<li class="flex items-start gap-2 border-b border-slate-200 last:border-0"><span class="mt-3 text-xs font-bold text-slate-500">${i + 1}</span>${hafTeks(esc(hafAr(a.potong[i])), 'flex-1')}</li>`).join('') || '<li class="text-sm text-slate-500">Belum ada potongan.</li>'}</ol>
+      ${usai ? '' : `<div class="space-y-2">${sisa.map(i => `<button ${act(n, 'ambil', i)} class="block w-full rounded-xl border-[1.5px] px-3 py-1 ${s.keliru === i ? 'border-rose-300 bg-rose-50' : 'border-slate-300 bg-white hover:border-ink'}">${hafTeks(esc(hafAr(a.potong[i])))}</button>`).join('')}</div>`}
+      <div aria-live="polite">${usai ? `<div class="rounded-xl border border-emerald-400 bg-emerald-50 p-3 space-y-1"><p class="text-sm font-bold text-emerald-900">✓ Ayat ${a.no} tersusun, ${s.luput ? `${s.luput} kali keliru` : 'tanpa keliru'}.</p><p class="text-sm text-slate-700">${esc(a.arti)}</p></div>`
+        : s.keliru != null ? `<p class="text-sm text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">Belum. ${s.ambil.length ? 'Berikutnya' : 'Ayat ini dimulai dengan'} yang artinya: “${esc(a.potong[s.ambil.length].arti.replace(/[“”]/g, ''))}”</p>` : ''}</div>
+      ${s.ambil.length ? `<button ${act(n, 'acak')} class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-indigo-100">↺ Susun lagi</button>` : ''}</div>`;
+  },
+  on: {
+    putar(d, s, _, n) {
+      const P = HAF_PUTAR, u = s.suara;
+      if (u && P.s === s && P.el && u.st !== 'galat') {
+        if (u.st === 'jeda') { u.st = 'muat'; const p = P.el.play(); if (p) p.catch(() => {}); } else { u.st = 'jeda'; P.el.pause(); }
+        return;
+      }
+      hafStop(); s.suara = { antre: hafAyatKe(d, s), i: 0, ke: 0, st: 'muat' }; hafMain(d, s, n);
+    },
+    henti() { hafStop(); },
+    qari(d, s, i) { hafStop(); s.suara = null; s.qari = +i; },
+    cepat(d, s, v) { s.cepat = +v; if (HAF_PUTAR.s === s && HAF_PUTAR.el) HAF_PUTAR.el.defaultPlaybackRate = HAF_PUTAR.el.playbackRate = s.cepat; },
+    ulangi(d, s, v) { s.ulang = +v; },
+    hukum(d, s, k) { s.hukum = s.hukum === k ? null : k; },
+    mode(d, s, m) { hafStop(); s.m = m; if (m === 'susun') s.a = Math.min(s.a, d.ayat.length - 1); s.ambil = []; s.keliru = null; s.luput = 0; },
+    ayat(d, s, i) { hafStop(); s.suara = null; s.hukum = null; s.a = +i; s.buka = {}; s.ambil = []; s.keliru = null; s.luput = 0; },
+    lv(d, s, i) { s.lv = +i; s.buka = {}; if (s.lv >= 2) s.latin = false; },
+    latin(d, s) { s.latin = !s.latin; }, arti(d, s) { s.arti = !s.arti; },
+    buka(d, s, k) { s.buka[k] = true; },
+    tutupLagi(d, s) { s.buka = {}; },
+    jawab(d, s, i) {
+      if (s.jadi || s.usai) return;
+      if (+i === s.q + 1) { s.jadi = true; if (!s.salah[s.q]) s.skor++; } else (s.salah[s.q] = s.salah[s.q] || []).push(+i);
+    },
+    lanjut(d, s) { if (!s.jadi) return; s.jadi = false; if (s.q + 1 < hafSemua(d).length - 1) s.q++; else s.usai = true; },
+    ulang(d, s) { s.q = 0; s.skor = 0; s.salah = {}; s.usai = false; s.jadi = false; s.putaran++; },
+    ambil(d, s, i) { if (+i === s.ambil.length) { s.ambil.push(+i); s.keliru = null; } else { s.keliru = +i; s.luput++; } },
+    acak(d, s) { s.ambil = []; s.keliru = null; s.luput = 0; s.putaran++; }
+  }
+};
+
+const LABS = { 'lab-5k': LAB_5K, 'lab-imbuhan': LAB_IMBUHAN, 'lab-kalimat': LAB_KALIMAT, 'lab-kalimat-en': LAB_SENTENCE, 'lab-jam': LAB_CLOCK, 'lab-rute': LAB_ROUTE, 'lab-bedah': LAB_BEDAH, 'lab-periksa': LAB_PERIKSA, 'lab-paragraf': LAB_PARAGRAF, 'lab-judul': LAB_JUDUL, 'lab-pustaka': LAB_PUSTAKA, 'lab-tanya': LAB_TANYA, 'lab-banding': LAB_BANDING, 'lab-angka': LAB_ANGKA, 'lab-hafalan': LAB_HAFALAN };

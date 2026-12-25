@@ -348,6 +348,23 @@ try {
   if (!(await page.locator('#appMain').getByText('two hundred and fifty thousand', { exact: true }).count())) fail('lab-angka BIng P13 salah membaca 250,000');
   if (!(await angka.evaluate(el => document.activeElement === el))) fail('lab-angka BIng P13 kehilangan fokus saat mengetik');
 
+  cur = 'AIK P15: hafalan';
+  {
+    const main = page.locator('#appMain');
+    const diminta = [];
+    const suara = /cdn\.islamic\.network|everyayah\.com/;
+    await page.route(suara, r => { diminta.push(new URL(r.request().url()).host); return r.abort(); });
+    await visit('aik', 'p15', 'materi');
+    await main.getByRole('button', { name: /شَاۤءُ/ }).first().click();
+    if (!(await main.getByText('Idgham bighunnah', { exact: true }).count())) fail('lab-hafalan AIK P15 tidak menampilkan hukum tajwid');
+    await main.getByRole('button', { name: '▶ Putar ayat 284' }).click();
+    await main.getByText('Suara gagal dimuat').waitFor({ timeout: 5000 }).catch(() => fail('lab-hafalan AIK P15 tidak memberi tahu saat suara gagal dimuat'));
+    if (diminta.join() !== 'cdn.islamic.network,everyayah.com') fail(`lab-hafalan AIK P15 tidak memakai sumber suara cadangan (${diminta.join()})`);
+    await page.unroute(suara);
+    await visit('aik', 'p15', 'simulator');
+    if (!(await main.getByText('Apa lanjutannya?').count())) fail('lab-hafalan AIK P15 tidak menampilkan latihan sambung potongan');
+  }
+
   cur = 'Web P7–P8: perilaku dan penyimpanan draf';
   for (const [meeting, labs] of [['p7', [4, 6]], ['p8', [13]]]) {
     await visit(web, meeting, 'simulator');
