@@ -1825,11 +1825,15 @@ const CARI = { idx: {}, loads: {}, scope: null, q: '', timer: 0, results: [], te
 const CARI_TAB = { l: 'materi', c: 'cheatsheet', s: 'simulator', f: 'flashcard', q: 'quiz' };
 const CARI_TAB_NAME = { l: 'Materi', c: 'Cheat Sheet', s: 'Simulator', f: 'Flashcard', q: 'Kuis' };
 const CARI_W = { l: 3, c: 3, s: 2, f: 1, q: 1 };
-// Huruf kecil, tanpa tanda aksen, tanda kutip disamakan: "Porta" = "porta", "é" = "e"
-const foldCh = ch => ch.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[‘’`´]/g, "'").replace(/[“”]/g, '"');
+// Huruf kecil, tanpa tanda aksen, tanda kutip disamakan: "Porta" = "porta", "é" = "e".
+// Huruf Arab: harakat, tanda waqaf, dan bentuk alif diabaikan, jadi "يريد" juga menemukan "يُرِيْدُ"
+const AR_TANDA = /[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g;
+const foldCh = ch => ch.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[‘’`´]/g, "'").replace(/[“”]/g, '"').replace(AR_TANDA, '').replace(/ٱ/g, 'ا').replace(/ى/g, 'ي');
 const fold = s => foldCh(String(s));
 // Versi lipat + peta posisi ke teks asli, supaya bagian yang cocok bisa ditandai di teks aslinya
 function foldMap(text) { const chars = [], map = []; for (let i = 0; i < text.length; i++) for (const ch of foldCh(text[i])) { chars.push(ch); map.push(i); } return { f: chars.join(''), map }; }
+// Sorotan tidak memotong huruf Arab dari harakatnya
+const ujungHuruf = (s, b) => { while (b < s.length && s[b].search(AR_TANDA) === 0) b++; return b; };
 const cariCourses = () => LIB.filter(c => c.meetings.some(m => !m._imported));
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function loadSearchIndex(cid) {
@@ -1864,7 +1868,7 @@ function searchIndex(ix, terms) {
 }
 function snippetHTML(text, terms, max = 230) {
   const { f, map } = foldMap(text), rs = [];
-  terms.forEach(t => { let p = f.indexOf(t); while (p >= 0) { rs.push([map[p], map[p + t.length - 1] + 1]); p = f.indexOf(t, p + t.length); } });
+  terms.forEach(t => { let p = f.indexOf(t); while (p >= 0) { rs.push([map[p], ujungHuruf(text, map[p + t.length - 1] + 1)]); p = f.indexOf(t, p + t.length); } });
   rs.sort((a, b) => a[0] - b[0]);
   const mr = []; rs.forEach(r => { const l = mr[mr.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else mr.push(r.slice()); });
   let start = 0, end = text.length;
@@ -2039,7 +2043,7 @@ function markTerms(root, terms) {
       if (!node.parentNode) return;
       const { f, map } = foldMap(node.nodeValue), p = f.indexOf(t);
       if (p < 0 || (node.parentElement && node.parentElement.classList.contains('cari-mark'))) return;
-      const a = map[p], b = map[p + t.length - 1] + 1, mid = node.splitText(a); mid.splitText(b - a);
+      const a = map[p], b = ujungHuruf(node.nodeValue, map[p + t.length - 1] + 1), mid = node.splitText(a); mid.splitText(b - a);
       const mk = document.createElement('mark'); mk.className = 'cari-mark'; mid.parentNode.replaceChild(mk, mid); mk.appendChild(mid);
       if (!first) first = mk;
     });

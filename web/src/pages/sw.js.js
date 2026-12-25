@@ -19,8 +19,8 @@ export async function GET() {
   const pub = path.resolve(process.cwd(), 'public');
   const images = fs.existsSync(path.join(pub, 'materi')) ? fs.readdirSync(path.join(pub, 'materi'), { recursive: true }).filter(f => /\.(webp|png|jpg)$/.test(f)).map(f => `${base}materi/${f.split(path.sep).join('/')}`) : [];
   const chunkUrls = chunks.map(ch => `${base}${ch.file}`);
-  const precache = [base, `${base}app-${hash}.js`, ...chunkUrls, `${base}manifest.webmanifest`, `${base}icons/icon-192.png`, ...data, ...cari, ...images];
-  const version = crypto.createHash('sha1').update([hash, chunks.map(ch => ch.hash).join(','), dataVersion, css, images.join(','), fs.readFileSync(path.resolve(process.cwd(), 'tailwind.config.cjs'), 'utf8')].join('|')).digest('hex').slice(0, 10);
+  const precache = [base, `${base}app-${hash}.js`, ...chunkUrls, `${base}manifest.webmanifest`, `${base}icons/icon-192.png`, `${base}fonts/sinau-arab.woff2`, ...data, ...cari, ...images];
+  const version = crypto.createHash('sha1').update([hash, chunks.map(ch => ch.hash).join(','), dataVersion, css, images.join(','), fs.readFileSync(path.join(pub, 'fonts', 'sinau-arab.woff2'), 'base64'), fs.readFileSync(path.resolve(process.cwd(), 'tailwind.config.cjs'), 'utf8')].join('|')).digest('hex').slice(0, 10);
   const code = `// Dibuat otomatis oleh web/src/pages/sw.js.js
 const VERSION = ${JSON.stringify(version)};
 const BASE = ${JSON.stringify(base)};

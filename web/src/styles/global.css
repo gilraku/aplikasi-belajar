@@ -120,8 +120,10 @@
   .article li { margin: .3rem 0; }
   /* Pseudocode/jejak di dalam artikel: gulir sendiri di HP, jangan melebarkan halaman */
   .article pre { max-width: 100%; overflow-x: auto; margin: .75rem 0; padding: .75rem 1rem; border-radius: .75rem; background: #f6f5ef; border: 1px solid #e5e3d8; font-size: 13px; line-height: 1.55; }
-  .ar { display: inline-block; max-width: 100%; font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', 'Noto Naskh Arabic', serif; font-size: 1.3em; line-height: 2; font-weight: 400; unicode-bidi: isolate; }
-  .ayat-ar { font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', 'Noto Naskh Arabic', serif; font-size: 1.65rem; line-height: 2.3; text-align: right; }
+  /* Ayat dan kata Arab. cv62: kasrah tetap di bawah huruf yang bertasydid. word-spacing: tanda waqaf tidak menimpa harakat terakhir */
+  .ar { display: inline-block; max-width: 100%; font-family: 'Sinau Arab', 'Scheherazade New', 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif; font-feature-settings: 'cv62' 1; word-spacing: .16em; font-size: 1.3em; line-height: 2; font-weight: 400; unicode-bidi: isolate; }
+  .ayat-ar { font-family: 'Sinau Arab', 'Scheherazade New', 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif; font-feature-settings: 'cv62' 1; word-spacing: .16em; font-size: 1.65rem; line-height: 2.3; text-align: right; }
+  .ayat-ar button { word-spacing: inherit; }
   @media (max-width: 640px) { .ayat-ar { font-size: 1.35rem; line-height: 2.2; } }
   .split { display: grid; gap: 1.25rem; grid-template-columns: minmax(0,1fr); }
   @media (min-width: 900px) { .split { grid-template-columns: var(--cols); } }

@@ -115,6 +115,8 @@ try {
     ['sif002-basis-data', 'utf8mb4_general_ci', 'Flashcard'],
     ['sif002-basis-data', 'tidak ada tabel', 'Delapan Langkah'],
     ['aik', 'يُرِيدُ', 'Prinsip'],
+    ['aik', 'يريد', 'Prinsip'], // tanpa harakat
+    ['aik', 'وانك لعلى خلق', ''],
     ['algoritma-pemrograman', 'masukkan nilai a', ''],
     ['algoritma-pemrograman', 'include iostream', 'Kuis'],
     ['bahasa-inggris', 'senang bertemu denganmu', ''],

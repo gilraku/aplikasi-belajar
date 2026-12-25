@@ -20,7 +20,7 @@ module.exports = {
       title: "Asyhadu an la ilaha illallah, wa asyhadu anna Muhammadan ‘abduhu wa rasuluh",
       items: [
         { title: "Syahadat pertama (tauhid)", sumber: "Lafaz syahadat", tone: "emerald",
-          arab: "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
+          arab: "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللّٰهُ",
           latin: "Asyhadu an lā ilāha illallāh",
           arti: "Aku bersaksi bahwa tidak ada tuhan (sesembahan) yang berhak disembah selain Allah." },
         { title: "Syahadat kedua (rasul)", sumber: "Lafaz syahadat", tone: "sky",
@@ -70,10 +70,10 @@ module.exports = {
       title: "Teladan Nabi & Tali yang Kokoh",
       items: [
         { title: "Uswah hasanah", sumber: "QS. al-Ahzab [33]: 21 (awal ayat)", tone: "sky",
-          arab: "لَقَدْ كَانَ لَكُمْ فِي رَسُولِ اللَّهِ أُسْوَةٌ حَسَنَةٌ",
+          arab: "لَقَدْ كَانَ لَكُمْ فِيْ رَسُوْلِ اللّٰهِ اُسْوَةٌ حَسَنَةٌ",
           arti: "Sungguh, telah ada pada (diri) Rasulullah itu suri teladan yang baik bagimu." },
         { title: "Nafyu-itsbat dalam al-Qur’an", sumber: "QS. al-Baqarah [2]: 256 (sebagian)", tone: "emerald",
-          arab: "فَمَنْ يَكْفُرْ بِالطَّاغُوتِ وَيُؤْمِنْ بِاللَّهِ فَقَدِ اسْتَمْسَكَ بِالْعُرْوَةِ الْوُثْقَىٰ",
+          arab: "فَمَنْ يَّكْفُرْ بِالطَّاغُوْتِ وَيُؤْمِنْۢ بِاللّٰهِ فَقَدِ اسْتَمْسَكَ بِالْعُرْوَةِ الْوُثْقٰى",
           arti: "Barang siapa ingkar kepada Thagut dan beriman kepada Allah, maka sungguh, dia telah berpegang (teguh) pada tali yang sangat kuat.",
           note: "<strong>Ingkar kepada thagut</strong> = an-nafyu; <strong>beriman kepada Allah</strong> = al-itsbat. Persis struktur lā ilāha illallāh." }
       ]
