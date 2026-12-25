@@ -7,7 +7,6 @@ const inti = {
   9: { label: "Paragraf", inti: "Letak kalimat utama (deduktif, induktif, ineratif, campuran, deskriptif), lima jenis menurut isi, tiga syarat paragraf, dan dua belas teknik pengembangan.", awas: "Deskriptif itu menurut <strong>letak</strong> (tanpa kalimat utama), deskripsi itu menurut <strong>isi</strong> (menggambarkan)." },
   10: { label: "Karya tulis ilmiah", inti: "Topik, rumusan masalah, tujuan, sistematika makalah dan skripsi, serta penulisan judul.", awas: "Kualitatif tanpa statistik, kuantitatif dengan statistik. Simpulan menjawab rumusan masalah." },
   11: { label: "Kutipan, daftar pustaka", inti: "Kutipan langsung dan tidak langsung, bodynote, footnote, dan urutan daftar pustaka.", awas: "Nama dibalik di <strong>daftar pustaka</strong>, tidak dibalik di <strong>footnote</strong>." },
-  // P12–P15 dipakai begitu pertemuannya ada
   12: { label: "Esai argumentasi", inti: "Menyusun tesis, kerangka, dan paragraf argumentasi yang berisi klaim, alasan, bukti, dan tafsiran.", awas: "Topik belum menjadi tesis. Tesis berisi pendirian penulis yang bisa didebat." },
   13: { label: "Merevisi paragraf", inti: "Merevisi dari yang besar ke yang kecil: isi, paragraf, kalimat, lalu ejaan.", awas: "Memperbaiki ejaan lebih dulu sia-sia kalau kalimatnya nanti dihapus." },
   14: { label: "Menilai argumen, sumber", inti: "Menilai hubungan data dan klaim, mengenali sesat pikir, serta mencocokkan sitasi dengan daftar pustaka.", awas: "Mengganti kata-kata sumber tanpa menyebut sumbernya tetap plagiat." },
@@ -35,7 +34,7 @@ const kti = diagram({
 });
 
 const materi = [
-  A("Tiga Keterampilan, Satu Karya Tulis", `<p>P9 sampai P11 sebenarnya satu rangkaian. Karya tulis disusun dari paragraf (P9), ditata menurut sistematika (P10), lalu didukung sumber yang dicantumkan dengan benar (P11).</p>
+  A("Dari Paragraf sampai Esai Jadi", `<p>P9 sampai P15 sebenarnya satu rangkaian. Karya tulis disusun dari paragraf (P9), ditata menurut sistematika (P10), dan didukung sumber yang dicantumkan dengan benar (P11). Ketiganya dipakai untuk menulis esai argumentasi (P12), yang kemudian direvisi (P13), dinilai argumennya (P14), dan diperiksa terakhir kali (P15).</p>
 <p>Saat mengerjakan soal, kenali dulu yang sedang diuji: <strong>susunan kalimat</strong>, <strong>bagian tulisan</strong>, atau <strong>cara mencantumkan sumber</strong>.</p>`, "Gambaran Besar"),
   kti,
   A("Menemukan Kalimat Utama Tanpa Menebak", `<ol>
@@ -65,6 +64,12 @@ const materi = [
 <li><strong>Daftar pustaka:</strong> Keraf, Gorys. 2004. <em>Komposisi</em>. Ende: Nusa Indah.</li>
 </ul>
 <p>Nama dibalik hanya di daftar pustaka. Halaman ditulis di kutipan dan footnote, tidak di daftar pustaka buku.</p>`, "Menggabungkan P11"),
+  tbl("Menulis dan Memeriksa Esai", "Satu Paragraf Isi, dari P12 sampai P15", ["Pertemuan", "Yang dikerjakan", "Contoh"], [
+    ["P12 • menulis", "Klaim, alasan, bukti dengan sitasi, tafsiran, penegas", "Klaim: “Kerangka karangan mempercepat penulisan.” Tafsiran dimulai dengan “Artinya, …”"],
+    ["P13 • merevisi", "Isi, lalu paragraf, kalimat, dan ejaan", "“sebab agar” memuat dua kata hubung, jadi pilih satu."],
+    ["P14 • menilai", "Apakah data benar-benar mendukung klaim?", "“Dua teman saya lulus tanpa mencatat, jadi mencatat tidak berguna.” Generalisasi terburu-buru."],
+    ["P15 • memeriksa akhir", "Empat kali baca, masing-masing satu tujuan", "Pembaca, argumen dan sumber, bahasa, bentuk."]
+  ], [brs("Yang paling sering hilang", 0, "Tafsiran", "Paragraf yang berhenti sesudah kutipan membuat pembaca menebak sendiri hubungan bukti dengan klaim."), brs("Revisi atau uji baca?", 1, "Beda ukuran pekerjaannya", "Revisi mengubah isi dan susunan. Penyuntingan membenahi kalimat. Uji baca mencari salah ketik dan tanda baca.")]),
   tip("Kalimat yang kelihatannya benar", `<ul><li>“Menurut Keraf (2004: 121) menjelaskan bahwa …” Pilih salah satu: <em>Menurut Keraf, …</em> atau <em>Keraf menjelaskan bahwa …</em></li><li>“Menurut Gorys Keraf (2004) …” Dalam kutipan cukup nama belakang.</li><li>Parafrase tanpa menyebut sumber tetap termasuk plagiat, walaupun kata-katanya sudah diganti.</li><li>Judul memakai titik di akhir, atau menulis <em>Dengan</em>, <em>Sebagai</em>, <em>Terhadap</em> dengan huruf kapital di tengah.</li></ul>`, "warn"),
   tip("Catatan untuk ujian: yang tumpang tindih di modul", `<ul><li>Teknik pengembangan disebut 11 di pengantar, tetapi uraiannya 12.</li><li>Kutipan tepat 4 baris bisa masuk pendek maupun panjang menurut kalimat modul. Pegangan yang aman: kurang dari 4 baris pendek, 4 baris atau lebih panjang.</li><li>Modul memasangkan kesatuan dengan kohesi dan kepaduan dengan koherensi. Buku lain bisa terbalik.</li></ul>`, "rose"),
   rv("Cek Pemahaman", "Jawab Dulu, Baru Buka", [
@@ -105,6 +110,9 @@ const cheatsheet = [
     ["Argumentasi", "Persuasi", "Meyakinkan, atau mengajak"],
     ["Analogi", "Perbandingan", "Menjelaskan yang asing lewat yang dikenal, atau mencari persamaan dan perbedaan"],
     ["Topik", "Tema", "Pokok pembicaraan, atau amanat utama"],
+    ["Topik", "Tesis", "Frasa, atau pernyataan sikap yang bisa dibantah"],
+    ["Bukti", "Tafsiran", "Data dari sumber, atau penjelasan artinya bagi klaim"],
+    ["Revisi", "Uji baca", "Isi dan susunan, atau salah ketik dan tanda baca"],
     ["Ibid.", "Op. cit.", "Sumber tepat di atasnya, atau sudah diselingi"],
     ["Kata baku", "Tidak baku", "analisis, praktik, risiko, atau analisa, praktek, resiko"]
   ])
@@ -171,6 +179,9 @@ const flashcards = [
   K("Kutipan", "Tiga unsur yang selalu disebut?", "Nama belakang penulis, tahun terbit, halaman."),
   K("Referensi", "Di mana nama penulis dibalik?", "Hanya di daftar pustaka. Di footnote ditulis biasa."),
   K("Referensi", "Kota atau penerbit dulu?", "Kota dulu, lalu titik dua, lalu penerbit."),
+  K("Esai", "Lima unsur paragraf argumentasi?", "Klaim, alasan, bukti dengan sitasi, tafsiran, penegas."),
+  K("Esai", "Urutan merevisi?", "Isi, paragraf, kalimat, lalu ejaan."),
+  K("Esai", "Tiga unsur utama argumen?", "Klaim, data, dan penghubung yang menjelaskan mengapa data mendukung klaim."),
   K("Referensi", "Kutipan dari sumber kedua?", "Penulis asli (dalam penulis buku yang dibaca, tahun: halaman).")
 ];
 
@@ -184,17 +195,20 @@ const lintas = [
   Q("Peneliti mewawancarai lima pedagang untuk memahami pengalaman mereka tanpa olah statistik. Hasil wawancara dibahas di…", ["Penelitian kualitatif, BAB IV", "Penelitian kuantitatif, BAB II", "Penelitian kualitatif, BAB II", "Penelitian kuantitatif, BAB V"], 0, "Tanpa statistik = kualitatif. Hasil dan pembahasan ada di BAB IV."),
   Q("Kalimat pengutipan yang benar adalah…", ["Menurut Keraf (2004: 121), kerangka memudahkan penulis.", "Menurut Keraf (2004: 121) menjelaskan bahwa kerangka memudahkan penulis.", "Menurut (Keraf, 2004: 121) kerangka memudahkan penulis.", "Gorys Keraf, 2004: 121 menjelaskan, kerangka memudahkan penulis."], 0, "Sesudah “menurut X,” langsung isi pendapatnya."),
   Q("“Deskriptif” dan “deskripsi” berbeda karena…", ["Deskriptif menurut letak kalimat utama, deskripsi menurut isi", "Deskriptif menurut isi, deskripsi menurut teknik", "Keduanya sama persis", "Deskripsi tidak punya kalimat penjelas"], 0, "Paragraf deskriptif tidak memiliki kalimat utama karena semua kalimatnya sama penting."),
+  Q("Sebuah paragraf isi berhenti tepat sesudah kutipan. Unsur yang belum ada adalah…", ["Tafsiran", "Bukti", "Sitasi", "Klaim"], 0, "Kutipan sudah menjadi bukti. Yang belum ada adalah penjelasan artinya bagi klaim."),
+  Q("“Dua teman saya lulus tanpa mencatat, jadi mencatat tidak berguna.” Sesat pikir ini disebut…", ["Generalisasi terburu-buru", "Menyerang orang", "Dilema palsu", "Ikut banyak orang"], 0, "Simpulan tentang semua orang diambil dari dua contoh."),
   Q("Catatan kaki nomor 3 merujuk sumber yang sama dengan nomor 1, sedangkan nomor 2 merujuk sumber lain. Bentuk singkatnya adalah…", ["Op. cit.", "Ibid.", "Et al.", "Sic"], 0, "Ibid. hanya untuk sumber tepat di atasnya.")
 ];
 
 module.exports = {
   inti,
-  hero: { title: "Dari Paragraf sampai Daftar Pustaka", text: "Menyusun <strong>paragraf</strong>, menata <strong>karya tulis ilmiah</strong>, dan mencantumkan <strong>sumber</strong> dengan benar." },
+  hero: { title: "Dari Paragraf sampai Esai Jadi", text: "Menyusun <strong>paragraf</strong>, menata <strong>karya tulis</strong>, mencantumkan <strong>sumber</strong>, lalu menulis dan merevisi <strong>esai argumentasi</strong>." },
   materi, cheatsheet, simulator, flashcards, lintas,
   ringkasan: `🔎 Kalimat utama = kalimat yang dijelaskan kalimat lain. Letak: awal, akhir, tengah, awal+akhir, tidak ada
 🗂️ Satu paragraf punya 3 nama: menurut letak, isi, dan teknik
 📐 Rumusan (tanya) = tujuan (pernyataan) = simpulan (jawaban), jumlah dan urutannya sejajar
 ✒️ Judul: kata tugas kecil, tanpa titik, kata baku
 📚 Daftar pustaka: Nama dibalik. Tahun. Judul. Kota: Penerbit. • Footnote: nama tidak dibalik
+📝 Esai: klaim, alasan, bukti, tafsiran, penegas • revisi: isi → paragraf → kalimat → ejaan
 💬 Kutipan pendek (<4 baris) wajib tanda petik • parafrase tetap menyebut sumber`
 };

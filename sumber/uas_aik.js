@@ -10,7 +10,6 @@ const inti = {
   11: { label: "Pribadi muslim (PHIWK)", inti: "Empat aspek kehidupan pribadi: aqidah, akhlak, ibadah, dan mu’amalah duniawiyah.", awas: "PHIWM hasil Muktamar ke-44, PHIWK penyesuaiannya untuk kampus." },
   13: { label: "Akhlak pergaulan", inti: "Habluminannas, lima tingkat ukhuwah, delapan adab sesama muslim, enam batas antar lawan jenis, dan tiga pergaulan terlarang.", awas: "Arti ta’aruf dan tafahum di slide berbeda dari arti yang umum." },
   14: { label: "Keluarga (PHIWM)", inti: "Kedudukan, fungsi, dan aktivitas keluarga menuju sakinah, mawaddah, dan rahmah.", awas: "Kaderisasi dan keteladanan adalah <strong>fungsi</strong>, shalat dan mendidik anak adalah <strong>aktivitas</strong>." },
-  // Dipakai begitu P15 ada di daftar pertemuan
   15: { label: "Hafalan al-Baqarah", inti: "Hafalan QS. al-Baqarah [2]: 284–286 beserta tajwid dan arti pokok setiap ayatnya.", awas: "“Kami dengar dan kami taat” ada di ayat 285, sedangkan ayat 286 berisi doa." }
 };
 

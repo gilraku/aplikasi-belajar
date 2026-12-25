@@ -98,6 +98,25 @@ module.exports = {
     R('EYD Edisi V', 'https://ejaan.kemdikbud.go.id/', 'Badan Bahasa', 'ID', 'Ulasan cepat aturan ejaan.'),
     R('KBBI Daring', 'https://kbbi.kemdikbud.go.id/', 'Badan Bahasa', 'ID', 'Cek kata baku.'),
   ],
+  'bahasa-indonesia/p12': [
+    R('Peran Media Massa dalam Komunikasi Antarbudaya (Halik, 2015)', 'https://journal.uin-alauddin.ac.id/index.php/Al-Khitabah/article/view/2621', 'Jurnal Al-Khitabah', 'ID', 'Salah satu sumber di Contoh Tugas 2; bisa dibuka untuk melihat bentuk artikel jurnal.', 'Parafrase'),
+    R('Organizing Your Argument', 'https://owl.purdue.edu/owl/general_writing/academic_writing/establishing_arguments/organizing_your_argument.html', 'Purdue OWL', 'EN', 'Susunan klaim, bukti, dan penalaran dalam esai.', 'Rantai Paragraf'),
+    R('Garuda (Garba Rujukan Digital)', 'https://garuda.kemdiktisaintek.go.id/', 'Kemdiktisaintek', 'ID', 'Mencari artikel jurnal Indonesia.', 'Mencari dan Memilih Sumber'),
+  ],
+  'bahasa-indonesia/p13': [
+    R('Higher Order Concerns and Lower Order Concerns', 'https://owl.purdue.edu/owl/general_writing/mechanics/hocs_and_locs.html', 'Purdue OWL', 'EN', 'Mengapa isi direvisi sebelum ejaan.', 'Empat Lapisan'),
+    R('EYD Edisi V', 'https://ejaan.kemdikbud.go.id/', 'Badan Bahasa', 'ID', 'Huruf kapital, huruf miring, dan tanda koma.', 'Lapisan 4'),
+    R('KBBI Daring', 'https://kbbi.kemdikbud.go.id/', 'Badan Bahasa', 'ID', 'Cek kata baku dan bentuk terikat.', 'Lima Masalah Kalimat'),
+  ],
+  'bahasa-indonesia/p14': [
+    R('Toulmin Argument', 'https://owl.purdue.edu/owl/general_writing/academic_writing/historical_perspectives_on_argumentation/toulmin_argument.html', 'Purdue OWL', 'EN', 'Enam unsur argumen: claim, grounds, warrant, backing, qualifier, rebuttal.', 'Membongkar'),
+    R('Fallacies', 'https://writingcenter.unc.edu/handouts/fallacies/', 'UNC Writing Center', 'EN', 'Daftar sesat pikir dengan contoh dan cara menghindarinya.', 'Tujuh Sesat Pikir'),
+    R('Permendikbudristek Nomor 39 Tahun 2021 tentang Integritas Akademik', null, 'Kemendikbudristek', 'ID', 'Pasal 10 ayat (3): tiga bentuk plagiat.', 'Plagiat'),
+  ],
+  'bahasa-indonesia/p15': [
+    R('EYD Edisi V', 'https://ejaan.kemdikbud.go.id/', 'Badan Bahasa', 'ID', 'Rujukan terakhir untuk ejaan dan tanda baca.', 'Empat Kali Baca'),
+    R('KBBI Daring', 'https://kbbi.kemdikbud.go.id/', 'Badan Bahasa', 'ID', 'Pastikan setiap kata baku.'),
+  ],
 
   // ===================== AIK =====================
   'aik/p1': [
