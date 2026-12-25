@@ -317,7 +317,7 @@ function seqSearch(A, K, opt = {}) {
       { line: 2, part: 'int i = 0;', run: () => ({ set: { i: 0 } }), note: 'Mulai dari elemen pertama.' }
     ],
     cond: { line: 3, part: 'i < n && A[i] != K', text: v => (v.i < n ? `${v.i} < ${n} && ${A[v.i]} != ${K}` : `${v.i} < ${n}`), test: v => v.i < n && A[v.i] !== K },
-    body: [{ line: 4, part: 'i = i + 1;', run: v => ({ set: { i: v.i + 1 } }), note: v => `A[${v.i}] = ${A[v.i]} bukan ${K}. Geser ke elemen berikutnya.` }],
+    body: [{ line: 4, part: 'i = i + 1;', run: v => ({ set: { i: v.i + 1 } }), note: (v, b) => `A[${b.i}] = ${A[b.i]} bukan ${K}. Geser ke elemen berikutnya.` }],
     after: [
       { line: 5, part: 'i < n', if: { text: v => `${v.i} < ${n}`, test: v => v.i < n }, then: [{ line: 5, part: 'cout << i;', run: v => out(String(v.i)), note: v => `Ketemu di indeks ${v.i}.` }], else: [{ line: 6, part: 'cout << -1;', run: () => out('-1'), note: 'i sampai n: semua elemen sudah dibandingkan dan tidak ada yang cocok.' }] }
     ]
@@ -336,7 +336,7 @@ function seqSentinel(A, K, opt = {}) {
       { line: 3, part: 'int i = 0;', run: () => ({ set: { i: 0 } }) }
     ],
     cond: { line: 4, part: 'A[i] != K', text: v => `${T[v.i]} != ${K}`, test: v => T[v.i] !== K },
-    body: [{ line: 5, part: 'i = i + 1;', run: v => ({ set: { i: v.i + 1 } }), note: v => `A[${v.i}] = ${T[v.i]} bukan ${K}. Geser.` }],
+    body: [{ line: 5, part: 'i = i + 1;', run: v => ({ set: { i: v.i + 1 } }), note: (v, b) => `A[${b.i}] = ${T[b.i]} bukan ${K}. Geser.` }],
     after: [
       { line: 6, part: 'i < n', if: { text: v => `${v.i} < ${n}`, test: v => v.i < n }, then: [{ line: 6, part: 'cout << i;', run: v => out(String(v.i)), note: v => `Cocok di indeks ${v.i}, masih di dalam data asli: ketemu.` }], else: [{ line: 7, part: 'cout << -1;', run: () => out('-1'), note: `Yang cocok hanyalah sentinel di A[${n}], jadi K sebenarnya tidak ada.` }], tag: 'cek-posisi' }
     ]
@@ -353,7 +353,7 @@ function seqUrut(A, K) {
       { line: 2, part: 'int i = 0;', run: () => ({ set: { i: 0 } }) }
     ],
     cond: { line: 3, part: 'i < n && A[i] < K', text: v => (v.i < n ? `${v.i} < ${n} && ${A[v.i]} < ${K}` : `${v.i} < ${n}`), test: v => v.i < n && A[v.i] < K },
-    body: [{ line: 4, part: 'i = i + 1;', run: v => ({ set: { i: v.i + 1 } }), note: v => `${A[v.i]} masih lebih kecil dari ${K}, lanjut.` }],
+    body: [{ line: 4, part: 'i = i + 1;', run: v => ({ set: { i: v.i + 1 } }), note: (v, b) => `${A[b.i]} masih lebih kecil dari ${K}, lanjut.` }],
     after: [
       { line: 5, part: 'i < n && A[i] == K', if: { text: v => (v.i < n ? `${A[v.i]} == ${K}` : `${v.i} < ${n}`), test: v => v.i < n && A[v.i] === K }, then: [{ line: 5, part: 'cout << i;', run: v => out(String(v.i)), note: v => `Ketemu di indeks ${v.i}.` }], else: [{ line: 6, part: 'cout << -1;', run: () => out('-1'), note: v => (v.i < n ? `A[${v.i}] = ${A[v.i]} sudah lebih besar dari ${K}. Karena data urut, sisa data di kanan pasti juga lebih besar: berhenti lebih awal.` : 'Semua data lebih kecil dari K.') }], tag: 'putus' }
     ]

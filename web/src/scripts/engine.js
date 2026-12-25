@@ -871,7 +871,7 @@ ${cpp ? `<p class="text-xs text-slate-500">💡 C++ tidak bisa dijalankan di apl
             if (bi < 0) return `<td class="p-3 border-r border-slate-100 rich">${rich(cell)}</td>`;
             const fx = s.fixed[bi];
             return fx ? `<td class="p-3 border-r border-slate-100 bg-emerald-50 text-emerald-900 font-bold"><div class="flex items-center justify-between gap-2"><span class="rich">${rich(bugs[bi].fixed)}</span><span class="px-2 py-0.5 text-[10px] bg-emerald-700 text-white rounded-full shrink-0">✓ Diperbaiki</span></div></td>`
-              : `<td ${act(n, 'fix', bi)} class="p-3 border-r border-slate-100 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer highlight-pulse"><div class="flex items-center justify-between gap-2"><span class="rich">${rich(cell)}</span><span class="px-2 py-0.5 text-[10px] bg-rose-600 text-white rounded-full shrink-0">Klik Perbaiki!</span></div></td>`;
+              : `<td ${act(n, 'fix', bi)} class="p-3 border-r border-slate-100 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer highlight-pulse${/<code|`/.test(cell) ? ' min-w-[15rem]' : ''}"><div class="flex items-center justify-between gap-2"><span class="rich">${rich(cell)}</span><span class="px-2 py-0.5 text-[10px] bg-rose-600 text-white rounded-full shrink-0">Klik Perbaiki!</span></div></td>`;
           }).join('')}</tr>`).join('')}</tbody></table></div>
         <div class="mt-4 p-3.5 rounded-xl text-sm ${s.last != null ? 'bg-emerald-50 border border-emerald-200 text-emerald-950' : 'bg-slate-50 border border-slate-200 text-slate-600'} rich">${s.last != null ? rich(bugs[s.last].explain) : '<strong>Instruksi:</strong> Klik sel berwarna merah pada tabel untuk menganalisis aturan yang dilanggar dan memperbaikinya.'}</div>`;
     },
@@ -1018,7 +1018,7 @@ ${cpp ? `<p class="text-xs text-slate-500">💡 C++ tidak bisa dijalankan di apl
         <div class="overflow-x-auto rounded-xl border border-slate-200"><table class="w-full text-left text-sm">
           <thead><tr class="bg-slate-800 text-white text-xs sm:text-sm">${heads.map(h => `<th class="p-3 font-bold rich">${rich(h)}</th>`).join('')}<th class="p-3 font-bold">Status</th></tr></thead>
           <tbody class="divide-y divide-slate-200">${rows.map((row, r) => { const res = s.result[r];
-            return `<tr>${(row.cells || []).map(c => `<td class="p-3 text-xs sm:text-sm rich">${rich(c)}</td>`).join('')}${Array.from({ length: nCells - (row.cells || []).length }, () => '<td></td>').join('')}
+            return `<tr>${(row.cells || []).map(c => `<td class="p-3 text-xs sm:text-sm${String(c).length > 40 ? ' min-w-[10rem]' : ''} rich">${rich(c)}</td>`).join('')}${Array.from({ length: nCells - (row.cells || []).length }, () => '<td></td>').join('')}
               ${(row.fields || []).map((f, fi) => `<td class="p-2">${field(f, r, fi, row)}</td>`).join('')}${Array.from({ length: nFields - (row.fields || []).length }, () => '<td></td>').join('')}
               <td class="p-3 text-xs font-bold min-w-[10rem] ${res ? (res.ok ? 'text-emerald-700 bg-emerald-50' : 'text-rose-700 bg-rose-50') : 'text-slate-600'} rich">${res ? rich(res.msg) : 'Belum diperiksa'}</td></tr>`; }).join('')}</tbody>
         </table></div>

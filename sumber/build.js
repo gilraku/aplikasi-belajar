@@ -63,6 +63,9 @@ require('./tebak_duel.js')(lib);
 const T=require('./tambahan.js');
 Object.entries(T).forEach(([key,add])=>{const [cid,mid]=key.split('/');const c=lib.find(x=>x.id===cid);const m=c&&c.meetings.find(x=>x.id===mid);if(!m)throw new Error('tambahan: '+key+' tidak ditemukan');
   m.cheatsheet.push(...(add.cheatsheet||[]));m.flashcards.push(...(add.flashcards||[]));});
+// Pertemuan 16 = UAS, disusun dari semua pertemuan di atas (cakupannya diatur di uas_p16.js)
+require('./uas_p16.js')(lib,spread);
+
 const path=require('path'),P=f=>path.join(__dirname,f);
 const prompt=fs.readFileSync(P('prompt.txt'),'utf8');
 const enc=o=>JSON.stringify(o).replace(/</g,'\\u003c');
