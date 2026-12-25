@@ -412,6 +412,35 @@ module.exports = {
     R('Cambridge Dictionary', 'https://dictionary.cambridge.org/', CAM, 'EN', 'Cek arti dan pelafalan kata.'),
   ],
 
+  'bahasa-inggris/p9': [
+    R('Past simple', 'https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/past-simple', BC, 'EN', 'was/were, regular, dan irregular verb dengan latihan.', 'Past Simple: Regular Verb'),
+    R('Irregular verbs', 'https://learnenglish.britishcouncil.org/english-grammar/irregular-verbs', BC, 'EN', 'Daftar kata kerja tak beraturan.', 'Past Simple: Irregular Verb'),
+  ],
+  'bahasa-inggris/p10': [
+    R('Past simple (I worked)', 'https://dictionary.cambridge.org/us/grammar/british-grammar/simple-past', CAM, 'EN', 'Bentuk positif, negatif, dan pertanyaan.', "Negatif: didn't + V1"),
+    R('Questions and negatives', 'https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/questions-negatives', BC, 'EN', 'Susunan pertanyaan dan kalimat negatif.', 'Pertanyaan: Did + Subjek + V1'),
+  ],
+  'bahasa-inggris/p11': [
+    R('Comparative adjectives', 'https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/comparative-adjectives', BC, 'EN', 'Penjelasan dan latihan -er / more.', 'Comparative: Membandingkan Dua Hal'),
+    R('Comparative and superlative adjectives', 'https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/comparative-superlative-adjectives', BC, 'EN', 'Bentuk -est / most dan yang tak beraturan.', 'Superlative: Yang Paling'),
+  ],
+  'bahasa-inggris/p12': [
+    R('Present continuous', 'https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/present-continuous', BC, 'EN', 'Bentuk dan pemakaian present continuous.', 'Present Continuous: Sedang Terjadi'),
+    R('Present simple or present continuous?', 'https://dictionary.cambridge.org/us/grammar/british-grammar/present-simple-present-continuous', CAM, 'EN', 'Perbandingan kedua tense.', 'Present Simple atau Present Continuous?'),
+  ],
+  'bahasa-inggris/p13': [
+    R('Questions: wh- questions', 'https://dictionary.cambridge.org/grammar/british-grammar/questions-wh-questions', CAM, 'EN', 'Kata tanya dan susunan kalimatnya.', 'Kata Tanya Dasar'),
+    R('Articles: a, an, the', 'https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2-grammar/articles-a-an-the', BC, 'EN', 'Kapan memakai a, an, the.', 'Article: a, the, atau Tanpa Article'),
+  ],
+  'bahasa-inggris/p14': [
+    R('Going to', 'https://dictionary.cambridge.org/us/grammar/british-grammar/going-to', CAM, 'EN', 'Pemakaian be going to.', 'be going to: Rencana'),
+    R('Talking about the future', 'https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/talking-about-future', BC, 'EN', 'Semua cara membicarakan masa depan.', 'Isi Module 12'),
+    R('Highest temperature: 56.7°C', 'https://wmo.int/asu-map?map=Temp_001', 'World Meteorological Organization', 'EN', 'Rekor suhu tertinggi yang diakui WMO.', 'Fakta Cuaca Dunia'),
+  ],
+  'bahasa-inggris/p15': [
+    R('Infinitive of purpose', 'https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/infinitive-purpose', BC, 'EN', 'to + verb untuk menyatakan tujuan, dengan latihan.', 'Infinitive of Purpose: Menyatakan Tujuan'),
+  ],
+
   // ===================== JARINGAN & KEAMANAN WEB DASAR =====================
   'jaringan-keamanan-web/dns-ip': [
     R('Sistem Penamaan Domain (DNS)', 'https://id.wikipedia.org/wiki/Sistem_Penamaan_Domain', WIKI_ID, 'ID', 'Pengertian DNS, hierarki server nama, dan jenis record.', 'Mengapa Domain Harus Diterjemahkan'),

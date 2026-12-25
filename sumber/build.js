@@ -28,6 +28,8 @@ const lib=[BD, {
 {const ALP=lib.find(c=>c.id==='algoritma-pemrograman');[[9,1],[10,4],[11,7],[12,0],[13,3],[14,6],[15,9]].forEach(([n,sd])=>ALP.meetings.push(spread(require('./data_alp_p'+n+'.js'),sd)));}
 // Bahasa Indonesia P9–P11 (menuju UAS)
 {const BI=lib.find(c=>c.id==='bahasa-indonesia');[[9,4],[10,7],[11,0]].forEach(([n,sd])=>BI.meetings.push(spread(require('./data_bindo_p'+n+'.js'),sd)));}
+// Bahasa Inggris P9–P15 (menuju UAS)
+{const EN=lib.find(c=>c.id==='bahasa-inggris');[[9,7],[10,0],[11,3],[12,6],[13,9],[14,2],[15,5]].forEach(([n,sd])=>EN.meetings.push(spread(require('./data_bing_p'+n+'.js'),sd)));}
 // Section mandiri di luar jadwal kuliah (tidak ikut peta P1–P16)
 {const SDA=require('./sda.js');SDA.meetings.forEach((m,i)=>spread(m,(i*3)%10));lib.push(SDA);}
 {const DG=require('./diagram.js');DG.meetings.forEach((m,i)=>spread(m,(i*3+1)%10));lib.push(DG);}
