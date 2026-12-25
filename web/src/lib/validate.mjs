@@ -9,7 +9,7 @@ const IMG = /^materi\/[a-z0-9/_-]+\.(webp|png|jpg)$/;
 const imgOk = src => IMG.test(String(src)) && fs.existsSync(path.resolve(process.cwd(), 'public', String(src)));
 
 // Jenis blok yang dikenali mesin (objek R di src/scripts/engine.js)
-export const BLOCK_TYPES = ['text', 'article', 'ayat', 'code', 'playground', 'callout', 'cards', 'list', 'flow', 'row', 'tabs', 'choices', 'table', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'reveal', 'say', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'kompleksitas', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'lab-tanya', 'lab-banding', 'lab-angka', 'adegan', 'penelusur', 'bertahap', 'kode-jelas', 'tebak', 'duel', 'balapan', 'exercise'];
+export const BLOCK_TYPES = ['text', 'article', 'ayat', 'code', 'playground', 'callout', 'cards', 'list', 'flow', 'row', 'tabs', 'choices', 'table', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'reveal', 'say', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'kompleksitas', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'lab-tanya', 'lab-banding', 'lab-angka', 'lab-hafalan', 'adegan', 'penelusur', 'bertahap', 'kode-jelas', 'tebak', 'duel', 'balapan', 'exercise'];
 
 const str = z.string().trim().min(1, 'tidak boleh kosong');
 const optValue = o => (o && typeof o === 'object' ? o.value : o);
@@ -196,6 +196,19 @@ const Block = z.lazy(() => z.looseObject({
   }
   if (b.type === 'lab-angka' && (!Array.isArray(b.mode) || !b.mode.length || b.mode.some(m => !['tahun', 'tanggal', 'angka'].includes(m) || !(b.contoh && Array.isArray(b.contoh[m]) && b.contoh[m].length))))
     ctx.addIssue({ code: 'custom', path: ['mode'], message: 'lab-angka butuh mode[] (tahun, tanggal, angka) dan contoh[] untuk setiap mode' });
+  if (b.type === 'lab-hafalan') {
+    if (!Array.isArray(b.mode) || !b.mode.length || b.mode.some(m => !['baca', 'tutup', 'sambung', 'susun'].includes(m))) ctx.addIssue({ code: 'custom', path: ['mode'], message: 'lab-hafalan butuh mode[] (baca, tutup, sambung, susun)' });
+    if (!Array.isArray(b.ayat) || !b.ayat.length) ctx.addIssue({ code: 'custom', path: ['ayat'], message: 'lab-hafalan butuh ayat[]' });
+    else b.ayat.forEach((a, i) => {
+      if (!a || !Number.isInteger(a.no) || typeof a.arti !== 'string' || !Array.isArray(a.potong) || a.potong.length < 2 || a.potong.some(p => !p || !Array.isArray(p.kata) || !p.kata.length || p.kata.some(w => typeof w !== 'string' || !w.trim()) || typeof p.latin !== 'string' || typeof p.arti !== 'string'))
+        ctx.addIssue({ code: 'custom', path: ['ayat', i], message: 'setiap ayat butuh no, arti, dan potong[] (minimal 2) { kata[], latin, arti }' });
+      else if ((b.mode || []).includes('baca')) {
+        const T = b.tajwid && b.tajwid.TANDA && b.tajwid.TANDA[a.no], H = (b.tajwid || {}).HUKUM || {};
+        if (!Array.isArray(T) || T.length !== a.potong.length || T.some((r, pi) => r.some((x, xi) => !(x.k[0] <= x.k[1] && x.k[1] < a.potong[pi].kata.length) || (xi && r[xi - 1].k[1] >= x.k[0]) || !x.h.length || x.h.some(h => !H[h]) || !x.bunyi || !x.ket)))
+          ctx.addIssue({ code: 'custom', path: ['tajwid'], message: `tajwid ayat ${a.no}: butuh satu daftar per potongan, urut dan tidak tumpang tindih, dengan hukum yang ada di HUKUM` });
+      }
+    });
+  }
   if (b.type === 'lab-jam' && (typeof b.start !== 'number' || !Array.isArray(b.presets) || !b.presets.length))
     ctx.addIssue({ code: 'custom', path: ['presets'], message: 'lab-jam butuh start (angka) dan presets[]' });
   if (b.type === 'adegan') {

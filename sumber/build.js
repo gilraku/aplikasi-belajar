@@ -30,6 +30,8 @@ const lib=[BD, {
 {const BI=lib.find(c=>c.id==='bahasa-indonesia');[[9,4],[10,7],[11,0]].forEach(([n,sd])=>BI.meetings.push(spread(require('./data_bindo_p'+n+'.js'),sd)));}
 // Bahasa Inggris P9–P15 (menuju UAS)
 {const EN=lib.find(c=>c.id==='bahasa-inggris');[[9,7],[10,0],[11,3],[12,6],[13,9],[14,2],[15,5]].forEach(([n,sd])=>EN.meetings.push(spread(require('./data_bing_p'+n+'.js'),sd)));}
+// AIK P15 (hafalan, menuju UAS)
+lib.find(c=>c.id==='aik').meetings.push(spread(require('./data_aik_p15.js'),1));
 // Section mandiri di luar jadwal kuliah (tidak ikut peta P1–P16)
 {const SDA=require('./sda.js');SDA.meetings.forEach((m,i)=>spread(m,(i*3)%10));lib.push(SDA);}
 {const DG=require('./diagram.js');DG.meetings.forEach((m,i)=>spread(m,(i*3+1)%10));lib.push(DG);}
@@ -40,6 +42,8 @@ const lib=[BD, {
 const MAT={'dasar-sistem-informasi':require('./materi_dsi.js'),'bahasa-indonesia':require('./materi_bindo.js'),'aik':require('./materi_aik.js'),'pemrograman-web-dinamis':require('./materi_pwd.js'),'sif002-basis-data':require('./materi_bd.js'),'algoritma-pemrograman':require('./materi_alp.js'),'bahasa-inggris':require('./materi_bing.js')};
 // AIK P9–P14 (menuju UAS) ada di berkas materi terpisah
 MAT.aik=Object.assign({},MAT.aik,require('./materi_aik_uas.js'));
+// AIK P15 (hafalan QS. al-Baqarah 284–286)
+Object.assign(MAT.aik,require('./materi_aik_p15.js'));
 // PWD P9–P13 (menuju UAS) juga di berkas materi terpisah
 MAT['pemrograman-web-dinamis']=Object.assign({},MAT['pemrograman-web-dinamis'],require('./materi_pwd_uas.js'));
 // ALP P9–P15 (menuju UAS) juga di berkas materi terpisah

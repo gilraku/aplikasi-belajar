@@ -929,6 +929,7 @@ html.dark .text-indigo-700,
 html.dark .text-indigo-800,
 html.dark .text-indigo-900,
 html.dark .text-indigo-950 { color: #7fdcd2 !important; }
+html.dark .text-indigo-950\/90 { color: #d5efeb !important; }
 html.dark .bg-indigo-50,
 html.dark .bg-indigo-100 { background-color: #16332f !important; }
 html.dark .border-indigo-200,
@@ -943,6 +944,12 @@ html.dark .text-emerald-900,
 html.dark .text-emerald-950 { color: #a7f3d0 !important; }
 html.dark .bg-amber-50,
 html.dark .bg-amber-100 { background-color: #302512 !important; }
+/* Sorotan kolom dan sel pada tabel (blok table) */
+html.dark .bg-amber-200 { background-color: #4a3812 !important; }
+html.dark .bg-amber-500 { background-color: #5e4614 !important; }
+html.dark .bg-rose-200 { background-color: #54202f !important; }
+html.dark .bg-amber-400.text-amber-950 { color: #13191f !important; }
+html.dark .bg-\[\#fff2a8\] { background-color: #4a3812 !important; }
 html.dark .border-amber-200 { border-color: #6b4e1b !important; }
 html.dark .text-amber-700,
 html.dark .text-amber-800,
