@@ -9,7 +9,7 @@ const IMG = /^materi\/[a-z0-9/_-]+\.(webp|png|jpg)$/;
 const imgOk = src => IMG.test(String(src)) && fs.existsSync(path.resolve(process.cwd(), 'public', String(src)));
 
 // Jenis blok yang dikenali mesin (objek R di src/scripts/engine.js)
-export const BLOCK_TYPES = ['text', 'article', 'ayat', 'code', 'playground', 'callout', 'cards', 'list', 'flow', 'row', 'tabs', 'choices', 'table', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'reveal', 'say', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'kompleksitas', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'lab-tanya', 'lab-banding', 'lab-angka', 'adegan', 'penelusur', 'bertahap', 'kode-jelas', 'tebak', 'duel', 'balapan', 'exercise'];
+export const BLOCK_TYPES = ['text', 'article', 'ayat', 'code', 'playground', 'callout', 'cards', 'list', 'flow', 'row', 'tabs', 'choices', 'table', 'diagram', 'steps', 'shot', 'symbols', 'cara', 'reveal', 'say', 'detective', 'terminal', 'sql-lab', 'trace-lab', 'algo-lab', 'kompleksitas', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'lab-susun', 'lab-revisi', 'lab-sitasi', 'lab-tanya', 'lab-banding', 'lab-angka', 'adegan', 'penelusur', 'bertahap', 'kode-jelas', 'tebak', 'duel', 'balapan', 'exercise'];
 
 const str = z.string().trim().min(1, 'tidak boleh kosong');
 const optValue = o => (o && typeof o === 'object' ? o.value : o);
@@ -290,6 +290,19 @@ const Block = z.lazy(() => z.looseObject({
         ctx.addIssue({ code: 'custom', path: ['presets', i], message: 'preset butuh { label, v: { jenis (buku/jurnal/internet), penulis, judul, … } }' });
     });
   }
+  if (b.type === 'lab-susun') {
+    const ok = x => x && ['t', 'w'].every(k => typeof x[k] === 'string' && x[k].trim());
+    if (!Array.isArray(b.items) || !b.items.length) ctx.addIssue({ code: 'custom', path: ['items'], message: 'lab-susun butuh items[]' });
+    else b.items.forEach((it, i) => { if (!it || typeof it.nama !== 'string' || typeof it.topik !== 'string' || !Array.isArray(it.kal) || it.kal.length < 3 || !it.kal.every(k => ok(k) && typeof k.p === 'string') || !ok(it.sumbang))
+      ctx.addIssue({ code: 'custom', path: ['items', i], message: 'item lab-susun butuh nama, topik, kal[] (minimal 3, urut benar) { t, p (peran), w (alasan) }, dan sumbang { t, w }' }); });
+  }
+  if (b.type === 'lab-revisi') {
+    if (!Array.isArray(b.items) || !b.items.length) ctx.addIssue({ code: 'custom', path: ['items'], message: 'lab-revisi butuh items[]' });
+    else b.items.forEach((it, i) => { if (!it || typeof it.src !== 'string' || typeof it.lapis !== 'string' || !Array.isArray(it.bag) || !it.bag.some(x => x.x) || it.bag.every(x => x.x) || it.bag.some(x => typeof x.t !== 'string' || (x.x && !x.w)) || !Array.isArray(it.opsi) || it.opsi.length < 2 || it.opsi.filter(o => o.ok).length !== 1 || it.opsi.some(o => !o.t || !o.w))
+      ctx.addIssue({ code: 'custom', path: ['items', i], message: 'item lab-revisi butuh src, lapis, bag[] { t, x, w } (ada yang bermasalah dan ada yang tidak), dan opsi[] { t, w, ok } dengan tepat satu jawaban benar' }); });
+  }
+  if (b.type === 'lab-sitasi' && !(Array.isArray(b.contoh) && b.contoh.length && b.contoh.every(c => c && ['label', 'teks', 'pustaka'].every(k => typeof c[k] === 'string' && c[k].trim()))))
+    ctx.addIssue({ code: 'custom', path: ['contoh'], message: 'lab-sitasi butuh contoh[] { label, teks, pustaka }' });
   if (b.type === 'lab-bedah') {
     if (!Array.isArray(b.items) || !b.items.length) ctx.addIssue({ code: 'custom', path: ['items'], message: 'lab-bedah butuh minimal 1 kalimat di items[]' });
     else b.items.forEach((it, ii) => {

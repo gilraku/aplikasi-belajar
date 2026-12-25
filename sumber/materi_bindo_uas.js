@@ -242,11 +242,11 @@ module.exports = {
 </ul>`, "Bagian 2"),
     A("Kutipan Langsung: Pendek dan Panjang", `<p><strong>Kutipan langsung</strong> menulis penjelasan orang lain <strong>sama persis</strong> seperti sumber aslinya. Bentuknya dua.</p>
 <p><strong>Kutipan pendek</strong>: kurang dari 4 baris, ditulis menyatu dengan teks, jarak baris sama dengan teks (2 atau 1,5 spasi), dan diapit tanda petik.</p>
-<blockquote>Terkait dengan keindahan bahasa verbal, Tarigan (1986: 81) menyatakan bahwa “Bagaimanapun juga kemampuan pembicara dalam mengeksploitasi kelenturan bahasa akan menimbulkan kekuatan dan keindahan bahasa.”</blockquote>
+<p>Terkait dengan keindahan bahasa verbal, Tarigan (1986: 81) menyatakan bahwa “Bagaimanapun juga kemampuan pembicara dalam mengeksploitasi kelenturan bahasa akan menimbulkan kekuatan dan keindahan bahasa.”</p>
 <p><strong>Kutipan panjang</strong>: 4 baris atau lebih, dipisahkan dari badan teks, seluruhnya menjorok ke dalam 5–7 ketukan, tanda petik boleh ada boleh tidak. ➕ Lazimnya berspasi 1. Contoh modul: definisi model pembelajaran dari Joyce dan Weil (2000: 3) yang ditulis sebagai blok tersendiri.</p>`, "Bagian 3"),
     tip("Batas 4 baris di modul tumpang tindih", "Modul menulis kutipan pendek “tidak lebih dari 4 baris” dan kutipan panjang “4 baris atau lebih”, sehingga kutipan tepat 4 baris masuk keduanya. Pegangan yang aman: <strong>kurang dari 4 baris = pendek</strong>, <strong>4 baris atau lebih = panjang</strong>.", "warn"),
     A("Kutipan Tidak Langsung dan Sumber Kedua", `<p><strong>Kutipan tidak langsung</strong> dilakukan dengan <strong>parafrase</strong>: mengambil gagasan dari sumber, tetapi diungkapkan dengan bahasa pengutip. Disebut juga menyitir (<em>sitiran</em>). Syaratnya: hanya ide pokok dengan bahasa sendiri, menyatu dengan teks, jarak baris sama, <strong>tanpa tanda petik</strong>. (Modul menulis “Pengutipan tidak dilakukan dengan membuat parafrase”; maksudnya pengutipan <em>tidak langsung</em>.)</p>
-<blockquote>Beberapa penulis buku seperti King (1995: 1) mendefinisikan diskusi sebagai sebuah kebiasaan berbicara di depan khalayak dan mengikuti sebuah aturan …</blockquote>
+<p>Beberapa penulis buku seperti King (1995: 1) mendefinisikan diskusi sebagai sebuah kebiasaan berbicara di depan khalayak dan mengikuti sebuah aturan …</p>
 <p><strong>Mengutip dari sumber kedua</strong>: saat pendapat seseorang dibaca di buku orang lain, tulis penulis aslinya lalu “dalam” + penulis buku yang benar-benar dibaca: <strong>King (dalam Pratama, 2013: 29)</strong>. Yang masuk daftar pustaka adalah sumber yang dibaca (Pratama). Modul P10 juga memakai bentuk “via”: (McMillan dan Schummacher via Damaianti, 2009: 73).</p>`, "Bagian 4"),
     tbl("Tiga Pola Bodynote dan Kesalahan di Latihan", ["Pola", "Contoh benar", "Salah yang sering muncul"], [
       ["Menurut …", "Menurut Tarigan (2007: 202), …", "Menurut (Supriadi, 2000: 47) … (kurung salah tempat); Menurut Gorkin (2011), <strong>bahwa</strong> … (➕ “bahwa” tidak perlu)"],
@@ -256,7 +256,7 @@ module.exports = {
     ], [{ label: "Kunci latihan", target: "col", col: 1, title: "Kutipan di latihan P10/P11", text: "13 B (= 27) • 14 B • 18 C. Soal 18: alamat situs tidak ditulis di teks, cukup di daftar pustaka." }]),
     A("Catatan Kaki (Footnote)", `<p>Pada <strong>footnote</strong>, kalimat yang memakai kutipan cukup diberi <strong>angka kecil di kanan atas</strong>, urut sejak kutipan pertama. Sumbernya ditulis lengkap di bagian bawah halaman yang sama, dengan urutan:</p>
 <ol><li>nama lengkap (boleh dengan gelar), <strong>tidak dibalik</strong></li><li>judul buku/tulisan</li><li>kota terbit</li><li>penerbit</li><li>tahun terbit</li><li>halaman yang dikutip (untuk buku)</li></ol>
-<blockquote><sup>1</sup> Rudi Susilana, M.Pd., dan Cepi Riyana, <em>Media Pembelajaran</em>, (Bandung: Jurusan Kurikulum dan Teknologi Pendidikan FIP, UPI, 2008), hlm. 46.</blockquote>
+<p><sup>1</sup> Rudi Susilana, M.Pd., dan Cepi Riyana, <em>Media Pembelajaran</em>, (Bandung: Jurusan Kurikulum dan Teknologi Pendidikan FIP, UPI, 2008), hlm. 46.</p>
 <p>Untuk sumber internet: nama, judul tulisan, alamat akses, tahun publikasi, dan waktu akses.</p>
 <p>Sumber yang dipakai lagi tidak perlu ditulis ulang lengkap:</p>
 <ul><li><strong><em>Ibid.</em></strong> (<em>ibidem</em>, ‘di tempat yang sama’): sumber sama dengan catatan <strong>tepat di atasnya</strong>. Jika halamannya beda: <em>Ibid.</em>, hlm. 121.</li>

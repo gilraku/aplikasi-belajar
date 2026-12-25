@@ -28,7 +28,7 @@ export const CHUNK_DEFS = {
   },
   labs: {
     files: ['labs.js'],
-    blocks: ['lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'lab-tanya', 'lab-banding', 'lab-angka'],
+    blocks: ['lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'lab-susun', 'lab-revisi', 'lab-sitasi', 'lab-tanya', 'lab-banding', 'lab-angka'],
     register: 'Object.assign(R,LABS);'
   },
   web: {

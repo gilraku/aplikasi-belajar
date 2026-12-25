@@ -26,8 +26,8 @@ const lib=[BD, {
 }];
 // Algoritma dan Pemrograman P9–P15 (menuju UAS)
 {const ALP=lib.find(c=>c.id==='algoritma-pemrograman');[[9,1],[10,4],[11,7],[12,0],[13,3],[14,6],[15,9]].forEach(([n,sd])=>ALP.meetings.push(spread(require('./data_alp_p'+n+'.js'),sd)));}
-// Bahasa Indonesia P9–P11 (menuju UAS)
-{const BI=lib.find(c=>c.id==='bahasa-indonesia');[[9,4],[10,7],[11,0]].forEach(([n,sd])=>BI.meetings.push(spread(require('./data_bindo_p'+n+'.js'),sd)));}
+// Bahasa Indonesia P9–P15 (menuju UAS); P12–P15 disusun mandiri karena LMS tidak memuat modulnya
+{const BI=lib.find(c=>c.id==='bahasa-indonesia');[[9,4],[10,7],[11,0],[12,3],[13,6],[14,9],[15,2]].forEach(([n,sd])=>BI.meetings.push(spread(require('./data_bindo_p'+n+'.js'),sd)));}
 // Bahasa Inggris P9–P15 (menuju UAS)
 {const EN=lib.find(c=>c.id==='bahasa-inggris');[[9,7],[10,0],[11,3],[12,6],[13,9],[14,2],[15,5]].forEach(([n,sd])=>EN.meetings.push(spread(require('./data_bing_p'+n+'.js'),sd)));}
 // Section mandiri di luar jadwal kuliah (tidak ikut peta P1–P16)
@@ -50,6 +50,8 @@ MAT['sif002-basis-data']=Object.assign({},MAT['sif002-basis-data'],require('./ma
 MAT['dasar-sistem-informasi']=Object.assign({},MAT['dasar-sistem-informasi'],require('./materi_dsi_uas.js'));
 // Bahasa Indonesia P9–P11 (menuju UAS) juga di berkas materi terpisah
 MAT['bahasa-indonesia']=Object.assign({},MAT['bahasa-indonesia'],require('./materi_bindo_uas.js'));
+// P12–P15 (esai argumentasi ilmiah) disusun mandiri, berkasnya sendiri
+MAT['bahasa-indonesia']=Object.assign({},MAT['bahasa-indonesia'],require('./materi_bindo_esai.js'));
 Object.entries(MAT).forEach(([cid,mm])=>{const c=lib.find(x=>x.id===cid);Object.entries(mm).forEach(([mid,blocks])=>{const m=c.meetings.find(x=>x.id===mid);if(!m)throw new Error('materi '+cid+'/'+mid);m.materi=blocks;});});
 // Tebak dulu & duel (matkul jurusan, P9 ke atas): disisipkan ke materi di atas
 require('./tebak_duel.js')(lib);

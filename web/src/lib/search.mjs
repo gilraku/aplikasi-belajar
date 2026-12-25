@@ -44,7 +44,7 @@ function pieces(s) {
 // Ambil semua teks dari satu blok. Baris tabel (array berisi teks) digabung jadi satu potongan.
 // Lab/simulator interaktif: isinya (jawaban, umpan balik, langkah jejak, uji kode) baru tampil setelah dikerjakan.
 // Dari blok ini cukup judul, label, dan deskripsinya supaya hasil pencarian tidak menunjuk teks yang tersembunyi.
-const LAB = new Set(['detective', 'sql-lab', 'trace-lab', 'playground', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'lab-tanya', 'lab-banding', 'lab-angka', 'penelusur', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'tebak', 'duel', 'balapan']);
+const LAB = new Set(['detective', 'sql-lab', 'trace-lab', 'playground', 'lab-5k', 'lab-imbuhan', 'lab-kalimat', 'lab-kalimat-en', 'lab-jam', 'lab-rute', 'lab-bedah', 'lab-periksa', 'lab-paragraf', 'lab-judul', 'lab-pustaka', 'lab-susun', 'lab-revisi', 'lab-sitasi', 'lab-tanya', 'lab-banding', 'lab-angka', 'penelusur', 'dg-lab', 'http-lab', 'devtools-lab', 'git-lab', 'tebak', 'duel', 'balapan']);
 const LAB_SHOWN = new Set(['label', 'title', 'desc', 'tip', 'intro', 'task']);
 function blockTexts(def) {
   const out = [];
@@ -57,7 +57,7 @@ function blockTexts(def) {
       if (ctx === 'table' && Array.isArray(v.modes) && v.modes.length) v = Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'defaultNote'));
     }
     // Umpan balik baris latihan (ok/no) baru muncul setelah dijawab
-    if (ctx === 'exercise' && (key === 'ok' || key === 'no' || key === 'hints')) return;
+    if (ctx === 'exercise' && (key === 'ok' || key === 'no' || key === 'wrong' || key === 'hints')) return;
     // Kode berpenjelas: yang tampil sejak awal hanya kode dan ringkasan inti; catatan per baris baru muncul setelah diklik
     if (ctx === 'kode-jelas' && (key === 'catatan' || key === 'urut' || key === 'urutan' || key === 'lang')) return;
     if (ctx === 'kode-jelas' && key === 'kode') { arr(v).forEach(x => walk(String(x), 'code', ctx)); return; }
