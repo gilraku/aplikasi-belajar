@@ -6,7 +6,12 @@ const LAB = require("./lab_bindo_uas.js");
 const inti = {
   9: { label: "Paragraf", inti: "Letak kalimat utama (deduktif, induktif, ineratif, campuran, deskriptif), lima jenis menurut isi, tiga syarat paragraf, dan dua belas teknik pengembangan.", awas: "Deskriptif itu menurut <strong>letak</strong> (tanpa kalimat utama), deskripsi itu menurut <strong>isi</strong> (menggambarkan)." },
   10: { label: "Karya tulis ilmiah", inti: "Topik, rumusan masalah, tujuan, sistematika makalah dan skripsi, serta penulisan judul.", awas: "Kualitatif tanpa statistik, kuantitatif dengan statistik. Simpulan menjawab rumusan masalah." },
-  11: { label: "Kutipan, daftar pustaka", inti: "Kutipan langsung dan tidak langsung, bodynote, footnote, dan urutan daftar pustaka.", awas: "Nama dibalik di <strong>daftar pustaka</strong>, tidak dibalik di <strong>footnote</strong>." }
+  11: { label: "Kutipan, daftar pustaka", inti: "Kutipan langsung dan tidak langsung, bodynote, footnote, dan urutan daftar pustaka.", awas: "Nama dibalik di <strong>daftar pustaka</strong>, tidak dibalik di <strong>footnote</strong>." },
+  // P12–P15 dipakai begitu pertemuannya ada
+  12: { label: "Esai argumentasi", inti: "Menyusun tesis, kerangka, dan paragraf argumentasi yang berisi klaim, alasan, bukti, dan tafsiran.", awas: "Topik belum menjadi tesis. Tesis berisi pendirian penulis yang bisa didebat." },
+  13: { label: "Merevisi paragraf", inti: "Merevisi dari yang besar ke yang kecil: isi, paragraf, kalimat, lalu ejaan.", awas: "Memperbaiki ejaan lebih dulu sia-sia kalau kalimatnya nanti dihapus." },
+  14: { label: "Menilai argumen, sumber", inti: "Menilai hubungan data dan klaim, mengenali sesat pikir, serta mencocokkan sitasi dengan daftar pustaka.", awas: "Mengganti kata-kata sumber tanpa menyebut sumbernya tetap plagiat." },
+  15: { label: "Evaluasi akhir esai", inti: "Membaca ulang esai beberapa kali, masing-masing dengan satu tujuan, lalu menilainya dengan rubrik.", awas: "Simpulan menjawab masalah di pendahuluan, bukan menambah pembahasan baru." }
 };
 
 const kti = diagram({
