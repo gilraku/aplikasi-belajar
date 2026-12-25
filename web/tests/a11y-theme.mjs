@@ -169,6 +169,49 @@ try {
     await ctx.close();
   }
 
+  // ---------- 3b. Sorotan tabel (kolom, baris, sel, PK) tetap terbaca di mode gelap ----------
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await ctx.addInitScript(() => { localStorage.setItem('sinau:theme', 'dark'); });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => check(false, `kontras tabel pageerror: ${e.message}`));
+    let sel = 0;
+    const buruk = new Set();
+    for (const [c, m, tab] of [['aik', 'p15', 'materi'], ['aik', 'p15', 'cheatsheet'], ['sif002-basis-data', 'p2', 'materi'], ['sif002-basis-data', 'p3', 'materi'], ['sif002-basis-data', 'p7', 'materi']]) {
+      await page.goto(`${URL0}#/`);
+      await waitReady(page);
+      await page.evaluate(([c, m, tab]) => { const k = LIB.find(x => x.id === c); go(routeFor(k, k.meetings.find(x => x.id === m), tab)); }, [c, m, tab]);
+      await waitReady(page);
+      const hasil = await page.evaluate(async () => {
+        const urai = w => { const a = (w.match(/[\d.]+/g) || []).map(Number); return { r: a[0], g: a[1], b: a[2], a: a.length > 3 ? a[3] : 1 }; };
+        const campur = (d, b) => ({ r: d.r * d.a + b.r * (1 - d.a), g: d.g * d.a + b.g * (1 - d.a), b: d.b * d.a + b.b * (1 - d.a), a: 1 });
+        const terang = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
+        const latar = el => { const lap = []; for (let e = el; e; e = e.parentElement) { const w = urai(getComputedStyle(e).backgroundColor); if (w.a) lap.push(w); if (w.a === 1) break; } return lap.reverse().reduce((b, w) => campur(w, b), { r: 19, g: 25, b: 31, a: 1 }); };
+        const buruk = []; let n = 0;
+        const ukur = () => {
+          for (const t of document.querySelectorAll('#appMain table')) {
+            const kotak = t.parentElement.previousElementSibling;
+            for (const el of [...t.querySelectorAll('td, th, th span'), ...(kotak ? kotak.querySelectorAll('.rich') : [])]) {
+              if (!el.textContent.trim()) continue;
+              const b = latar(el), d = campur(urai(getComputedStyle(el).color), b), x = terang(b), y = terang(d);
+              const k = (Math.max(x, y) + .05) / (Math.min(x, y) + .05); n++;
+              if (k < 4.5) buruk.push(`${k.toFixed(1)} ${el.className.trim().slice(0, 90)}`);
+            }
+          }
+        };
+        ukur();
+        const jumlah = document.querySelectorAll('#appMain [data-act="mode"]').length;
+        for (let i = 0; i < jumlah; i++) { document.querySelectorAll('#appMain [data-act="mode"]')[i]?.click(); ukur(); }
+        return { n, buruk };
+      });
+      sel += hasil.n;
+      hasil.buruk.forEach(x => buruk.add(`${c}/${m}/${tab}: ${x}`));
+    }
+    check(sel > 200 && buruk.size === 0, `teks tabel di mode gelap punya kontras >= 4,5 (${sel} teks; ${[...buruk].slice(0, 6).join(' | ') || 'ok'})`);
+    await ctx.close();
+  }
+
   // ---------- 4. Responsive overflow (mobile/tablet/desktop) pada light & dark mode ----------
   const routes = [
     '#/',
