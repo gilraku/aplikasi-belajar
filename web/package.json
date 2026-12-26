@@ -12,12 +12,12 @@
     "test:lain": "node tests/semua-terdaftar.mjs && node tests/sql-lab.mjs && node tests/bd-uas.mjs && node tests/uas-p16.mjs && node tests/validasi.mjs && node tests/tebak-duel.mjs && node tests/balapan.mjs && node tests/sistem.mjs && node tests/algo-lab.mjs && node tests/algo-lab-otomatis.mjs && node tests/kompleksitas.mjs && node tests/diagram-lab.mjs && node tests/web-lab.mjs"
   },
   "dependencies": {
-    "astro": "^7.5.2"
+    "astro": "^7.5.3"
   },
   "devDependencies": {
     "autoprefixer": "^10.7.1",
     "esbuild": "^0.28.2",
-    "playwright": "^1.66.0",
+    "playwright": "^1.66.1",
     "postcss": "^8.5.33",
     "tailwindcss": "^3.4.19",
     "zod": "^4.6.7"
